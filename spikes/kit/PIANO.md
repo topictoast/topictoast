@@ -141,17 +141,18 @@ ripete in 3 corse per browser.
 | K4 | CSP senza `'wasm-unsafe-eval'` | l'errore arriva come promessa rifiutata che il kit cattura, la pagina resta viva; testo esatto per browser nel file grezzo | spine |
 | K5 | Nome nel bundle dell'ospite | 0 occorrenze, senza distinguere maiuscole, di «topictoast», del nome utente e di `/home/` in JS, CSS, `.wasm` e nomi dei file prodotti da Vite con le impostazioni predefinite (senza mappe dei sorgenti). Con le mappe dei sorgenti accese si riportano le occorrenze, senza soglia | FR-44 |
 | K6 | Varianti di caricamento e di stack | quali caricano in ogni browser e passano K2; riportate, nessuna soglia | spine |
-| M1 | Peso gzip `-9` dei file che la build di Vite dell'ospite serve per il validatore (chunk JS e `.wasm`), sulla build giudicata e con il prototipo completo; base, + jq, + cron riportati accanto | **≤ 600 KB** (Marco) | spine |
+| M1 | Peso gzip `-9` dei file che la build di Vite dell'ospite serve per il validatore (chunk JS e `.wasm`), sulla build giudicata e con il prototipo completo; base, + jq, + cron riportati accanto | **≤ 800 KB** (Marco, modificata il 2026-11-29 dopo la prova di fumo) | spine |
 | M2 | Avvio a freddo: dall'import del caricatore al primo esito di una validazione (documento piccolo), server locale, cache disattivata; ogni campione è un processo del browser nuovo con un profilo nuovo, 10 per corsa | **mediana ≤ 100 ms** in ogni corsa e browser (Marco) | spine |
 | M3 | Latenza di una validazione, documento piccolo e da 500 task, dopo 10 di riscaldamento | riportata: mediana e p99 su 100 validazioni, con la risoluzione del timer del browser | spine |
 | M4 | Memoria lineare dopo l'avvio e dopo il corpus | riportata, per variante di stack | spine |
 
-**Soglie decise da Marco il 2026-11-29** (memlog dell'architettura, voce 203). La proposta era
+**Soglie decise da Marco il 2026-11-29** (memlog dell'architettura, voci 203 e 205). La proposta era
 400 KB e 150 ms:
 
-- **M1, peso: ≤ 600 KB gzip** per i chunk JS più il `.wasm` del prototipo completo, sulla build
+- **M1, peso: ≤ 800 KB gzip** (prima 600 KB; Marco l'ha alzata dopo la prova di fumo, che dava
+  667.335 byte con la build giudicata) per i chunk JS più il `.wasm` del prototipo completo, sulla build
   giudicata. Il validatore si scarica alla prima validazione nell'editor e poi resta in cache: su una
-  rete mobile da circa 1 MB/s sono poco più di mezzo secondo (ipotesi sulla rete).
+  rete mobile da circa 1 MB/s sono circa 0,8 s (ipotesi sulla rete).
 - **M2, avvio: mediana ≤ 100 ms sul portatile** in ogni corsa e in ogni browser. Un telefono è
   più lento del portatile di 3-5 volte: è un'ipotesi, non misurabile qui, e Safari resta non
   misurato. Con quel fattore 100 ms diventano 0,3-0,5 s.

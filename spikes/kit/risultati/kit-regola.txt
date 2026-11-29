@@ -66,3 +66,15 @@ M4. buffer.byteLength della memoria del wasm dopo il primo esito e dopo il corpu
 stack. Nessuna soglia.
 
 Etichette delle cause: «misurata», «ipotesi», «osservata senza file grezzo», «fuori dalle regole».
+
+Modifica del 2026-11-29, prima di ogni corsa misurata (decisioni di Marco in chat, memlog
+dell'architettura, voci 205-206):
+1. M1: la soglia passa da 600 KB a 800 KB = 819.200 byte. Marco l'ha decisa dopo aver visto la prova
+   di fumo (risultati/smoke-kit-m1-laptop.txt: 667.335 byte con la build giudicata e il prototipo
+   completo). È una soglia scelta guardando quel numero, e l'ADR lo dice.
+2. Validità, processi: contano solo i processi rustc, cargo, napi e vite dello spike, cioè con la
+   cartella di lavoro dentro lo spike. Gli altri (per esempio il server di sviluppo di un altro
+   progetto) si registrano per PID e nome e non rendono la corsa non valida; decide il carico medio
+   sotto 2,0.
+3. Validità, alimentazione: su questa macchina /sys/class/power_supply non ha voci (nessuna
+   batteria). Il campo si scrive «n/d» e non rende la corsa non valida.

@@ -49,10 +49,21 @@ trap cleanup EXIT
 
 # ---- Validità della corsa (regole di lettura) --------------------------------------------------
 load=$(cut -d' ' -f1 /proc/loadavg)
-# Solo PID e nome del processo: la riga di comando può contenere percorsi di altri progetti.
-busy_pids=$( (pgrep -x 'rustc|cargo|napi|vite'; pgrep -f 'node.*(napi|vite)') 2>/dev/null | sort -u | head -5 | tr '\n' ' ')
+# Contano solo i processi dello spike (modifica di Marco del 2026-11-29, kit-regola.txt): quelli con
+# la cartella di lavoro dentro lo spike. Gli altri si registrano per PID e nome; decide il carico.
+spike_dir=$(pwd -P)
+all_pids=$( (pgrep -x 'rustc|cargo|napi|vite'; pgrep -f 'node.*(napi|vite)') 2>/dev/null | sort -u)
+busy_pids=""; other_pids=""
+for p in $all_pids; do
+  case "$(readlink "/proc/$p/cwd" 2>/dev/null)" in
+    "$spike_dir"*) busy_pids="$busy_pids $p" ;;
+    *) other_pids="$other_pids $p" ;;
+  esac
+done
 busy=""
-[ -z "$busy_pids" ] || busy=$(ps -o pid=,comm= -p "$(echo $busy_pids | tr " " ",")" 2>/dev/null | sed 's/^ *//' | tr '\n' ';')
+[ -z "${busy_pids# }" ] || busy=$(ps -o pid=,comm= -p "$(echo $busy_pids | tr " " ",")" 2>/dev/null | sed 's/^ *//' | tr '\n' ';')
+other=""
+[ -z "${other_pids# }" ] || other=$(ps -o pid=,comm= -p "$(echo $other_pids | tr " " ",")" 2>/dev/null | sed 's/^ *//' | tr '\n' ';')
 gov=$(sort -u /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | tr '\n' ' ')
 power=""
 for ps in /sys/class/power_supply/*; do
@@ -96,7 +107,8 @@ smoke_txt=no
   echo "== validita della corsa =="
   echo "alimentazione_rete: $power_txt"
   echo "carico_medio_1min: $load (soglia < 2.0)"
-  echo "processi_rustc_cargo_napi_vite: ${busy:-nessuno}"
+  echo "processi_rustc_cargo_napi_vite_dello_spike: ${busy:-nessuno}"
+  echo "altri_processi_rustc_cargo_napi_vite (registrati, non vietati): ${other:-nessuno}"
   echo "governatore_cpu: ${gov:-n/d}"
   echo "cinque_processi_piu_pesanti_cpu:"
   ps -eo pid,pcpu,comm --sort=-pcpu | head -6 | sed 's/^/  /'

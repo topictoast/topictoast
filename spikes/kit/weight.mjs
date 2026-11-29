@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const smoke = process.argv[2] === 'smoke';
 const prefix = smoke ? 'smoke-' : '';
-const LIMIT = 614400;
+const LIMIT = 819200;
 const variants = [
   ['w-s-base', 's', 'base'],
   ['w-s-jq', 's', '+jq'],
@@ -27,7 +27,7 @@ const out = [
   'M1: peso gzip -9 dei file che la pagina ospite carica per validare (regole: risultati/kit-regola.txt)',
   `utc: ${new Date().toISOString()}`,
   `prova_di_fumo: ${smoke ? 'si' : 'no'}`,
-  `soglia_byte: ${LIMIT} (600 KB come 614.400 byte)`,
+  `soglia_byte: ${LIMIT} (800 KB come 819.200 byte, soglia di Marco modificata il 2026-11-29)`,
   'fonte dell\'elenco: richieste GET con risposta 200 registrate dal server nei file grezzi kit-m1-<variante>-chromium-1',
 ];
 for (const [name, opt, feat] of variants) {
