@@ -4,11 +4,15 @@ Fonte dei criteri: spine, sezione «S-4 — Kit nel browser», e le regole AD-11
 Rust, esposto a JS con napi-rs) e AD-19 (kit nelle pagine dell'ospite). L'ADR finale è
 `docs/decisions/YYYY-MM-DD-kit-browser.md` e aggiorna AD-11 e AD-19.
 
-Stato: **bozza, soglie di peso e di avvio da approvare da Marco** (la spine le assegna a lui: né il
-PRD né la UX le fissano). Le regole di lettura vanno in `risultati/kit-regola.txt` e si committano
-prima della prima corsa misurata; dopo una corsa le soglie non cambiano.
+Stato: **soglie di peso e di avvio decise da Marco il 2026-11-29** (la spine le assegna a lui: né
+il PRD né la UX le fissano). Le regole di lettura vanno in `risultati/kit-regola.txt` e si
+committano prima della prima corsa misurata; dopo una corsa le soglie non cambiano.
 
-Decisioni di Marco già prese (memlog dell'architettura, voci 200-202, 2026-11-29):
+Decisioni di Marco (memlog dell'architettura, voci 200-204, 2026-11-29):
+
+- il dialetto SQL delle pipeline stream vive in un crate puro a parte, usato dal ruolo delle
+  pipeline e da quello della validazione a secco, mai dal validatore del browser: chiude la
+  domanda aperta della spine sul luogo dell'implementazione unica del dialetto;
 
 - nessun dispositivo Apple né Android: Safari macOS, Safari iOS e Chrome Android restano
   **non misurati**, mai superati; il MiniBrowser di WebKitGTK è il parente di Safari ed è
@@ -137,21 +141,20 @@ ripete in 3 corse per browser.
 | K4 | CSP senza `'wasm-unsafe-eval'` | l'errore arriva come promessa rifiutata che il kit cattura, la pagina resta viva; testo esatto per browser nel file grezzo | spine |
 | K5 | Nome nel bundle dell'ospite | 0 occorrenze, senza distinguere maiuscole, di «topictoast», del nome utente e di `/home/` in JS, CSS, `.wasm` e nomi dei file prodotti da Vite con le impostazioni predefinite (senza mappe dei sorgenti). Con le mappe dei sorgenti accese si riportano le occorrenze, senza soglia | FR-44 |
 | K6 | Varianti di caricamento e di stack | quali caricano in ogni browser e passano K2; riportate, nessuna soglia | spine |
-| M1 | Peso gzip `-9` dei file che la build di Vite dell'ospite serve per il validatore (chunk JS e `.wasm`), sulla build giudicata e con il prototipo completo; base, + jq, + cron riportati accanto | **da fissare (Marco)**; proposta sotto | spine |
-| M2 | Avvio a freddo: dall'import del caricatore al primo esito di una validazione (documento piccolo), server locale, cache disattivata; ogni campione è un processo del browser nuovo con un profilo nuovo, 10 per corsa | **da fissare (Marco)**; proposta sotto | spine |
+| M1 | Peso gzip `-9` dei file che la build di Vite dell'ospite serve per il validatore (chunk JS e `.wasm`), sulla build giudicata e con il prototipo completo; base, + jq, + cron riportati accanto | **≤ 600 KB** (Marco) | spine |
+| M2 | Avvio a freddo: dall'import del caricatore al primo esito di una validazione (documento piccolo), server locale, cache disattivata; ogni campione è un processo del browser nuovo con un profilo nuovo, 10 per corsa | **mediana ≤ 100 ms** in ogni corsa e browser (Marco) | spine |
 | M3 | Latenza di una validazione, documento piccolo e da 500 task, dopo 10 di riscaldamento | riportata: mediana e p99 su 100 validazioni, con la risoluzione del timer del browser | spine |
 | M4 | Memoria lineare dopo l'avvio e dopo il corpus | riportata, per variante di stack | spine |
 
-**Proposte per le soglie di Marco**, ragionate sulla situazione dell'utente e non sui numeri della
-prova:
+**Soglie decise da Marco il 2026-11-29** (memlog dell'architettura, voce 203). La proposta era
+400 KB e 150 ms:
 
-- **M1, peso: ≤ 400 KB gzip** per colla JS più `.wasm` del prototipo completo. Il validatore si
-  scarica alla prima validazione nell'editor e poi resta in cache: 400 KB su una rete mobile da
-  circa 1 MB/s sono mezzo secondo (ipotesi sulla rete).
-- **M2, avvio: mediana ≤ 150 ms sul portatile** in ogni corsa e in ogni browser. Un telefono è
+- **M1, peso: ≤ 600 KB gzip** per i chunk JS più il `.wasm` del prototipo completo, sulla build
+  giudicata. Il validatore si scarica alla prima validazione nell'editor e poi resta in cache: su una
+  rete mobile da circa 1 MB/s sono poco più di mezzo secondo (ipotesi sulla rete).
+- **M2, avvio: mediana ≤ 100 ms sul portatile** in ogni corsa e in ogni browser. Un telefono è
   più lento del portatile di 3-5 volte: è un'ipotesi, non misurabile qui, e Safari resta non
-  misurato. Con quel fattore 150 ms diventano 0,5-0,75 s, sotto il secondo oltre il quale chi scrive
-  perde il filo.
+  misurato. Con quel fattore 100 ms diventano 0,3-0,5 s.
 
 ## 4. Ordine e arresto
 
