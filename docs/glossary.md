@@ -56,6 +56,8 @@ row here before it is used.
 | pianificazione | schedule |
 | scadenza (di una pianificazione) | schedule tick |
 | pipeline stream | stream pipeline |
+| dialetto SQL delle pipeline stream | stream SQL (crate `stream-sql`) |
+| validazione a secco (senza salvare) | dry validation |
 | finestra | window |
 | watermark | watermark |
 | checkpoint | checkpoint |

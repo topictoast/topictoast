@@ -550,7 +550,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-105** Livello BDD di SDK TS e CLI (proposta: worker di prova TS al livello contratto, CLI guidata da scenari cucumber-rs): prima della prima storia SDK TS o CLI. (OQ L818)
 - **AR-106** Licenze ammesse (Apache-2.0; oggi escluso solo elkjs): Marco, prima della prima dipendenza dello sprint 1. (OQ L819)
   → deciso da Marco il 2026-11-23: elenco nello Stack della spine (ADR `2026-11-23-dependency-licenses`).
-- **AR-107** Soglie di peso e avvio del kit: Marco, ADR di S-4. (OQ L820)
+- **AR-107** Soglie di peso e avvio del kit: chiusa il 2026-11-29 (ADR del validatore nel browser): peso ≤ 800 KB gzip dei file JS e `.wasm` serviti all'ospite, avvio a freddo ≤ 100 ms di mediana su un computer, decise da Marco. (OQ L820)
 - **AR-108** Rilievi dei revisori, identità e chiavi (tipo proprietario e caso integratore nel test AD-5, "versione" in C-3, chiave C-4 e `idempotency.conflict`, escape RFC 6901, tempi al microsecondo, impronta `sha256:` del nodo, indirizzo payload HMAC, parole chiave AD-10): prima della prima storia che li tocca. (OQ L821)
 - **AR-109** Rilievi, API e client (`If-Match` obbligatorio con 428 e `If-None-Match: *`, canonicalizzazione, predefiniti solo dal motore, payload a byte invariati con limite 1 MB, `cron` UTC, dipendenze di `packages/sdk`, autorizzazione per operazione con test): prima della prima storia che li tocca. (OQ L822)
 - **AR-110** Rilievi, sicurezza e processo (rinnovo chiavi tenant e AAD, `npm ci --ignore-scripts`, `cargo audit` nel pre-push, `/metrics` fuori da localhost con credenziale operatore, definizione di "localhost", ambito tenant per metodo del repository, consegne con segreti a DB fermo, controllo citato per le Rule di AD-1, 3, 4, 8, 9, 10, 12, 15, 17, 19, campi di correlazione nei log): prima della prima storia che li tocca; M-02 prima di S-1. (OQ L823)
@@ -985,7 +985,7 @@ Lo sprint 1 parte solo quando tutte le voci sono chiuse.
 | S-1 Bus (AR-9…AR-13) | Iggy o Valkey; tre collegamenti dei worker; ripresa e aggiornamento; trasporto delle righe di log dei worker (FR-59); chiusa il 2026-11-26 (ADR del bus), AR-93, AR-94 e AR-95 restano aperte | architettura | 1, 2, 3, 5, 6, 10, 11, 13 |
 | S-2 Sandbox (AR-14…AR-16) | livello leggero e microVM; riavvio a freddo; chiusa il 2026-11-26 (ADR della sandbox), AR-103 resta aperta (prima storia di installazione) | architettura | 1, 10, 13 |
 | S-3 Pipeline stream (AR-17…AR-19) | DataFusion con stato, finestre, watermark, checkpoint sul caso UJ-3; chiusa il 2026-11-28 (ADR delle pipeline stream): validazione a secco del SQL in un ruolo ausiliario proprio, il controllo sull'albero porta la lista delle query ostili come test di regressione, il budget di CPU va riprovato nella storia dell'isolamento | architettura | 1, 10, 11, 13 |
-| S-4 Kit nel browser (AR-20, AR-21) | validatore `wasm32-wasip1` su Chromium, Firefox, Safari; soglie di peso e avvio (AR-107) | architettura, Marco | 6, 12 |
+| S-4 Kit nel browser (AR-20, AR-21) | validatore `wasm32-wasip1` su Chromium, Firefox, Safari; soglie di peso e avvio (AR-107); chiusa il 2026-11-29 (ADR del validatore nel browser): bersaglio confermato su Chromium, Firefox e WebKitGTK, Safari e telefoni da misurare prima della storia 6.1; soglie ≤ 800 KB gzip e avvio ≤ 100 ms; ripiego sull'API con il wasm vietato; limiti di profondità prima del parser; dialetto SQL in `crates/stream-sql` | architettura, Marco | 2, 6, 11, 12 |
 | AR-86 | chiusa il 2026-11-23: AD-20; resto alla spec delle connessioni (AR-89) | architettura | 1, 7, 8, 10 |
 | AR-96 | primo avvio: credenziali, certificati, chi firma `aud = sdk` | architettura | 1, 3, 4 |
 | AR-102 | chiusa il 2026-11-23: C-19 | architettura | 1 |
@@ -1150,7 +1150,7 @@ minuti con la guida rapida, e il benchmark pubblico dimostra gli obiettivi.
 | AR-104 | Epic 1 (SDK Rust); Epic 5 e Epic 6 (npm, validatore nativo per Node) |
 | AR-105 | Epic 5 |
 | AR-106 | chiusa (Stack della spine) |
-| AR-107 | S-4 (Marco) |
+| AR-107 | chiusa (ADR del validatore nel browser); controllo del peso nel gate dalla storia che crea `packages/validator` (Epic 5 o 6) |
 | AR-108 | Epic 1 (tipo del proprietario, percorsi RFC 6901, microsecondi, indirizzo dei payload, parole chiave di AD-10); Epic 9 (C-3); Epic 10 (impronta del nodo); Epic 11 (C-4) |
 | AR-109 | Epic 1 (canonicalizzazione, predefiniti dal motore, byte e 1 MB, autorizzazione per operazione); Epic 2 (`If-Match`); Epic 5 (`packages/sdk`); Epic 9 (`cron` in UTC) |
 | AR-110 | Epic 1 (`npm ci --ignore-scripts`, `cargo audit`, «localhost», ambito del tenant, controlli delle Rule, campi di correlazione, `/metrics`); Epic 8 (rinnovo delle chiavi dei tenant, consegne a database fermo) |
@@ -1606,8 +1606,8 @@ Come integratore,
 voglio usare espressioni jq per passare dati tra i task, scegliere elenchi e scrivere condizioni,
 così che i workflow lavorano sui dati reali senza codice in più nei worker.
 
-**Rispetta:** AD-6 (jq in un processo ausiliario senza la chiave), AD-11 (stessa implementazione Rust anche nel browser); C-7
-**Requisiti:** FR-1 (espressioni jq), FR-4 (jq non valido o vietato), FR-17 (limiti di jq), NFR-2, NFR-14; AR-116 (M-29, interprete jq)
+**Rispetta:** AD-6 (jq in un processo ausiliario senza la chiave), AD-11 (stessa implementazione Rust anche nel browser, limiti di profondità prima del parser, peso del validatore del browser); C-7
+**Requisiti:** FR-1 (espressioni jq), FR-4 (jq non valido o vietato), FR-17 (limiti di jq), NFR-2, NFR-14; AR-116 (M-29, interprete jq; l'elenco chiuso delle funzioni si sceglie anche contro gli 800 KB gzip del validatore del browser, ADR di S-4)
 **Prova per l'utente:** pubblicare il workflow di esempio che calcola con `set` il numero di indicatori ricevuti e lo usa in una condizione `if`; l'esecuzione mostra il valore calcolato. Lo stesso documento con `$ENV` è rifiutato all'invio.
 **Docs utente:** espressioni jq (funzioni ammesse, limiti).
 
@@ -1620,6 +1620,10 @@ così che i workflow lavorano sui dati reali senza codice in più nei worker.
 **Dato** un'espressione con sintassi non valida, oppure che usa `$ENV`, `env`, `input_filename`, `import`, `include` o una funzione fuori dall'elenco chiuso fissato per M-29
 **Quando** il documento viene inviato
 **Allora** è rifiutato alla validazione con il percorso e la funzione o l'errore di sintassi
+
+**Dato** un'espressione annidata oltre il limite di profondità con qualsiasi costrutto (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori), fino a 10.000 livelli e oltre
+**Quando** il documento viene inviato, o validato dall'SDK nativo per Node o nel wasm
+**Allora** la validazione risponde con il codice del limite prima di passare il testo all'interprete jq, mai con un crash (nello spike S-4 un prototipo senza questo controllo mandava in crash Node a 10.000 livelli)
 
 **Dato** un'espressione che supera i limiti di CPU, memoria, tempo o profondità
 **Quando** viene valutata
@@ -2686,10 +2690,11 @@ Lo sviluppatore della piattaforma ospite incorpora l'area workflow; il tenant ve
 workflow, li lancia con un modulo generato dallo schema di input e segue le esecuzioni in tempo
 reale; colori, testi e lingua si adattano alla piattaforma ospite.
 
-Prima della storia 6.1: ADR di S-4, skill del kit scritta (AD-15), contratto pubblico del kit
-(AR-117: credenziale scaduta, eventi verso l'ospite, idempotenza dei lanci, dizionario dei codici,
-cambio di tenant, nomi neutri, `peerDependencies` di React), distribuzione npm e piattaforme del
-validatore nativo (AR-104). I componenti condivisi con la dashboard stanno già in `packages/ui`
+Prima della storia 6.1: ADR di S-4 (accettata il 2026-11-29), Safari macOS, Safari iOS e Chrome
+Android misurati su dispositivi veri (domanda aperta della spine: S-4 non li ha misurati), skill del
+kit scritta (AD-15), contratto pubblico del kit (AR-117: credenziale scaduta, eventi verso
+l'ospite, idempotenza dei lanci, dizionario dei codici, cambio di tenant, nomi neutri,
+`peerDependencies` di React), distribuzione npm e piattaforme del validatore nativo (AR-104). I componenti condivisi con la dashboard stanno già in `packages/ui`
 (Epic 3).
 
 ### Story 6.1: Validare i workflow nel browser
@@ -2698,9 +2703,9 @@ Come sviluppatore della piattaforma ospite,
 voglio validare un workflow nella mia pagina con il nucleo JS, senza React, e ottenere gli stessi errori del motore,
 così che i miei utenti vedono gli errori prima di inviare.
 
-**Rispetta:** AD-11 (un solo validatore, `wasm32-wasip1` senza thread nel browser), AD-15, AD-16, AD-19 (`.wasm` dall'origine dell'ospite, CSP); C-7
-**Requisiti:** FR-39 (validazione), NFR-8; UX-DR-106; AR-104, AR-107, AR-117
-**Prova per l'utente:** aprire la pagina d'esempio in HTML semplice che usa solo `packages/core`: un documento con un errore mostra percorso e codice, identici a quelli che restituisce il motore, su Chromium, Firefox e Safari.
+**Rispetta:** AD-11 (un solo validatore, `wasm32-wasip1` senza thread nel browser, caricamento asincrono, limiti di profondità prima del parser, ripiego sull'API con il wasm vietato, build senza «topictoast»), AD-12 (risorsa di validazione a secco dei documenti dei workflow), AD-15, AD-16, AD-19 (`.wasm` dall'origine dell'ospite, CSP, violazione attesa); C-7
+**Requisiti:** FR-39 (validazione), FR-4 (stessi esiti dell'invio), FR-44 (nessun nome nel bundle), NFR-8; UX-DR-106; AR-104, AR-107 (≤ 800 KB gzip, avvio ≤ 100 ms), AR-117
+**Prova per l'utente:** aprire la pagina d'esempio in HTML semplice che usa solo `packages/core`: un documento con un errore mostra percorso e codice, identici a quelli che restituisce il motore, su Chromium, Firefox e Safari; con la stessa pagina servita con una CSP senza `'wasm-unsafe-eval'` lo stesso documento mostra lo stesso errore, ottenuto tramite l'API.
 **Docs utente:** validare con il nucleo JS.
 
 **Acceptance Criteria:**
@@ -2712,8 +2717,22 @@ così che i miei utenti vedono gli errori prima di inviare.
 
 **Dato** una pagina ospite senza isolamento cross-origin, con CSP che consente `connect-src` verso il motore e `'wasm-unsafe-eval'`
 **Quando** il nucleo carica il validatore
-**Allora** lo carica solo quando serve, dall'origine dell'ospite, e funziona su Chromium, Firefox e Safari, anche su telefono
-**E** con `'wasm-unsafe-eval'` negato si comporta come deciso nell'ADR di S-4
+**Allora** lo carica solo quando serve, dall'origine dell'ospite, e funziona su Chromium, Firefox e Safari, anche su telefono (Safari e telefoni misurati prima di questa storia)
+**E** la CSP non deve aggiungere `'unsafe-eval'`, `blob:` né `worker-src`; l'unica violazione segnalata è quella attesa di `@emnapi/runtime`, nominata nelle docs utente
+**E** il peso gzip servito all'ospite resta ≤ 800 KB e l'avvio a freddo ≤ 100 ms di mediana su un computer (AR-107)
+
+**Dato** una pagina ospite con una CSP senza `'wasm-unsafe-eval'`
+**Quando** il nucleo prova a caricare il validatore
+**Allora** riconosce il `CompileError` per tipo, mai per testo, e valida tramite la risorsa di validazione a secco dell'API (AD-12), che non salva nulla ed è limitata al tenant della credenziale
+**E** gli esiti sono identici a quelli del validatore del browser e dell'invio, codici e percorsi compresi
+
+**Dato** un documento con un'espressione jq annidata oltre il limite con qualsiasi costrutto (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori), oppure con JSON o task annidati oltre il limite
+**Quando** viene validato nel browser, dall'SDK nativo per Node o tramite la risorsa a secco
+**Allora** la risposta è il codice di limite, mai un crash del processo o della pagina
+
+**Dato** la build di produzione di Vite di un'app ospite che importa il kit
+**Quando** si cerca «topictoast» in JS, CSS, `.wasm` e nomi dei file, senza mappe dei sorgenti
+**Allora** non compare (FR-44), e nemmeno i percorsi della macchina di build
 
 ### Story 6.2: Inviare e seguire le esecuzioni dal nucleo JS
 
@@ -3662,7 +3681,7 @@ così che un errore o una query ostile non fermano il lavoro già attivo.
 
 **Dato** un SQL salvato
 **Quando** il ruolo lo controlla
-**Allora** il controllo del dialetto chiuso sull'albero sintattico gira nel ruolo alla pubblicazione, con la stessa implementazione che il processo delle pipeline usa al caricamento
+**Allora** il controllo del dialetto chiuso sull'albero sintattico gira nel ruolo alla pubblicazione, con la stessa implementazione che il processo delle pipeline usa al caricamento, in `crates/stream-sql` (crate puro, mai dipendenza del dominio né di `crates/napi`, AD-16)
 
 **Dato** la lista delle query ostili dello spike (DDL su `/etc/passwd`, `COPY` verso un file, connettore verso l'indirizzo del bus, funzione dell'utente, funzioni di tabella, join e prodotto cartesiano, `repeat` enorme, costante enorme, annidamento profondo, stream di un altro tenant, errore di sintassi, finestra oltre la conservazione, ciclo tra pipeline)
 **Quando** gira

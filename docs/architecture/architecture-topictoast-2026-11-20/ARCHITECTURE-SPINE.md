@@ -320,33 +320,50 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
 - **Binds:** FR-4, FR-17, FR-19, FR-39, FR-40; dominio, `crates/napi`, `packages/validator`, nucleo JS, API.
 - **Prevents:** esiti di validazione diversi tra editor e motore; contesti di validazione costruiti in due modi; un documento del tenant che manda in crash il validatore; un editor senza validazione quando l'ospite vieta il wasm.
 - **Rule:** la validazione ha una sola implementazione, in Rust nel dominio, e arriva a JS solo
-  tramite napi-rs: nativo per Node; per il browser `wasm32-wasip1` senza thread (confermato da S-4).
-  Niente `wasm-bindgen`, niente bersaglio a thread (quindi niente `SharedArrayBuffer` né
-  COOP/COEP). Il validatore del browser copre il documento del workflow: formato, `dag`, schemi
-  (AD-10), espressioni jq con la stessa implementazione Rust di jq, cron. Il SQL delle pipeline
-  stream lo valida solo un processo ausiliario del motore, tramite una validazione a secco
-  dell'API. Il contesto della validazione (manifest, segreti per connessione, limiti, stream
-  disponibili) è un tipo del dominio servito da una risorsa dell'API limitata al tenant della
-  credenziale. La pagina ospite deve permettere `'wasm-unsafe-eval'`, il fetch del `.wasm` e
-  `connect-src` verso il motore (AD-19).
-  - **Limiti di profondità prima del parser.** Il validatore controlla la profondità del JSON,
-    dei task annidati e di ogni costrutto annidabile di jq (parentesi, interpolazioni, `if`,
-    `try`, catene di `|`, operatori) prima di passare il testo a `serde_json` o all'interprete
-    jq; oltre il limite risponde con un codice di C-7, mai con un crash, sul nativo e nel wasm. I
-    valori li fissa la spec della prima storia del validatore (S-4 ha provato JSON 128, task 32,
-    jq 64).
+  tramite napi-rs: nativo per Node; per il browser `wasm32-wasip1` senza thread (confermato da S-4
+  su Chromium, Firefox e WebKitGTK; Safari e telefoni da misurare, Open Questions). Niente
+  `wasm-bindgen`, niente bersaglio a thread (quindi niente `SharedArrayBuffer` né COOP/COEP). Il
+  validatore del browser copre il documento del workflow: formato, `dag`, schemi (AD-10),
+  espressioni jq con la stessa implementazione Rust di jq, cron. Il SQL delle pipeline stream lo
+  valida solo un processo ausiliario del motore, tramite una validazione a secco dell'API. Il
+  contesto della validazione (manifest, segreti per connessione, limiti, stream disponibili) è un
+  tipo del dominio servito da una risorsa dell'API limitata al tenant della credenziale. Per un
+  documento del tenant il contesto contiene solo ciò che il tenant vede: le funzioni a lui
+  disponibili con i loro manifest, i nomi dei segreti senza valori, i limiti, gli stream; una
+  funzione non disponibile manca dal contesto e dà lo stesso errore di una inesistente (FR-4). Il
+  motore valida i documenti del tenant, all'invio e nella risorsa a secco, con la stessa
+  proiezione; un test di parità confronta nativo, wasm e risorsa a secco sullo stesso documento e
+  contesto, `code` e `path` compresi. La pagina ospite deve permettere `'wasm-unsafe-eval'`, il
+  fetch del `.wasm` e `connect-src` verso il motore (AD-19).
+  - **Limiti di profondità prima del parser.** Il validatore controlla la profondità del JSON
+    (contata sul documento intero), dei task annidati e di ogni costrutto annidabile di jq
+    (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori) prima di passare il testo a
+    `serde_json` o all'interprete jq; oltre il limite risponde con un codice di C-7, mai con un
+    crash, sul nativo e nel wasm. I valori stanno in una sola costante del dominio; il tetto di
+    profondità dei corpi dell'API (AD-6) non è mai più basso del limite del validatore. Un test
+    gira sul nativo in un thread con lo stack ridotto e nel wasm, al limite e appena oltre, e
+    chiede lo stesso codice. I valori li fissa la spec della prima storia del validatore (S-4 ha
+    provato JSON 128, task 32, jq 64).
   - **Caricamento.** Istanza asincrona (`napi.wasm.browser.asyncInit`) importata dal bundler
     dell'ospite; `packages/validator` pubblica anche un bundle ESM preconfezionato per chi non ha
-    un bundler. Stack del wasm: quello fisso di napi-build (64.000.000 byte, 64,5 MB di memoria
-    lineare dopo il primo esito; Marco).
+    un bundler. `packages/core` crea l'istanza una sola volta per pagina e la condivide anche tra
+    copie diverse del pacchetto (registro globale). Stack del wasm: il predefinito di napi-build
+    (64.000.000 byte, 64,5 MB di memoria lineare dopo il primo esito; Marco).
   - **Wasm vietato.** Con `'wasm-unsafe-eval'` negato il caricamento fallisce con un
     `CompileError`, che il nucleo JS riconosce per tipo e mai per testo; da lì valida tramite la
-    risorsa di validazione a secco dei documenti dei workflow (AD-12), con gli stessi esiti.
+    risorsa di validazione a secco dei documenti dei workflow (AD-12), con gli stessi esiti. Mai
+    un ripiego silenzioso: l'ospite riceve un codice di C-7 che dice che la validazione passa
+    dall'API. Come distinguere la CSP da un `.wasm` danneggiato o da un errore di rete o di
+    memoria: Open Questions.
   - **Build del `.wasm`.** Release con `opt-level = "s"`, `lto = "fat"`, `codegen-units = 1`,
     `strip`, `--remap-path-prefix` per home, registro di Cargo e repository; nome del binario
-    napi-rs senza «topictoast» (FR-44). Peso gzip servito all'ospite ≤ 800 KB (Marco): il
-    prototipo di S-4 pesa 667.744 byte, quasi tutti per jq, quindi l'elenco chiuso delle funzioni
-    jq si sceglie anche sul peso.
+    napi-rs senza «topictoast» (FR-44). Il nome di pubblicazione dei pacchetti npm può contenere
+    «topictoast»: il controllo di FR-44 esclude per scelta le mappe dei sorgenti dell'ospite, e la
+    documentazione dà la riga per rimappare il nome nel bundler. Soglie (Marco): peso ≤ 800 KB,
+    somma gzip `-9` dei file JS e `.wasm` che la build dell'ospite serve per validare, controllata
+    dal gate dalla storia che crea `packages/validator`; avvio a freddo con mediana ≤ 100 ms su un
+    computer, dall'import al primo esito. Il prototipo di S-4 pesa 667.744 byte, quasi tutti per
+    jq, quindi l'elenco chiuso delle funzioni jq si sceglie anche sul peso.
 
 ### AD-12 — API pubblica del motore: HTTP con JSON, OpenAPI dai tipi Rust, SSE [ADOPTED]
 
@@ -360,8 +377,11 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   (AD-15). Tempo reale (FR-41) con SSE (C-8, AD-18). Gli eventi degli stream si inviano in
   blocchi. Errori secondo C-7. Una risorsa di validazione a secco dei documenti dei workflow
   valida senza salvare, limitata al tenant della credenziale, con lo stesso validatore e gli
-  stessi esiti dell'invio (FR-4); la usa il nucleo JS quando l'ospite vieta il wasm (AD-11). Nome,
-  forma e limite di frequenza li fissa la spec della storia del nucleo JS che valida. Il protocollo dei worker è separato, con i tipi in
+  stessi esiti dell'invio (FR-4); passa dal ruolo «validazione» del tenant come l'invio (AD-6),
+  mai dal processo del motore, e ha un limite di frequenza proprio per tenant e per credenziale,
+  distinto da quello dell'invio, con un codice di C-7 e `Retry-After`. La usa il nucleo JS quando
+  l'ospite vieta il wasm (AD-11). Nome, forma e valori del limite li fissa la spec della storia del
+  nucleo JS che valida. Il protocollo dei worker è separato, con i tipi in
   `crates/protocol`: gRPC con TLS dal worker al motore, mai dal worker al bus (ADR del bus). Il
   worker verifica sempre il certificato del motore (C-14); la credenziale del worker (C-11)
   viaggia nel saluto e il motore la controlla a ogni sessione: non è legata alla connessione TLS,
@@ -654,10 +674,11 @@ flowchart TB
   (AD-1). Nel nucleo JS l'SSE passa da `fetch` con l'header `Authorization`, mai con un token
   nell'URL o in un cookie. Il motore chiude uno stream quando la sua credenziale scade. La CSP
   della pagina ospite deve permettere `connect-src` verso il motore e `'wasm-unsafe-eval'`, e
-  nient'altro: niente `'unsafe-eval'`, `blob:` né `worker-src` (S-4). A ogni caricamento arriva
-  una violazione di `script-src` per `eval`, innocua (il rilevamento di `new Function` in
-  `@emnapi/runtime`, catturato): la documentazione per l'integratore la nomina come attesa. Senza
-  `'wasm-unsafe-eval'` il kit valida tramite l'API (AD-11).
+  nient'altro: niente `'unsafe-eval'`, `blob:` né `worker-src` (S-4). A ogni caricamento arrivano
+  una o più violazioni di `script-src` per `eval`, innocue (i `new Function` di `@emnapi/runtime`,
+  catturati): la documentazione per l'integratore le nomina come attese, dà i valori esatti da
+  filtrare nei rapporti CSP e ripete che `'unsafe-eval'` non serve. Senza `'wasm-unsafe-eval'` il
+  kit valida tramite l'API (AD-11).
 
 ### AD-20 — Funzioni e nodi dal catalogo predefinito di OWS [ADOPTED]
 
@@ -764,12 +785,22 @@ flowchart TB
 - **Criteri mancati e limiti, registrati nell'ADR:** Safari macOS, Safari iOS e Chrome Android non
   misurati (nessun dispositivo); il peso supera i 600 KB della soglia iniziale, alzata da Marco a
   800 KB dopo la prova di fumo e prima delle corse misurate; fuori dalle regole, il controllo di
-  profondità jq del prototipo contava solo le parentesi e a 10.000 livelli senza parentesi il
-  nativo manda in crash Node (da qui il limite completo di AD-11). Quello che resta aperto è nelle
-  Open Questions.
+  profondità jq del prototipo contava solo parentesi e interpolazioni, e a 10.000 livelli senza
+  parentesi il nativo manda in crash Node (da qui il limite completo di AD-11). S-4 ha misurato
+  solo emnapi 2.0.0-beta.3 (pre-release), mentre napi-rs accetta anche la linea stabile 1.x
+  (≥ 1.7.1). Quello che resta aperto è nelle Open Questions.
+- **Dove la spine va oltre l'ADR** (dalla revisione dell'Update, regole non misurate nello spike,
+  da provare nelle storie): contesto del tenant proiettato e test di parità tra nativo, wasm e
+  risorsa a secco; una sola costante per i limiti di profondità, con il tetto dei corpi dell'API
+  mai più basso e un test sul nativo con lo stack ridotto; una sola istanza del wasm per pagina;
+  nessun ripiego silenzioso sull'API; risorsa a secco nel ruolo «validazione» del tenant, con un
+  limite di frequenza proprio; nome dei pacchetti npm con «topictoast» ammesso e mappe dei sorgenti
+  fuori dal controllo di FR-44; peso controllato dal gate; valori da filtrare nei rapporti CSP
+  nella documentazione per l'integratore.
 - **Scorciatoie dello spike da non portare nel prodotto:** la riga aggiunta al caricatore generato
   per leggere la memoria (`__kitMemory`); jaq e croner, candidati e non scelte; le definizioni
-  standard di jaq rilette per ogni espressione; il controllo di profondità jq sulle sole parentesi.
+  standard di jaq rilette per ogni espressione; il controllo di profondità jq sulle sole parentesi
+  e interpolazioni.
 
 ## Consistency Conventions
 
@@ -1092,6 +1123,11 @@ docs/
 | Blocco ripetuto con la stessa `Idempotency-Key` e un corpo diverso: con la regola di AD-13 riceve 200 e il processo lo scarta, mentre FR-6 e C-18 chiedono un conflitto. Proposta: l'impronta del corpo entra nell'insieme delle chiavi viste e un conflitto si conta e si segnala al tenant e all'operatore con un codice; in alternativa una tabella breve delle chiavi nel motore | architettura | prima della storia dell'ingresso a blocchi (FR-18) |
 | Ruolo della validazione a secco del SQL: valori dei limiti (`RLIMIT_NOFILE`, `RLIMIT_DATA`), lista seccomp propria, RAM e riavvio a freddo misurati; il limite dei file per ruolo va scritto accanto al 64 dell'ADR della sandbox, che vale per gli altri ruoli | architettura | prima della storia del ruolo della validazione a secco |
 | Rotazione della chiave del tenant con il processo delle pipeline vivo: come il processo riceve la chiave nuova e cosa succede ai checkpoint cifrati con la vecchia | architettura | con la riga sulla rotazione delle chiavi dei tenant (sicurezza M4) |
-| Safari macOS, Safari iOS e Chrome Android non misurati da S-4 (nessun dispositivo): caricamento, CSP, esiti identici, avvio e memoria iniziale con lo stack di napi-build (64,5 MB) da misurare su dispositivi veri (AD-11, AD-19) | Marco | prima della prima storia del kit che arriva all'utente |
+| Safari macOS, Safari iOS e Chrome Android non misurati da S-4 (nessun dispositivo): caricamento, CSP, esiti identici, avvio e memoria iniziale con lo stack di napi-build (64,5 MB), anche con due kit nella stessa pagina, da misurare su dispositivi veri (AD-11, AD-19) | Marco | prima della prima storia del kit che arriva all'utente |
 | Elenco chiuso delle funzioni jq e peso del validatore del browser: jaq con tutte le funzioni pesa circa 508 KB dei 668 del prototipo, compreso il database dei fusi orari portato dalle funzioni di data; l'elenco si sceglie anche contro gli 800 KB (AD-11, M-29) | architettura | spec della prima storia che usa jq |
 | Risorsa di validazione a secco dei documenti dei workflow (AD-12): nome, forma, limite di frequenza, e cadenza delle chiamate dall'editor quando il wasm è vietato (a ogni modifica o dopo una pausa) | architettura | spec della storia del nucleo JS che valida |
+| Wasm vietato o caricamento fallito (AD-11): un `CompileError` viene anche da un `.wasm` danneggiato o troncato, un errore di rete o di tipo MIME dà un `TypeError`, la memoria iniziale di 64,5 MB può dare un `RangeError` (telefoni). Come il nucleo JS distingue la CSP dagli altri casi (evento `securitypolicyviolation`, controllo dei byte del `.wasm`), quando ripiega sull'API e quali codici di C-7 vede l'ospite | architettura | spec della storia del nucleo JS che valida |
+| Limiti di profondità del validatore (AD-11): valori della costante, conteggio sul documento intero, stack minimo del chiamante che il nativo di `packages/validator` garantisce in Node (thread principale, `Worker`, musl), o esecuzione in un thread con stack fisso | architettura | spec della prima storia del validatore |
+| Elenco chiuso dei tipi di colonna degli stream (AD-13, AD-16): `crates/stream-sql` non dipende dal dominio né da `crates/protocol`, che dichiarano le colonne degli stream; o le dichiarazioni del dominio si validano chiamando `crates/stream-sql` in un ausiliario, o i tipi vanno in un crate puro condiviso. Il decimale esatto è il caso a rischio | architettura | prima storia degli stream |
+| Libreria cron del validatore (AD-11): S-4 ha usato croner 4.0.3 con `jiff` e senza `chrono`, come candidato | architettura | spec della prima storia che valida `schedule` |
+| Stack del wasm e versioni di napi-rs (AD-11): napi-build 2.7.0 (2026-11-23, fissabile dal 2026-12-07) rende lo stack configurabile (`NAPI_WASI_STACK_SIZE`, `napi.wasm.stackSizeBytes`), con lo stesso predefinito; emnapi stabile 1.x (≥ 1.7.1) è accettato da napi-rs al posto della 2.0.0-beta.3 misurata. Ogni cambio si rimisura come in S-4 | architettura | storia che crea `packages/validator` |
