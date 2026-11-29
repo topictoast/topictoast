@@ -2,7 +2,7 @@
 
 - Data: 2026-11-29
 - Approvata: da Marco in chat il 2026-11-29 (memlog dell'architettura, voce 209)
-- Stato: accettata
+- Stato: sostituita da [2026-11-29-kit-validation-api.md](2026-11-29-kit-validation-api.md)
 - Registra: l'esito di S-4; aggiorna AD-11 e AD-19 della
   [spine](../architecture/architecture-topictoast-2026-11-20/ARCHITECTURE-SPINE.md) (Update a parte,
   id stabili); chiude le domande aperte della spine sulle soglie di peso e di avvio del kit e sul

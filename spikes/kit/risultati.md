@@ -14,7 +14,7 @@ Come leggere i numeri:
   WebKitGTK 2.54.3 (MiniBrowser) è un parente di Safari, **non** Safari;
 - **Safari macOS, Safari iOS e Chrome Android: non misurati** (nessun dispositivo, decisione di
   Marco);
-- 3 corse per riga e per browser, tutte valide: **179 file grezzi** `risultati/kit-*`, nessuna
+- 3 corse per riga e per browser, tutte valide: **174 corse nei browser** (60 delle righe K1-K4, M2, M3 e M4, 108 delle varianti K6, 6 caricamenti per il peso) più 3 file a tavolino (K5, M1 e la sua riproducibilità), in `risultati/kit-*`, nessuna
   corsa ripetuta. Il carico medio è stato controllato prima di ogni corsa;
 - il validatore è un **prototipo**: jaq e croner sono candidati dello spike, non scelte del
   prodotto. Il caricatore misurato ha una riga in più rispetto a quello generato da napi-rs
@@ -34,7 +34,7 @@ regole» (misurata, ma fuori dalle regole di lettura).
 | K5, nome nel bundle dell'ospite | superata | 0 occorrenze di «topictoast», del nome utente e di `/home/` in JS, `.wasm` e nomi dei file di Vite; con le mappe dei sorgenti accese 1 occorrenza, nel codice dell'ospite | `kit-k5-laptop.txt` |
 | K6, varianti | tutte e 9 caricano e superano K2, 3 su 3 in ogni browser | caricamento asincrono con Vite, istanza sincrona, bundle ESM senza bundler; stack 64.000.000 byte, 8 MiB, 1 MiB | `kit-k6-…` |
 | M1, peso gzip | **667.744 byte**: fallisce la soglia iniziale di 600 KB, supera quella di 800 KB fissata da Marco dopo la prova di fumo | `.wasm` 607.435, caricatore 57.506, pagina 2.396 (vedi sotto) | `kit-m1-laptop.txt`, `kit-m1-riproducibile-laptop.txt` |
-| M2, avvio a freddo | superata, 3 su 3 in ogni browser | mediane: Chromium 30,1-30,7 ms, Chrome 27,0-28,1, Firefox 42,0-49,5, WebKitGTK 32,5-33,0 | `kit-m2-…` |
+| M2, avvio a freddo | superata, 3 su 3 in ogni browser | mediane: Chromium 30,1-30,7 ms, Chrome 27,0-28,1, Firefox 42,0-49,5, WebKitGTK 32,5-33,0; minimo e massimo dei 30 avvii: Chromium 28,7-34,6, Chrome 25,7-31,4, Firefox 32,0-110,0, WebKitGTK 30,0-37,0 | `kit-m2-…` |
 | M3, latenza | riportata | documento piccolo: circa 0,4 ms (100 validazioni); 500 task: mediana 64-69,5 ms, p99 67-73,7 | `kit-m3m4-…` |
 | M4, memoria lineare | riportata | dopo il primo esito: 64.552.960 byte con lo stack di napi-build, 8.978.432 con 8 MiB, 1.638.400 con 1 MiB; dopo il corpus +1,7 MB | `kit-m3m4-…`, `kit-k6-…` |
 
@@ -107,6 +107,11 @@ Tutti `CompileError`, tutti catturabili: il kit può riconoscerli per tipo, non 
   congelamento.
 
 ## Per l'ADR
+
+Dopo questi risultati Marco ha scelto di non mettere il validatore nel browser nella v1: il kit valida
+tramite il motore ([ADR della validazione tramite il motore](../../docs/decisions/2026-11-29-kit-validation-api.md),
+che sostituisce quella del validatore nel browser). I punti qui sotto descrivono le scelte prese sul
+wasm prima di quella decisione; le misure restano la base se il wasm si riapre.
 
 1. Il bersaglio `wasm32-wasip1` senza thread regge su tre motori di browser, senza COOP/COEP e con
    la CSP di AD-19; Safari e i telefoni restano un rischio non misurato.

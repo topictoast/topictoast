@@ -30,15 +30,16 @@ the spine (`bmad-architecture` Update intent, AD ids stable):
    case arrives.
 4. Kit in the browser: the napi-rs `wasm32-wasip1` validator on Chromium, Firefox and Safari.
 
-Sprint 1 starts only after all four. Each of the spine's Open Questions closes by the deadline
-written in its row.
+All four are closed (ADRs in `docs/decisions/`, the last on 2026-11-29). Before sprint 1: the
+first-boot decision, then `bmad-sprint-planning`. Each of the spine's Open Questions closes by the
+deadline written in its row.
 
 ## Repo layout
 
 | Path | What goes there |
 |---|---|
-| `crates/` | Rust code (Cargo workspace): `ows` (our pure model of the supported OWS 1.1 subset + `dag`), pure domain with the validator (both compile to wasm), `protocol` (pure API and worker-protocol types, source of the OpenAPI schema), engine, adapters, Rust SDK, CLI, napi-rs binding, benchmark |
-| `packages/` | npm workspace: `ui` (design system shared by kit and dashboard), `core` (kit JS core and API client; validator loaded lazily), `react` (kit React components), `sdk` (TS SDK), `validator` (napi-rs output, native and `wasm32-wasip1`) |
+| `crates/` | Rust code (Cargo workspace): `ows` (our pure model of the supported OWS 1.1 subset + `dag`), pure domain with the validator, `protocol` (pure API and worker-protocol types, source of the OpenAPI schema), `stream-sql` (pure closed SQL dialect of the stream pipelines, used only by the engine, never by the browser validator), engine, adapters, Rust SDK, CLI, napi-rs binding, benchmark |
+| `packages/` | npm workspace: `ui` (design system shared by kit and dashboard), `core` (kit JS core and API client; validates through the engine), `react` (kit React components), `sdk` (TS SDK), `validator` (napi-rs native output for Node, used by the TS SDK; no browser build in v1) |
 | `dashboard/` | operator's React web interface ("Dashboard" section) |
 | `spikes/<name>/` | spike code that decides the architecture; outside the Cargo and npm workspaces and the gate; results go into ADRs |
 | `features/<area>/*.feature` | BDD scenarios in Italian |
@@ -220,7 +221,6 @@ cargo test
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 (cd dashboard && npm run gate)   # once dashboard/ exists
 (cd packages && npm run gate)    # once packages/ exists
-cargo build --manifest-path crates/domain/Cargo.toml --target wasm32-wasip1   # once crates/domain exists: the validator stays wasm-compatible
 ```
 
 The hooks run them on their own (see Git). No CI workflow until production.
@@ -239,7 +239,7 @@ The hooks run them on their own (see Git). No CI workflow until production.
 - End of a piece of work: PR → merge → `git switch main && git pull && git branch -d <branch>`.
   The remote branch **stays**: never `git push --delete`, never `gh pr merge --delete-branch`.
 - Hooks: `pre-commit` (main + fmt), `commit-msg`, `pre-push` (main + clippy + tests with a time
-  cap + doc + dashboard gate + packages gate + `crates/domain` build for `wasm32-wasip1` +
+  cap + doc + dashboard gate + packages gate +
   advisory review `scripts/review-diff.sh`), `post-commit` (graphify). `ALLOW_MAIN=1` only for
   the first commit of the repo.
 

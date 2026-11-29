@@ -429,7 +429,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-1** Nessuno starter template: la spine non ne nomina nessuno (cercato "starter" in spine e ADR: zero occorrenze). Greenfield scaffold. Verificato sul repo: esistono solo `.githooks/` (commit-msg, post-commit, pre-commit, pre-push), `scripts/review-diff.sh`, `docs/`, `_bmad*`; NON esistono `Cargo.toml`, `crates/`, `packages/`, `dashboard/`. (spine "Albero dei sorgenti" L719-746; AD-15)
 - **AR-2** La prima storia crea il workspace Cargo `crates/`: `ows`, `domain`, `protocol`, `engine`, `adapters`, `sdk`, `cli`, `napi`, `bench`; `spikes/<nome>/` fuori dai workspace via `exclude` nel `Cargo.toml` di radice. Test `purity.rs` sulle dipendenze vietate di `ows`/`domain`/`protocol`. `missing_docs` attivo. (spine AD-15, AD-16, L739; costituzione III, VIII)
 - **AR-3** La prima storia crea il workspace npm `packages/`: `ui`, `core`, `react`, `sdk`, `validator`; e `dashboard/` (skill `dashboard-react`). Nomi di crate e pacchetti fissati: regole, `purity.rs` e gate li citano. (spine AD-15, L55)
-- **AR-4** Gate (CLAUDE.md): `cargo fmt --all -- --check`; `cargo clippy --all-targets -- -D warnings`; `cargo test`; `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`; `(cd dashboard && npm run gate)`; `(cd packages && npm run gate)`; `cargo build --manifest-path crates/domain/Cargo.toml --target wasm32-wasip1`. Gli ultimi tre scattano quando la cartella esiste: lo scaffold deve definire `npm run gate` (Biome 2.6.6) in `packages/` e `dashboard/`. Il pre-push li esegue (tetto di tempo, `SKIP_*` per bypass); nessuna CI fino alla produzione. (CLAUDE.md "Gate"; `.githooks/pre-push`)
+- **AR-4** Gate (CLAUDE.md): `cargo fmt --all -- --check`; `cargo clippy --all-targets -- -D warnings`; `cargo test`; `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`; `(cd dashboard && npm run gate)`; `(cd packages && npm run gate)`. Gli ultimi due scattano quando la cartella esiste: lo scaffold deve definire `npm run gate` (Biome 2.6.6) in `packages/` e `dashboard/`. Il pre-push li esegue (tetto di tempo, `SKIP_*` per bypass); nessuna CI fino alla produzione. (CLAUDE.md "Gate"; `.githooks/pre-push`)
 - **AR-5** Dev locale: un solo `docker compose`, senza profili né politiche di riavvio, avvia bus, Postgres e RustFS insieme; il motore sceglie gli adattatori dalla configurazione. Test: testcontainers + wiremock. (CLAUDE.md "Builds"; spine "Dispiegamento")
 - **AR-6** Ogni clone: `git config core.hooksPath .githooks`; `CARGO_TARGET_DIR` su `/home`, mai `/tmp`; dipendenze pinned a versione esatta pubblicata da almeno 2 settimane (eccezione: fix di vulnerabilità RustSec/GHSA/CVE, anche transitiva nei lockfile, citando l'avviso nel commit, E-9). Stack fissato nella spine (Rust 1.99.1, OWS 1.1.0, datafusion 55.2.0, napi 3.16.1, napi-derive 3.7.0, napi-build 2.6.0, @napi-rs/cli 3.10.12, @napi-rs/wasm-runtime 1.2.7, rustls 0.23.46, cucumber 0.23.0, testcontainers 0.28.0, wiremock 0.6.5, react/react-dom 19.3.1, react-router 8.5.1, @tanstack/react-query 5.107.1, @vanilla-extract/css 1.21.3, storybook 10.6.6, vitest 5.1.0, @testing-library/react 16.3.3, @playwright/test 1.65.0, playwright-bdd 9.2.1, @biomejs/biome 2.6.6; PostgreSQL 18.7 e 19.0). OWS 1.1.0 compie 2 settimane il 2026-11-26. Da non usare: SDK Rust ufficiale OWS (né dipendenza né fork), jtd, denormalized, sled, fred, elkjs, ts-rs. (spine "Stack", L581-626; CLAUDE.md)
 - **AR-7** Le UX spines (`DESIGN.md`, `EXPERIENCE.md`) vanno allineate a `packages/ui` e a T-57 con un Update di `bmad-ux` prima della prima storia del design system. (CLAUDE.md "Current state")
@@ -461,15 +461,15 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-29** AD-8: `dag` contenitore distinto da `do`, dipendenze in `dependsOn`; schema = sottoinsieme FR-1 di OWS 1.1 + `dag`, costrutto fuori sottoinsieme = errore con costrutto e percorso (C-7); documento senza `dag` resta OWS puro, con `dag` rifiutato dai validatori ufficiali; in `dag` vietati `then`, `exit`, `end`, `switch` (condizioni con `if`); `switch` dell'editor = `do` annidato con `switch` OWS, un solo nodo nel `dag`, forma riconosciuta da una funzione del dominio esposta da `packages/validator`; `$secrets` e `$authorization` vietati nei documenti (anche nel browser); segreti solo al confine della chiamata. (spine L185-202)
 - **AR-30** AD-9: dipendenza fallita (dopo i retry) o saltata → task saltato con motivo, e i discendenti; rami indipendenti arrivano in fondo; esecuzione fallita se almeno un task fallito; nessuna eccezione per task nella v1; regola solo nel dominio. (spine L204-211)
 - **AR-31** AD-10: ammessi solo `type`, `properties`, `required`, `items`, `enum`, `default`, `description`, minimi/massimi, lunghezze; vietati `$ref`, `oneOf`, `anyOf`, `allOf`, `if`/`then`; altra parola chiave = errore chiaro; sottoinsieme chiuso di `input.schema` OWS con `format: json`; derivabile da tipi TS e Rust; una sola implementazione (validatore del dominio); dettagli in C-10. (spine L213-222)
-- **AR-32** AD-11: una sola validazione, Rust nel dominio, a JS solo via napi-rs (nativo Node; browser `wasm32-wasip1` senza thread); niente `wasm-bindgen`, niente `SharedArrayBuffer`/COOP/COEP; il validatore browser copre formato, `dag`, schemi, jq (stessa implementazione Rust), cron; SQL stream validato solo da un ausiliario via dry-run API; contesto di validazione = tipo del dominio servito da risorsa API limitata al tenant; pagina host con `'wasm-unsafe-eval'`, fetch `.wasm`, `connect-src`. (spine L224-237)
+- **AR-32** AD-11: una sola validazione, Rust nel dominio, a JS solo via napi-rs nativo per Node (SDK TS); nel browser nessun validatore nella v1: il nucleo JS valida tramite il motore (invio e risorsa a secco dei documenti), decisione di Marco dopo S-4; il validatore copre formato, `dag`, schemi, jq (stessa implementazione Rust), cron; SQL stream validato solo da un ausiliario via dry-run API; contesto di validazione = tipo del dominio servito da risorsa API limitata al tenant; la pagina host apre solo `connect-src` verso il motore; il dominio non deve più compilare per `wasm32-wasip1` (Marco). (spine L224-237)
 - **AR-33** AD-12: una sola API (HTTP+JSON, forma C-16/17/18) per kit, dashboard, SDK, CLI; OpenAPI generato dai tipi Rust di `crates/protocol`; un solo generatore ricava i tipi TS (una volta, in `packages/core`, e per l'SDK TS), fissato dalla prima storia che lo usa; dashboard senza bersaglio proprio; SSE per il tempo reale (FR-41); eventi stream a blocchi; errori C-7; protocollo worker separato, tipi in `crates/protocol`, deciso da S-1. (spine L239-250)
 - **AR-34** AD-13: SQL stream su DataFusion, stato/finestre/watermark/checkpoint costruiti da topictoast; nessun altro motore (DBSP escluso, Arroyo solo esempio); un processo ausiliario per tenant, attivo solo con pipeline attive, con la sola chiave del tenant; eventi stream su topic propri del tenant con id interno, letti direttamente solo quelli. (spine L252-262)
 - **AR-35** AD-14: scenari cucumber-rs su due livelli: (1) contratto = API pubblica + worker di prova Rust sul protocollo; (2) SDK Rust come integratore; bus e DB reali via testcontainers, servizi esterni con wiremock; avviano il binario del motore già costruito (mai il motore nel test), percorso del binario per gli ausiliari configurabile; kit e dashboard con Playwright BDD. (spine L264-273)
-- **AR-36** AD-15: layout `crates/`, `packages/`, `dashboard/`, `spikes/`; `crates/ows` e `crates/protocol` puri, senza dipendenze dal workspace; SDK Rust ufficiale OWS solo riferimento; `packages/ui` usato da `react` e `dashboard/`; la dashboard non istanzia mai il validatore wasm (lo carica pigro `packages/core`); spike fuori da workspace e gate; skill del kit scritta prima della prima storia del kit; tipi dell'API mai ridichiarati a mano nell'SDK Rust. (spine L275-292)
+- **AR-36** AD-15: layout `crates/`, `packages/`, `dashboard/`, `spikes/`; `crates/ows` e `crates/protocol` puri, senza dipendenze dal workspace; SDK Rust ufficiale OWS solo riferimento; `packages/ui` usato da `react` e `dashboard/`; nel browser nessun validatore (valida il motore, AD-11); spike fuori da workspace e gate; skill del kit scritta prima della prima storia del kit; tipi dell'API mai ridichiarati a mano nell'SDK Rust. (spine L275-292)
 - **AR-37** AD-16: `ows` e `protocol` senza dipendenze dal workspace; `domain` dipende solo da `ows`; nessuno dei tre dipende da I/O, async, HTTP, driver DB (test `purity.rs`); solo `crates/engine` sceglie gli adattatori; ausiliari = sottocomandi dello stesso binario (nessuna seconda composition root); client HTTP in un solo modulo per artefatto (`crates/adapters` per `call http` e RustFS; `crates/sdk` per CLI e bench); nessun client dipende da `engine` o `adapters`; validazione JS solo da `packages/validator`; dashboard solo `packages/ui` + client API di `packages/core`. (spine L294-356)
 - **AR-38** AD-17: una sola porta "archivio dei payload" con, fin dalla prima storia, due spazi sotto l'id interno del tenant (immutabile per impronta; con nome sovrascrivibile per checkpoint ed export); adattatore predefinito disco, RustFS (1.0.4) facoltativo; servizi obbligatori restano due (FR-50); storico in Parquet cifrato per tenant solo quando il PRD definisce la funzione, nessun export in chiaro nemmeno provvisorio, DuckDB escluso. (spine L358-371)
 - **AR-39** AD-18: SSE emesso subito dopo la scrittura durevole, mai dalla proiezione; posizione bus = token opaco (id SSE, campo `position`, `Last-Event-ID`; fuori conservazione = errore C-7 che chiede ricarica); l'API aspetta fino a 1 s la proiezione del token passato, poi 503 con codice C-7 e `Retry-After`, mai 404; 1 s di FR-41 misurato da capo a capo; eventi filtrati per tenant e ruolo in un solo punto, stessa vista per ruolo di risposte ed eventi; controlli di idempotenza FR-6, C-3, C-4, `If-Match` su tutto lo stato accettato (proiezione + bus riletto); righe/avvii del processo stream via IPC con id deterministico (C-4). (spine L373-392)
-- **AR-40** AD-19: kit raggiunge il motore direttamente con CORS limitato alle origini configurate (rifiuta `*`, `null`, match per suffisso) o via proxy host; risorse operatore non accettano origini del kit né `Access-Control-Allow-Credentials`; JS e `.wasm` serviti dall'origine dell'host, mai dal motore; produzione fissa esplicitamente indirizzo e TLS (C-14); SSE via `fetch` con header `Authorization`, mai token in URL o cookie; il motore chiude lo stream alla scadenza della credenziale; CSP host con `connect-src` e `'wasm-unsafe-eval'`. (spine L394-407)
+- **AR-40** AD-19: kit raggiunge il motore direttamente con CORS limitato alle origini configurate (rifiuta `*`, `null`, match per suffisso) o via proxy host; risorse operatore non accettano origini del kit né `Access-Control-Allow-Credentials`; JS servito dall'origine dell'host, mai dal motore; produzione fissa esplicitamente indirizzo e TLS (C-14); SSE via `fetch` con header `Authorization`, mai token in URL o cookie; il motore chiude lo stream alla scadenza della credenziale; CSP host con `connect-src` verso il motore, senza `'wasm-unsafe-eval'` (niente validatore nel browser, AD-11). (spine L394-407)
 
 #### Convenzioni
 - **AR-41** C-1: UUIDv7 per esecuzioni, task, attività, eventi delle esecuzioni, risorse API, id tenant; id SSE = token posizione bus; id eventi stream: posizione del blocco più indice nel blocco (AD-13, M-35); tempi UTC RFC 3339; durate ISO 8601. (conv. C-1)
@@ -519,7 +519,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-79** Due livelli BDD (AD-14) + Playwright BDD per kit e dashboard; mock solo nei test automatici, le prove manuali dell'utente su servizi reali. (CLAUDE.md "BDD e test")
 - **AR-80** Glossario prima: ogni nuovo concetto entra in `docs/glossary.md` prima dell'uso; identificatori in inglese, commenti e rustdoc in italiano; `//!` per ogni crate/modulo, `///` per ogni item pubblico, `missing_docs` on, `cargo doc` senza warning. (costituzione VIII)
 - **AR-81** Pagina di docs utente in `docs/user/` nella stessa PR per ogni feature visibile (task "User docs" in `tasks.md`; passi eseguibili alla lettera, esempi con `example.com/.org/.net`, dati sensibili con `| mascherare: <cosa>`); contratto pubblico cambiato = commit con `!` + aggiornare `docs/user/`. (CLAUDE.md; costituzione)
-- **AR-82** Purezza del dominio (`purity.rs`); `crates/domain` deve compilare per `wasm32-wasip1` (build nel gate quando esiste); tipi dei dati interpretati sempre tipizzati, niente `jsonb`/`TEXT JSON`; niente `unwrap()` su input esterno; mai loggare token, chiavi, cookie, segreti; nessun Python nel prodotto. (costituzione III, IV, V, VII)
+- **AR-82** Purezza del dominio (`purity.rs`); tipi dei dati interpretati sempre tipizzati, niente `jsonb`/`TEXT JSON`; niente `unwrap()` su input esterno; mai loggare token, chiavi, cookie, segreti; nessun Python nel prodotto. (costituzione III, IV, V, VII)
 - **AR-83** Ponytail livello `full` in sessione principale e in ogni subagent; scorciatoie con tetto marcate `ponytail:`; macro sempre candidata nel plan. Dashboard: skill `dashboard-react` (TDD Vitest, Storybook, vanilla-extract, pagina nuova prima in Penpot approvata, `npm run gate`); storie visive: screenshot a 1280/1440/1920 px e 390/360 vs prototipo approvato. (CLAUDE.md; costituzione VI)
 - **AR-84** Git: un branch per lavoro (`<tipo>/<slug>` o `NNN-slug`), mai commit su `main`; Conventional Commits, mai attribuzione a Claude; fine lavoro PR → merge → `git switch main && git pull && git branch -d`, branch remoto mai cancellato; spec-kit sempre con `SPECIFY_FEATURE_DIRECTORY=specs/<NNN-slug>`; a merge aggiornare `_bmad-output/implementation-artifacts/sprint-status.yaml`; fine sprint: `bmad-sprint-planning`, `bmad-retrospective`, `ponytail:ponytail-debt`, tag semver. (CLAUDE.md)
 - **AR-85** Prima di `speckit-tasks`: ogni ancora della spec (file, tipo, funzione) esiste nel codice; edge case sempre su valori estremi, predefiniti dopo validazione, ripetizioni, concorrenza; servizio esterno = spike sul servizio reale + stub derivato + smoke test prima della PR. (CLAUDE.md)
@@ -550,7 +550,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-105** Livello BDD di SDK TS e CLI (proposta: worker di prova TS al livello contratto, CLI guidata da scenari cucumber-rs): prima della prima storia SDK TS o CLI. (OQ L818)
 - **AR-106** Licenze ammesse (Apache-2.0; oggi escluso solo elkjs): Marco, prima della prima dipendenza dello sprint 1. (OQ L819)
   → deciso da Marco il 2026-11-23: elenco nello Stack della spine (ADR `2026-11-23-dependency-licenses`).
-- **AR-107** Soglie di peso e avvio del kit: Marco, ADR di S-4. (OQ L820)
+- **AR-107** Soglie di peso e avvio del kit: chiusa il 2026-11-29, non più necessarie: nel browser non gira nessun validatore (ADR della validazione tramite il motore, che sostituisce quella del validatore nel browser). (OQ L820)
 - **AR-108** Rilievi dei revisori, identità e chiavi (tipo proprietario e caso integratore nel test AD-5, "versione" in C-3, chiave C-4 e `idempotency.conflict`, escape RFC 6901, tempi al microsecondo, impronta `sha256:` del nodo, indirizzo payload HMAC, parole chiave AD-10): prima della prima storia che li tocca. (OQ L821)
 - **AR-109** Rilievi, API e client (`If-Match` obbligatorio con 428 e `If-None-Match: *`, canonicalizzazione, predefiniti solo dal motore, payload a byte invariati con limite 1 MB, `cron` UTC, dipendenze di `packages/sdk`, autorizzazione per operazione con test): prima della prima storia che li tocca. (OQ L822)
 - **AR-110** Rilievi, sicurezza e processo (rinnovo chiavi tenant e AAD, `npm ci --ignore-scripts`, `cargo audit` nel pre-push, `/metrics` fuori da localhost con credenziale operatore, definizione di "localhost", ambito tenant per metodo del repository, consegne con segreti a DB fermo, controllo citato per le Rule di AD-1, 3, 4, 8, 9, 10, 12, 15, 17, 19, campi di correlazione nei log): prima della prima storia che li tocca; M-02 prima di S-1. (OQ L823)
@@ -562,7 +562,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-113** M-06 forma del campo di estensione del manifest: spec storia manifest (FR-55). M-07 derivazione manifest da tipi TS/Rust: spec storie SDK (FR-37), con test di parità TS/Rust. (Deferred)
 - **AR-114** M-08 manifest senza worker o conteso: spec registrazione (FR-12, FR-55). M-09 effetti di cambio manifest/schema di un sotto-workflow: spec versioni (FR-5, FR-15, FR-55). Compatibilità tra campi degli schemi: stessa spec versioni. (Deferred)
 - **AR-115** M-10 controllo input/output a ogni attività: benchmark S-1 e storia FR-55. M-19 due orologi per attività: spec FR-8. M-23 quote e storico integratore: spec quote (FR-30, FR-46). (Deferred)
-- **AR-116** M-29 interprete jq: Rust puro, compilabile `wasm32-wasip1`, elenco chiuso di funzioni (FR-17 vieta `$ENV`, `env`, `input_filename`, `import`, `include`), limiti di profondità: spec prima storia jq. M-30 filtro rete in uscita (un filtro per sandbox e `call http`, indirizzi dell'installazione esclusi, proxy env ignorati, resolver del motore, controllo di ogni indirizzo IPv4/IPv6/mappato a ogni connessione e redirect, microVM dallo stesso filtro): spec prima storia `call http` o sandbox (FR-16, FR-17). (Deferred)
+- **AR-116** M-29 interprete jq: Rust puro, elenco chiuso di funzioni (FR-17 vieta `$ENV`, `env`, `input_filename`, `import`, `include`), limiti di profondità: spec prima storia jq. M-30 filtro rete in uscita (un filtro per sandbox e `call http`, indirizzi dell'installazione esclusi, proxy env ignorati, resolver del motore, controllo di ogni indirizzo IPv4/IPv6/mappato a ogni connessione e redirect, microVM dallo stesso filtro): spec prima storia `call http` o sandbox (FR-16, FR-17). (Deferred)
 - **AR-117** M-44 pagina d'accesso dashboard e limite tentativi: spec accesso (FR-45). M-45/M-46/M-47/T-63 contratto pubblico del kit (credenziale scaduta, contrasto/marchio, idempotenza lanci, codici/dizionario, cambio tenant, personalizzazione, nomi neutri, `peerDependencies` React, componenti solo client): sezione contratti del kit prima della prima storia del kit; nomi neutri e temi di `packages/ui` prima della prima storia che lo crea. (Deferred)
 - **AR-118** Conteggio workflow che usano un segreto: spec segreti (FR-32). T-57 unità componenti (rem/em) e T-59 isolamento CSS/colori forzati: prima della prima storia di design system, kit o dashboard. T-65 prestazioni grafi grandi: quando si fissa il limite task (NFR-14). T-67 segreti nei log del codice tenant: spec consegna segreti e log (FR-33, FR-52); lato di prodotto chiuso da FR-59 (segnaposto del valore esatto, confermato da Marco il 2026-11-23). T-68 dashboard con canale interrotto: spec dashboard. (Deferred)
 - **AR-119** Ricerca per valore tra elementi di fan-out (A-5 UX): spec storia fan-out. AMB-1, AMB-5, AMB-6, AMB-9: spec delle storie che le toccano. Versioni delle librerie non scelte (runtime async, server HTTP, driver SQL, JWT, gRPC/iroh, jq, generatori OpenAPI/TS, TypeScript, Vite): prima storia che le usa, regola delle due settimane (driver SQL prima di S-1). (Deferred)
@@ -850,11 +850,11 @@ Nota: il design system oggi vive in `packages/ui` (AD-15), condiviso da kit e da
 - UX-DR-5, UX-DR-6, UX-DR-7, UX-DR-14, UX-DR-98, UX-DR-102: T-57 aperta (rem o em); la scala in rem base 16 px della skill `dashboard-react` e di D è da rivedere prima della prima storia del design system; `category-tag-offset` è già in em.
 - UX-DR-6, UX-DR-88: i token non si leggono più da `src/theme/tokens.ts` ma dal pacchetto `packages/ui` (AD-15); anche Storybook e componenti presentazionali stanno lì.
 - UX-DR-12, UX-DR-64: la dashboard può dipendere solo da `packages/ui` e dal client API di `packages/core` (AD-16): il riuso di list-view, canvas e vista delle esecuzioni del kit richiede che stiano in `packages/ui` o che il dettaglio sia ricostruito; ⚠ ripartizione ui/react non decisa.
-- UX-DR-32, UX-DR-80: AD-11 limita il validatore del browser al documento (formato, dag, schemi, jq, cron); l'SQL è validato solo dal motore con validazione a secco, non dal nucleo JS (E:L262 e L491 vanno riletti).
+- UX-DR-32, UX-DR-80: AD-11: nel browser nessun validatore; il nucleo JS valida i documenti con la validazione a secco dei documenti e il SQL con quella del SQL, tutte e due nel motore (E:L262 e L491 vanno riletti).
 - UX-DR-69, UX-DR-74: tempo reale = SSE via `fetch` con `Authorization`, chiusura a `exp` e ricollegamento (AD-18, C-8, AD-19); il caso «canale interrotto» e il cambio tenant devono combaciare con questo comportamento.
 - UX-DR-85, UX-DR-87: formato del dizionario, personalizzazione e marchio (T-63, M-45..47); i codici di errore seguono C-7.
 - UX-DR-95: T-59 (isolamento CSS, colori forzati, `z-index` dei fogli) aperta, vale per i componenti condivisi di `packages/ui`.
-- UX-DR-106: AD-19 impone alla pagina ospite `connect-src` verso il motore e `'wasm-unsafe-eval'`; la dashboard non istanzia il validatore (AD-15) e mantiene la CSP `default-src 'self'`.
+- UX-DR-106: AD-19 impone alla pagina ospite solo `connect-src` verso il motore (niente wasm nel browser, AD-11); la dashboard non istanzia il validatore (AD-15) e mantiene la CSP `default-src 'self'`.
 
 Chiavi components in DESIGN.md: canvas, list-view, node-card, category-tag, icon-tile, state-badge, chip, fanout-group, status-bar, error-card, edge, condition-chip, workflow-bar, button-primary, button-secondary, icon-button, confirm-dialog, panel, tabs, attempt-card, code-block, code-editor, log-line, palette-item, form-field, select, data-mapping, schedule-section, input-form, validation-message, tooltip, rail-item, tenant-selector, nav-item, dashboard-bar, login-card, data-table, history-list, recovery-banner, pause-notice, load-error, bottom-sheet, empty-state, skeleton
 
@@ -985,7 +985,7 @@ Lo sprint 1 parte solo quando tutte le voci sono chiuse.
 | S-1 Bus (AR-9…AR-13) | Iggy o Valkey; tre collegamenti dei worker; ripresa e aggiornamento; trasporto delle righe di log dei worker (FR-59); chiusa il 2026-11-26 (ADR del bus), AR-93, AR-94 e AR-95 restano aperte | architettura | 1, 2, 3, 5, 6, 10, 11, 13 |
 | S-2 Sandbox (AR-14…AR-16) | livello leggero e microVM; riavvio a freddo; chiusa il 2026-11-26 (ADR della sandbox), AR-103 resta aperta (prima storia di installazione) | architettura | 1, 10, 13 |
 | S-3 Pipeline stream (AR-17…AR-19) | DataFusion con stato, finestre, watermark, checkpoint sul caso UJ-3; chiusa il 2026-11-28 (ADR delle pipeline stream): validazione a secco del SQL in un ruolo ausiliario proprio, il controllo sull'albero porta la lista delle query ostili come test di regressione, il budget di CPU va riprovato nella storia dell'isolamento | architettura | 1, 10, 11, 13 |
-| S-4 Kit nel browser (AR-20, AR-21) | validatore `wasm32-wasip1` su Chromium, Firefox, Safari; soglie di peso e avvio (AR-107) | architettura, Marco | 6, 12 |
+| S-4 Kit nel browser (AR-20, AR-21) | validatore `wasm32-wasip1` su Chromium, Firefox, Safari; soglie di peso e avvio (AR-107); chiusa il 2026-11-29: misurato su Chromium, Firefox e WebKitGTK (ADR del validatore nel browser), poi Marco ha scelto di validare sempre tramite il motore (ADR della validazione tramite il motore): niente wasm nella v1, risorsa a secco dei documenti, annotazioni del motore per l'editor, limiti di profondità prima del parser, dialetto SQL in `crates/stream-sql` | architettura, Marco | 1, 2, 5, 6, 7, 9, 11, 12 |
 | AR-86 | chiusa il 2026-11-23: AD-20; resto alla spec delle connessioni (AR-89) | architettura | 1, 7, 8, 10 |
 | AR-96 | primo avvio: credenziali, certificati, chi firma `aud = sdk` | architettura | 1, 3, 4 |
 | AR-102 | chiusa il 2026-11-23: C-19 | architettura | 1 |
@@ -1057,7 +1057,7 @@ reale; colori, testi e lingua si adattano alla piattaforma ospite.
 
 **FRs covered:** FR-27 (kit), FR-28 (kit), FR-39, FR-41, FR-44, FR-58, FR-59 (tab Log)
 **NFR:** NFR-7, NFR-9, NFR-16
-**Bloccata da:** S-4; skill del kit (AD-15); contratto pubblico del kit (AR-117); AR-104 (npm e validatore nativo).
+**Bloccata da:** ADR della validazione tramite il motore (S-4, accettata il 2026-11-29); skill del kit (AD-15); contratto pubblico del kit (AR-117); AR-104 (npm).
 **Note:** chiude UJ-1 (incorporare i componenti React).
 
 ### Epic 7: Linguaggio OWS completo e chiamate HTTP
@@ -1150,7 +1150,7 @@ minuti con la guida rapida, e il benchmark pubblico dimostra gli obiettivi.
 | AR-104 | Epic 1 (SDK Rust); Epic 5 e Epic 6 (npm, validatore nativo per Node) |
 | AR-105 | Epic 5 |
 | AR-106 | chiusa (Stack della spine) |
-| AR-107 | S-4 (Marco) |
+| AR-107 | chiusa (ADR della validazione tramite il motore: niente validatore nel browser) |
 | AR-108 | Epic 1 (tipo del proprietario, percorsi RFC 6901, microsecondi, indirizzo dei payload, parole chiave di AD-10); Epic 9 (C-3); Epic 10 (impronta del nodo); Epic 11 (C-4) |
 | AR-109 | Epic 1 (canonicalizzazione, predefiniti dal motore, byte e 1 MB, autorizzazione per operazione); Epic 2 (`If-Match`); Epic 5 (`packages/sdk`); Epic 9 (`cron` in UTC) |
 | AR-110 | Epic 1 (`npm ci --ignore-scripts`, `cargo audit`, «localhost», ambito del tenant, controlli delle Rule, campi di correlazione, `/metrics`); Epic 8 (rinnovo delle chiavi dei tenant, consegne a database fermo) |
@@ -1194,7 +1194,7 @@ così che ogni storia successiva parta da un gate verde con le regole di dipende
 
 **Dato** un clone pulito con gli hook attivi
 **Quando** si esegue il gate di CLAUDE.md
-**Allora** passano `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `cargo doc` con `-D warnings` e la build di `crates/domain` per `wasm32-wasip1`
+**Allora** passano `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `cargo doc` con `-D warnings`
 **E** il binario del motore stampa la sua versione
 
 **Dato** il workspace con `crates/ows`, `crates/domain`, `crates/protocol` e `crates/engine`
@@ -1315,7 +1315,7 @@ Come integratore,
 voglio inviare un documento OWS e averlo subito eseguibile,
 così che pubblico un workflow nuovo senza riavviare nulla.
 
-**Rispetta:** AD-4, AD-5, AD-6, AD-10, AD-11, AD-12; C-7, C-10, C-16
+**Rispetta:** AD-4, AD-5, AD-6 (tetto di profondità dei corpi mai più basso del limite del validatore), AD-10, AD-11 (limiti di profondità prima del parser, una sola costante), AD-12; C-7, C-10, C-16
 **Requisiti:** FR-36, FR-1 (nucleo), FR-4 (nucleo), FR-56, NFR-7, NFR-14; AR-86 (M-02), AR-108 (percorsi RFC 6901, parole chiave di AD-10), AR-109 (forma canonica, predefiniti dal motore), AR-112
 **Prova per l'utente:** inviare con `curl` il workflow di esempio; la risposta porta id e versione; rileggerlo restituisce il documento in forma canonica.
 **Docs utente:** pubblicare un workflow (sottoinsieme OWS della v1, errori di validazione).
@@ -1347,6 +1347,20 @@ così che pubblico un workflow nuovo senza riavviare nulla.
 **Dato** un documento oltre i limiti di NFR-14 (dimensione, numero di task, profondità)
 **Quando** viene inviato
 **Allora** l'errore indica il limite e il valore, e il motore continua a servire le altre richieste
+
+**Dato** il validatore del dominio
+**Quando** controlla un documento
+**Allora** la profondità del JSON (contata sul documento intero), dei task annidati e di ogni costrutto annidabile di jq è controllata prima di `serde_json` e dell'interprete jq, con i valori in una sola costante del dominio fissata nella spec di questa storia
+**E** oltre il limite risponde con un codice di C-7, mai con un crash (AD-11)
+
+**Dato** il tetto di profondità dei corpi dell'API (AD-6) e il limite di profondità del validatore
+**Quando** si esegue il test sulle due costanti
+**Allora** il tetto dei corpi non è mai più basso del limite del validatore
+**E** un documento esattamente al limite arriva al validatore, e uno appena oltre riceve da lui l'errore con il codice di C-7, non un rifiuto generico del corpo
+
+**Dato** un documento al limite di profondità e uno appena oltre
+**Quando** il validatore nativo gira in un thread con lo stack ridotto
+**Allora** il primo non va in crash e il secondo dà il codice del limite, lo stesso del motore
 
 **Dato** un documento che fa fallire il validatore
 **Quando** viene inviato
@@ -1606,7 +1620,7 @@ Come integratore,
 voglio usare espressioni jq per passare dati tra i task, scegliere elenchi e scrivere condizioni,
 così che i workflow lavorano sui dati reali senza codice in più nei worker.
 
-**Rispetta:** AD-6 (jq in un processo ausiliario senza la chiave), AD-11 (stessa implementazione Rust anche nel browser); C-7
+**Rispetta:** AD-6 (jq in un processo ausiliario senza la chiave), AD-11 (stessa implementazione Rust nel motore e nel nativo per Node, limiti di profondità prima del parser); C-7
 **Requisiti:** FR-1 (espressioni jq), FR-4 (jq non valido o vietato), FR-17 (limiti di jq), NFR-2, NFR-14; AR-116 (M-29, interprete jq)
 **Prova per l'utente:** pubblicare il workflow di esempio che calcola con `set` il numero di indicatori ricevuti e lo usa in una condizione `if`; l'esecuzione mostra il valore calcolato. Lo stesso documento con `$ENV` è rifiutato all'invio.
 **Docs utente:** espressioni jq (funzioni ammesse, limiti).
@@ -1621,6 +1635,11 @@ così che i workflow lavorano sui dati reali senza codice in più nei worker.
 **Quando** il documento viene inviato
 **Allora** è rifiutato alla validazione con il percorso e la funzione o l'errore di sintassi
 
+**Dato** un'espressione annidata oltre il limite di profondità con qualsiasi costrutto (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori), fino a 10.000 livelli e oltre
+**Quando** il documento viene inviato, o validato dall'SDK nativo per Node
+**Allora** la validazione risponde con il codice del limite prima di passare il testo all'interprete jq, mai con un crash (nello spike S-4 un prototipo senza questo controllo mandava in crash Node a 10.000 livelli)
+**E** un'espressione esattamente al limite è accettata o rifiutata per altri motivi, una appena oltre dà il codice del limite, con lo stesso esito nel motore e nel nativo per Node con lo stack ridotto (il valore lo fissa la storia 1.4)
+
 **Dato** un'espressione che supera i limiti di CPU, memoria, tempo o profondità
 **Quando** viene valutata
 **Allora** il task fallisce con un errore che nomina il limite superato
@@ -1628,7 +1647,7 @@ così che i workflow lavorano sui dati reali senza codice in più nei worker.
 
 **Dato** la valutazione di un'espressione
 **Quando** gira
-**Allora** gira in un processo ausiliario senza la chiave (AD-6), con un'implementazione Rust che compila anche per `wasm32-wasip1` (AD-11)
+**Allora** gira in un processo ausiliario senza la chiave (AD-6), con la stessa implementazione Rust del nativo per Node (AD-11)
 
 ### Story 2.2: Task `dag` con dipendenze arbitrarie
 
@@ -2050,7 +2069,7 @@ così che ho un punto fisso da cui controllare l'installazione.
 
 **Dato** la CSP `default-src 'self'`
 **Quando** la dashboard gira
-**Allora** non carica risorse esterne, non ha stili in linea e non istanzia il validatore wasm (AD-15)
+**Allora** non carica risorse esterne, non ha stili in linea e non istanzia nessun validatore (AD-11, AD-15)
 
 **Dato** l'uso da tastiera
 **Quando** si attraversa la pagina con `Tab`
@@ -2625,6 +2644,7 @@ così che i workflow che mantengo io stanno nel mio repository, con revisione e 
 **Dato** un workflow nel codice che usa un costrutto fuori dal sottoinsieme
 **Quando** viene pubblicato
 **Allora** riceve gli stessi errori di validazione di un documento inviato a mano
+**E** l'SDK TypeScript valida con il nativo di `packages/validator`, con gli stessi codici e percorsi del motore (AD-11, AD-16)
 
 ### Story 5.3: Amministrazione completa dall'SDK TypeScript
 
@@ -2686,34 +2706,49 @@ Lo sviluppatore della piattaforma ospite incorpora l'area workflow; il tenant ve
 workflow, li lancia con un modulo generato dallo schema di input e segue le esecuzioni in tempo
 reale; colori, testi e lingua si adattano alla piattaforma ospite.
 
-Prima della storia 6.1: ADR di S-4, skill del kit scritta (AD-15), contratto pubblico del kit
+Prima della storia 6.1: ADR della validazione tramite il motore (sostituisce quella del validatore
+nel browser), flussi Playwright su WebKit e su Chromium in versione mobile pronti (Marco: bastano,
+senza un dispositivo vero), skill del kit scritta (AD-15), contratto pubblico del kit
 (AR-117: credenziale scaduta, eventi verso l'ospite, idempotenza dei lanci, dizionario dei codici,
-cambio di tenant, nomi neutri, `peerDependencies` di React), distribuzione npm e piattaforme del
-validatore nativo (AR-104). I componenti condivisi con la dashboard stanno già in `packages/ui`
-(Epic 3).
+cambio di tenant, nomi neutri, `peerDependencies` di React), distribuzione npm (AR-104). I
+componenti condivisi con la dashboard stanno già in `packages/ui` (Epic 3).
 
-### Story 6.1: Validare i workflow nel browser
+### Story 6.1: Validare i workflow dal nucleo JS tramite il motore
 
 Come sviluppatore della piattaforma ospite,
 voglio validare un workflow nella mia pagina con il nucleo JS, senza React, e ottenere gli stessi errori del motore,
 così che i miei utenti vedono gli errori prima di inviare.
 
-**Rispetta:** AD-11 (un solo validatore, `wasm32-wasip1` senza thread nel browser), AD-15, AD-16, AD-19 (`.wasm` dall'origine dell'ospite, CSP); C-7
-**Requisiti:** FR-39 (validazione), NFR-8; UX-DR-106; AR-104, AR-107, AR-117
-**Prova per l'utente:** aprire la pagina d'esempio in HTML semplice che usa solo `packages/core`: un documento con un errore mostra percorso e codice, identici a quelli che restituisce il motore, su Chromium, Firefox e Safari.
+**Rispetta:** AD-11 (un solo validatore, solo nel motore: niente validatore nel browser; limiti di profondità prima del parser), AD-12 (risorsa di validazione a secco dei documenti dei workflow, nel ruolo «validazione» del tenant, con un limite di frequenza proprio), AD-6, AD-15, AD-16, AD-19 (CSP con il solo `connect-src` verso il motore); C-7
+**Requisiti:** FR-39 (validazione), FR-4 (stessi esiti dell'invio), FR-44 (nessun nome nel bundle), NFR-8; UX-DR-106; AR-117
+**Prova per l'utente:** aprire la pagina d'esempio in HTML semplice che usa solo `packages/core`, servita con una CSP che consente solo `connect-src` verso il motore: un documento con un errore mostra percorso e codice, identici a quelli dell'invio, e il motore non salva nulla.
 **Docs utente:** validare con il nucleo JS.
 
 **Acceptance Criteria:**
 
 **Dato** un insieme di documenti di prova
-**Quando** vengono validati dal motore e dal nucleo JS con lo stesso contesto di validazione (manifest e funzioni disponibili; i segreti entrano nel contesto con l'Epic 8)
+**Quando** vengono validati con la funzione «valida» del nucleo JS e poi inviati
 **Allora** gli esiti sono identici, codici e percorsi compresi
-**E** se il contesto cambia tra le due validazioni, vale l'esito del motore
+**E** la funzione «valida» non salva nulla e non crea versioni
 
-**Dato** una pagina ospite senza isolamento cross-origin, con CSP che consente `connect-src` verso il motore e `'wasm-unsafe-eval'`
-**Quando** il nucleo carica il validatore
-**Allora** lo carica solo quando serve, dall'origine dell'ospite, e funziona su Chromium, Firefox e Safari, anche su telefono
-**E** con `'wasm-unsafe-eval'` negato si comporta come deciso nell'ADR di S-4
+**Dato** la risorsa di validazione a secco dei documenti dei workflow
+**Quando** riceve un documento
+**Allora** lo valida nel ruolo «validazione» del tenant (AD-6), mai nel processo del motore, limitata al tenant della credenziale, e non valida il SQL delle pipeline stream
+**E** oltre il suo limite di frequenza risponde con un codice di C-7 e `Retry-After`, e gli invii dello stesso tenant non ne sono toccati
+**E** la risposta porta le annotazioni del dominio dello stesso documento (gruppo `switch`, nome delle chiamate), con tipi in `crates/protocol` come campi aggiuntivi che il nucleo ignora se non li conosce; la lettura del documento e l'esito dell'invio portano le stesse (AD-11, AD-12)
+**E** un documento dell'integratore, inviato con la sua credenziale, si valida nel suo ruolo e con il suo contesto (AD-5)
+
+**Dato** una pagina ospite senza isolamento cross-origin, con una CSP che consente solo `connect-src` verso il motore
+**Quando** il nucleo valida
+**Allora** funziona su Chromium, Firefox e WebKit senza `'wasm-unsafe-eval'`, `'unsafe-eval'`, `blob:` né `worker-src`, e senza scaricare nessun `.wasm`
+
+**Dato** un documento con un'espressione jq annidata oltre il limite con qualsiasi costrutto (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori), oppure con JSON o task annidati oltre il limite
+**Quando** viene validato tramite la risorsa
+**Allora** la risposta è il codice di limite, mai un crash del ruolo o del motore
+
+**Dato** la build di produzione di Vite di un'app ospite che importa il kit
+**Quando** si cerca «topictoast» in JS, CSS e nomi dei file, senza mappe dei sorgenti
+**Allora** non compare (FR-44), e nemmeno i percorsi della macchina di build
 
 ### Story 6.2: Inviare e seguire le esecuzioni dal nucleo JS
 
@@ -2951,7 +2986,7 @@ così che i workflow seguono la logica del mio processo.
 **Dato** uno `switch` dentro un `do` annidato in un task `dag`
 **Quando** il documento viene inviato
 **Allora** è accettato come un solo nodo del `dag`
-**E** la funzione del dominio che riconosce questa forma è esposta anche da `packages/validator` (AD-8)
+**E** la funzione del dominio che riconosce questa forma arriva all'editor come annotazione del motore nella lettura del documento e all'SDK TypeScript da `packages/validator` (AD-8, AD-11)
 
 **Dato** un `for` su un elenco
 **Quando** l'esecuzione lo raggiunge
@@ -3327,6 +3362,7 @@ così che il workflow parte da solo, una volta per ogni scadenza, anche se il mo
 **Quando** si calcola la prossima scadenza
 **Allora** è in UTC ed è calcolata solo dal dominio
 **E** un'espressione non valida o un intervallo sotto il minimo dell'installazione sono rifiutati all'invio
+**E** la libreria cron la sceglie la spec di questa storia (S-4 ha provato croner 4.0.3 come candidato), con gli stessi esiti nel motore e nel nativo per Node (AD-11)
 
 ### Story 9.2: Pianificazione del tenant via API e SDK
 
@@ -3662,7 +3698,7 @@ così che un errore o una query ostile non fermano il lavoro già attivo.
 
 **Dato** un SQL salvato
 **Quando** il ruolo lo controlla
-**Allora** il controllo del dialetto chiuso sull'albero sintattico gira nel ruolo alla pubblicazione, con la stessa implementazione che il processo delle pipeline usa al caricamento
+**Allora** il controllo del dialetto chiuso sull'albero sintattico gira nel ruolo alla pubblicazione, con la stessa implementazione che il processo delle pipeline usa al caricamento, in `crates/stream-sql` (crate puro coperto da `purity.rs`, usato solo da `crates/engine`, mai dal dominio, da `crates/napi` o dai client; AD-16)
 
 **Dato** la lista delle query ostili dello spike (DDL su `/etc/passwd`, `COPY` verso un file, connettore verso l'indirizzo del bus, funzione dell'utente, funzioni di tabella, join e prodotto cartesiano, `repeat` enorme, costante enorme, annidamento profondo, stream di un altro tenant, errore di sintassi, finestra oltre la conservazione, ciclo tra pipeline)
 **Quando** gira
@@ -3994,7 +4030,7 @@ Come tenant,
 voglio aggiungere task dalla palette, collegarli sul canvas e salvare,
 così che costruisco da solo un workflow senza scrivere un documento.
 
-**Rispetta:** AD-4, AD-8, AD-11 (validazione nel browser con lo stesso validatore), AD-15, AD-16; C-5, C-7
+**Rispetta:** AD-4, AD-8, AD-11 (validazione tramite il motore, stesso validatore dell'invio; annotazioni del motore per gruppo `switch` e chiamate; nella bozza vale il modello del grafo, con il test di andata e ritorno), AD-15, AD-16; C-5, C-7
 **Requisiti:** FR-40 (comporre), FR-5 (salvare = pubblicare, conflitto di versione), FR-15 (nodi del tenant nella palette), FR-4 (stessi esiti dell'invio), NFR-7, NFR-9; UX-DR-11, UX-DR-13, UX-DR-21, UX-DR-23, UX-DR-24, UX-DR-28, UX-DR-34, UX-DR-40, UX-DR-58, UX-DR-72, UX-DR-76, UX-DR-77, UX-DR-78, UX-DR-81, UX-DR-91, UX-DR-92; AR-91
 **Prova per l'utente:** nel kit premere «Nuovo workflow», aggiungere dalla palette `dns_lookup` e `censys_search`, collegarli e premere «Salva»: nasce la versione 1. Collegare a ciclo due task mostra l'errore con i task coinvolti e non salva. Tutto si fa anche solo da tastiera.
 **Docs utente:** comporre un workflow nell'editor.
@@ -4004,6 +4040,11 @@ così che costruisco da solo un workflow senza scrivere un documento.
 **Dato** l'editor di un workflow nuovo
 **Quando** il tenant apre la palette
 **Allora** vede solo le funzioni rese disponibili dall'integratore, i suoi nodi personalizzati e i costrutti del sottoinsieme, raggruppati, con la descrizione del manifest mai troncata
+**E** l'elenco delle funzioni disponibili è la stessa proiezione che usa la validazione nel motore (AD-11): una funzione assente dalla palette dà lo stesso errore di una inesistente
+
+**Dato** un gruppo `switch` o una chiamata disegnati nell'editor e non ancora salvati
+**Quando** l'editor scrive il documento
+**Allora** in bozza vale il modello del grafo dell'editor, e un test di andata e ritorno prova che il motore riconosce la forma scritta (lo stesso gruppo e lo stesso nome nelle annotazioni della validazione), senza riscrivere in TypeScript il riconoscimento del dominio (AD-8, AD-11)
 
 **Dato** due task sul canvas
 **Quando** il tenant trascina dalla porta d'uscita di uno all'ingresso dell'altro, o usa «Collega a…» da tastiera
@@ -4049,6 +4090,7 @@ così che compongo il workflow di UJ-2 senza scrivere jq.
 **Quando** il tenant ne sceglie la fonte nella sezione «Dati»
 **Allora** può usare un valore fisso, un campo compatibile dell'input del workflow, dell'output di un task a monte o dell'elemento corrente di un fan-out, oppure un'espressione jq nel modo avanzato
 **E** un campo obbligatorio senza fonte, un tipo incompatibile o un'espressione jq vietata sono errori sul campo
+**E** l'editor di codice del modo jq (libreria di T-58) gira sotto la CSP dell'ospite di AD-19: le direttive che gli servono in più (worker, `blob:`) le fissa questa storia, con un flusso Playwright sotto quella CSP, e le docs utente le elencano
 
 **Dato** un task che chiama un sotto-workflow
 **Quando** il tenant ne configura i dati
