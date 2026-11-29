@@ -197,7 +197,8 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   modalità motore non le chiama mai. Le risposte degli ausiliari sono input esterno (costituzione
   IV): messaggi tipizzati con tetti di dimensione e profondità, validati dal motore. I corpi delle
   richieste dell'API hanno tetti di dimensione, profondità e decompressione, applicati prima
-  dell'analisi. `call http`: nessun archivio di cookie né pool di connessioni condiviso tra
+  dell'analisi; il tetto di profondità non è mai più basso del limite del validatore (AD-11), e
+  un test confronta le due costanti. `call http`: nessun archivio di cookie né pool di connessioni condiviso tra
   tenant; `Authorization` non passa mai su un redirect verso un'altra origine.
   - **Processi e ciclo di vita.** Un ausiliario per tenant e per ruolo: validazione, jq, `call http`,
     sandbox leggera, sandbox forte (lato host di Firecracker e del vsock), compilazione dei
@@ -291,7 +292,7 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   `switch` la riconosce una funzione del dominio, che arriva all'editor come annotazione del
   motore nella lettura del documento (AD-11) e all'SDK TypeScript da `packages/validator`; ogni altro `do`
   resta un `do`. `$secrets` e `$authorization` di OWS sono vietati nei documenti (errore C-7 con
-  costrutto e percorso, anche nel browser). I valori dei segreti entrano solo al confine della
+  costrutto e percorso, anche nella validazione a secco del nucleo JS). I valori dei segreti entrano solo al confine della
   chiamata (consegna al worker, header di `call http`), mai in input, contesto o output. Join dei
   dati, `$context` concorrente e sintassi del fan-out dinamico: Update della spine prima della
   prima storia `dag` (Open Questions).
@@ -329,12 +330,19 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   SQL delle pipeline stream lo valida solo un processo ausiliario del motore, tramite una
   validazione a secco dell'API. Il contesto della validazione (manifest, segreti per connessione,
   limiti, stream disponibili) è un tipo del dominio servito da una risorsa dell'API limitata al
-  tenant della credenziale. Le funzioni del dominio che l'editor usa fuori dalla validazione
-  (riconoscere il gruppo `switch` di AD-8, leggere il nome di una chiamata di AD-20) arrivano
-  annotate dal motore nella lettura del documento, mai riscritte in TypeScript; la forma delle
-  annotazioni la fissa la spec della prima storia dell'editor che le usa. Il validatore nel browser
-  (`wasm32-wasip1`, misurato da S-4) è tra le cose rinviate; il dominio resta compilabile per
-  `wasm32-wasip1` (controllo nel gate), così il rinvio resta aperto.
+  tenant della credenziale; lo usa il nativo per Node, che valida solo con il contesto servito alla
+  credenziale del chiamante, e un test di parità confronta nativo e motore sugli stessi documenti.
+  Le funzioni disponibili a un tenant sono una sola proiezione, usata dalla palette dell'editor e
+  dalla validazione. Le funzioni del dominio che l'editor usa fuori dalla validazione (riconoscere
+  il gruppo `switch` di AD-8, leggere il nome di una chiamata di AD-20) arrivano annotate dal
+  motore, mai riscritte in TypeScript: i tipi delle annotazioni stanno in `crates/protocol`, sono
+  campi aggiuntivi (il kit ignora quelli che non conosce) e arrivano con la lettura del documento,
+  con la validazione a secco e con l'esito dell'invio. In una bozza non salvata vale il modello del
+  grafo dell'editor; la forma che l'editor scrive per un gruppo `switch` o una chiamata la prova un
+  test di andata e ritorno contro il motore (l'editor la scrive, il motore la riconosce). Come
+  l'editor costruisce quella forma senza una seconda implementazione: Open Questions. Il validatore
+  nel browser (`wasm32-wasip1`, misurato da S-4) è tra le cose rinviate; il dominio resta
+  compilabile per `wasm32-wasip1` (controllo nel gate), così il rinvio resta aperto.
   - **Limiti di profondità prima del parser.** Il validatore controlla la profondità del JSON
     (contata sul documento intero), dei task annidati e di ogni costrutto annidabile di jq
     (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori) prima di passare il testo a
@@ -363,10 +371,12 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   stessi esiti dell'invio (FR-4); passa dal ruolo «validazione» del tenant come l'invio (AD-6),
   mai dal processo del motore, e ha un limite di frequenza proprio per tenant e per credenziale,
   distinto da quello dell'invio, con un codice di C-7 e `Retry-After`. Non valida il SQL delle
-  pipeline stream, che resta del ruolo di AD-13. È la via con cui il nucleo JS valida senza
-  inviare (FR-39, AD-11). Nome, forma e valori del limite li fissa la spec della storia del nucleo
-  JS che valida. La lettura di un documento porta le annotazioni del dominio che servono
-  all'editor (gruppo `switch`, nome delle chiamate; AD-11). Il protocollo dei worker è separato, con i tipi in
+  pipeline stream, che ha la propria validazione a secco (AD-13): il nucleo JS espone le due. È la
+  via con cui il nucleo JS valida senza inviare (FR-39, AD-11). Un documento dell'integratore si
+  valida nel suo ruolo e con il suo contesto (AD-5). Nome, forma e valori del limite li fissa la
+  spec della storia del nucleo JS che valida. La lettura di un documento, la validazione a secco e
+  l'esito dell'invio portano le annotazioni del dominio che servono all'editor (gruppo `switch`,
+  nome delle chiamate; AD-11). Il protocollo dei worker è separato, con i tipi in
   `crates/protocol`: gRPC con TLS dal worker al motore, mai dal worker al bus (ADR del bus). Il
   worker verifica sempre il certificato del motore (C-14); la credenziale del worker (C-11)
   viaggia nel saluto e il motore la controlla a ogni sessione: non è legata alla connessione TLS,
@@ -419,7 +429,7 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
     errore di sintassi ha riga e colonna (C-7). Tipi dichiarabili delle colonne: testo, intero a 64
     bit, decimale esatto (mai `f64`), booleano, istante in UTC. L'elenco chiuso (clausole, funzioni,
     aggregati, tipi) e il controllo sull'albero sono una sola implementazione pura, in
-    `crates/stream-sql` (Marco, 2026-11-29), mai nel dominio né nel validatore del browser, usata
+    `crates/stream-sql` (Marco, 2026-11-29), mai nel dominio né nel collegamento napi-rs, usata
     dal ruolo della validazione a secco alla pubblicazione e dal processo delle pipeline al
     caricamento.
   - **Quattro barriere, in quest'ordine:** controllo sull'albero sintattico contro il dialetto,
@@ -519,7 +529,7 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   nessun crate del workspace; `crates/domain` dipende solo da `crates/ows`; nessuno dei quattro
   dipende da I/O, runtime async, client HTTP o driver di database (test `purity.rs`). Da
   `crates/stream-sql` dipende solo `crates/engine`: dominio, `crates/napi` e client mai (il SQL non
-  entra nel validatore del browser, AD-11). Solo `crates/engine` sceglie
+  entra nel collegamento napi-rs, AD-11). Solo `crates/engine` sceglie
   e collega gli adattatori. I processi ausiliari sono modalità (sottocomandi) dello stesso binario
   costruito da `crates/engine`: nessuna seconda composition root. Il client HTTP vive in un solo
   modulo per artefatto (costituzione IV): per il motore in `crates/adapters`, da cui passano
@@ -658,9 +668,11 @@ flowchart TB
   fissa in modo esplicito indirizzo d'ascolto e TLS (C-14); il predefinito resta solo localhost
   (AD-1). Nel nucleo JS l'SSE passa da `fetch` con l'header `Authorization`, mai con un token
   nell'URL o in un cookie. Il motore chiude uno stream quando la sua credenziale scade. La CSP
-  della pagina ospite deve permettere `connect-src` verso il motore; il kit non chiede
-  `'wasm-unsafe-eval'`, `'unsafe-eval'`, `blob:` né `worker-src`, perché nel browser non gira
-  nessun validatore (AD-11).
+  della pagina ospite deve permettere `connect-src` verso il motore; per la validazione il kit non
+  chiede altro, niente `'wasm-unsafe-eval'` né `'unsafe-eval'`, perché nel browser non gira nessun
+  validatore (AD-11). Le direttive che servono alle librerie del kit (per esempio l'editor di
+  codice, T-58: worker o `blob:`) le fissa la storia che adotta la libreria, con un flusso
+  Playwright sotto quella CSP; la documentazione per l'integratore le elenca tutte.
 
 ### AD-20 — Funzioni e nodi dal catalogo predefinito di OWS [ADOPTED]
 
@@ -682,7 +694,7 @@ flowchart TB
     usano quello (FR-15). Per un nodo `latest` è l'ultima versione accettata dal motore. Quale
     manifest vale con due worker discordi resta a M-08; cosa succede ai workflow salvati e alle
     attività in coda quando un manifest cambia, a M-09.
-  - Il validatore rifiuta, senza aprire connessioni e anche nel browser (AD-11), `use.catalogs`
+  - Il validatore rifiuta, senza aprire connessioni (AD-11), `use.catalogs`
     (compreso `default`), `use.functions` (fuori dal sottoinsieme di FR-1), una chiamata verso un
     URL e ogni `schema.resource` (FR-55). OWS li ammette: è una deviazione voluta, coerente con
     FR-1 (topictoast non è un runtime OWS conforme).
@@ -779,6 +791,15 @@ flowchart TB
   dei pacchetti npm con «topictoast» ammesso e mappe dei sorgenti fuori dal controllo di FR-44. Le
   altre cinque regole approvate dopo la revisione valevano solo per il wasm e sono decadute con la
   scelta di Marco (memlog, voce 217).
+- **Dove la spine va oltre le ADR, dopo la seconda revisione** (da approvare da Marco; regole non
+  misurate, da provare nelle storie): tipi delle annotazioni in `crates/protocol`, campi aggiuntivi
+  che il kit ignora se non li conosce, restituiti con la lettura, la validazione a secco e l'invio;
+  nella bozza vale il modello del grafo dell'editor, con un test di andata e ritorno contro il
+  motore; il nativo per Node valida solo con il contesto servito alla credenziale del chiamante,
+  con un test di parità contro il motore; una sola proiezione delle funzioni disponibili per
+  palette e validazione; un documento dell'integratore si valida nel suo ruolo; il tetto di
+  profondità dei corpi ripetuto in AD-6 con il test sulle due costanti; le direttive CSP delle
+  librerie del kit fissate dalla storia che le adotta, con un flusso Playwright.
 - **Scorciatoie dello spike da non portare nel prodotto:** la riga aggiunta al caricatore generato
   per leggere la memoria (`__kitMemory`); jaq e croner, candidati e non scelte; le definizioni
   standard di jaq rilette per ogni espressione; il controllo di profondità jq sulle sole parentesi
@@ -1006,8 +1027,8 @@ docs/
 | Pipeline stream: FR-18…FR-25 | processo ausiliario per tenant con DataFusion, bus, archivio dei payload | AD-6, AD-7, AD-13, AD-17, C-4, S-3 |
 | Separazione tra tenant: FR-26…FR-31 | adattatore del repository, API, eventi in tempo reale | AD-5, AD-7, AD-13, AD-18, C-13, C-15 |
 | Cassaforte dei segreti: FR-32…FR-34 | motore (chiave), adattatore della cassaforte | AD-2, AD-6, AD-7, C-12 |
-| SDK: FR-35…FR-38 | `crates/protocol`, `crates/sdk`, `crates/cli`, `packages/sdk` | AD-12, AD-14, AD-15, AD-16, C-16, C-17, C-18 |
-| Kit frontend: FR-39…FR-44, FR-57, FR-58 | `packages/ui`, `packages/core`, `packages/react`, `packages/validator` | AD-4, AD-5, AD-11, AD-12, AD-15, AD-18, AD-19, C-3, C-5, C-7, C-8, C-15, S-4 |
+| SDK: FR-35…FR-38 | `crates/protocol`, `crates/sdk`, `crates/cli`, `crates/napi`, `packages/sdk`, `packages/validator` | AD-12, AD-14, AD-15, AD-16, C-16, C-17, C-18 |
+| Kit frontend: FR-39…FR-44, FR-57, FR-58 | `packages/ui`, `packages/core`, `packages/react` | AD-4, AD-5, AD-11, AD-12, AD-15, AD-18, AD-19, C-3, C-5, C-7, C-8, C-15, S-4 |
 | Dashboard: FR-45…FR-49 | `dashboard/`, `packages/ui`, client dell'API di `packages/core` | AD-5, AD-12, AD-15, AD-18, C-7, C-8, C-14, skill `dashboard-react` |
 | Installazione e funzionamento: FR-50…FR-53 | motore, `crates/bench` | AD-1, AD-2, AD-16, AD-19, C-9, C-14 |
 | Requisiti trasversali: NFR-1…NFR-16, SM-2 | benchmark (FR-53), spike | AD-1, AD-2, AD-6, S-1…S-4 |
@@ -1028,7 +1049,7 @@ docs/
 | M-10 controllo di input e output a ogni attività | costo misurato in S-1 come effetto netto: avvio p99 20,05 contro 19,55 ms a 1.000 att./s, 10.000 att./s tenute su bigsheep (ADR del bus), con un solo ausiliario per tutti i tenant: da rimisurare con un ausiliario per tenant e per ruolo (ADR della sandbox) | storia di FR-55 |
 | M-19 due orologi per attività | dipende dalla spec di FR-8 | spec di FR-8 |
 | M-23 quote e storico delle esecuzioni dell'integratore (PRD §11 n.19) | comportamento di prodotto dentro AD-5 | spec della storia delle quote (FR-30, FR-46) |
-| M-29 interprete jq: meccanismo | AD-6 fissa dove gira. Vincoli: interprete in Rust puro, compilabile per `wasm32-wasip1` (AD-11); elenco chiuso e documentato delle funzioni ammesse (FR-17 vieta già `$ENV`, `env`, `input_filename`, `import`, `include`), ogni altra rifiutata dallo stesso validatore anche nel browser; limiti di profondità per ricorsione e dati | spec della prima storia che usa jq, validazione (FR-4) o esecuzione |
+| M-29 interprete jq: meccanismo | AD-6 fissa dove gira. Vincoli: interprete in Rust puro, compilabile per `wasm32-wasip1` (AD-11); elenco chiuso e documentato delle funzioni ammesse (FR-17 vieta già `$ENV`, `env`, `input_filename`, `import`, `include`), ogni altra rifiutata dallo stesso validatore, all'invio e nella validazione a secco; limiti di profondità per ricorsione e dati | spec della prima storia che usa jq, validazione (FR-4) o esecuzione |
 | M-30 filtro della rete in uscita: meccanismo | AD-6 fissa dove gira. Vincoli di FR-16: un solo filtro per sandbox e `call http`, che esclude gli indirizzi dell'installazione presi dalla configurazione (motore, bus, database, RustFS); variabili d'ambiente dei proxy ignorate; risoluzione dei nomi con il resolver controllato dal motore e controllo di ogni indirizzo risolto (IPv4, IPv6, IPv6 mappato su IPv4) a ogni connessione e a ogni redirect; la rete della microVM passa dallo stesso filtro | spec della prima storia di `call http` o della sandbox (FR-16, FR-17) |
 | M-44 pagina d'accesso della dashboard, con il limite dei tentativi su Accesso (parte di T-63) | riguarda solo la dashboard | spec della storia di accesso (FR-45) |
 | M-45, M-46, M-47, T-63 contratto pubblico del kit (scadenza della credenziale, contrasto e marchio, chiave di idempotenza dei lanci, codici e dizionario), cambio di tenant (come il kit chiede all'ospite una credenziale nuova), meccanismo di personalizzazione, nomi neutri di pacchetti, file ed eventi (FR-44), intervallo di `peerDependencies` di React e componenti solo client | riguarda solo il kit | sezione contratti del kit, prima della prima storia del kit; nomi neutri di `packages/ui` (pacchetto, variabili CSS, classi, file) e temi prima della prima storia che crea `packages/ui` |
@@ -1083,7 +1104,7 @@ docs/
 | Chi serve i file della dashboard (proposta: il motore, sulla stessa origine dell'API), sessione dell'operatore (trasporto, scadenza, ruolo integratore) e protezione CSRF delle mutazioni, che la skill `dashboard-react` rimanda all'architettura | architettura | prima della storia d'accesso della dashboard (FR-45, M-44) |
 | Salvataggio e pulizia dell'archivio dei payload insieme al database (AD-3, AD-17) | architettura | prima della storia che scrive il primo file |
 | Formato di distribuzione e chi riavvia il motore dopo un crash (NFR-15), con un endpoint di salute e di prontezza per chi riavvia e per la fase operativa. Criterio: nessun componente da installare oltre topictoast, il bus e il database scelto | architettura | spec della prima storia di installazione (FR-50, NFR-13), per tutti e tre i punti; S-2 non ha studiato chi riavvia il motore. Con il disco pieno anche il bus si ferma (fail-stop, AD-2) e va riavviato |
-| Distribuzione delle librerie client (npm, crates.io) e piattaforme del validatore nativo per Node (macOS e Windows degli sviluppatori; NFR-10 copre solo il server). Proposta: nativo per le piattaforme dichiarate, wasm come ripiego in Node | architettura | prima della prima storia dell'SDK o del kit |
+| Distribuzione delle librerie client (npm, crates.io) e piattaforme del validatore nativo per Node (macOS e Windows degli sviluppatori; NFR-10 copre solo il server). Proposta: nativo per le piattaforme dichiarate; sulle altre l'SDK TS valida tramite il motore (niente build wasm, AD-11) | architettura | prima della prima storia dell'SDK o del kit |
 | Livello BDD di SDK TS e CLI (proposta: un worker di prova in TS al livello di contratto, la CLI guidata da scenari cucumber-rs) | architettura | prima della prima storia dell'SDK TS o della CLI |
 | Da valutare, rilievi dei revisori rimasti fuori da E-1…E-9 di `review-decisions.md`, identità e chiavi: tipo del dominio per il proprietario (integratore o tenant) e caso integratore contro tenant nel test di AD-5 (avversaria R15; l'identità è in AD-5); «versione» nella chiave di C-3 (avversaria R16); spazio e forma canonica della chiave di C-4, errore `idempotency.conflict` (avversaria R17); percorso del task con l'escape di RFC 6901 e istanza con gli indici, prima della prima storia di validazione (avversaria R18); precisione dei tempi al microsecondo (avversaria R24); impronta del nodo `sha256:` sui byte caricati (avversaria R33); indirizzo dei payload come HMAC o impronta del cifrato (rubrica, AD-3); elenco esatto delle parole chiave per minimi, massimi e lunghezze di AD-10 (rubrica) | architettura | prima della prima storia che li tocca |
 | Da valutare, rilievi dei revisori rimasti fuori da E-1…E-9 di `review-decisions.md`, API e client: `If-Match` obbligatorio con 428 e `If-None-Match: *` (avversaria R25); canonicalizzazione esposta ai client, nessuna versione per un documento canonicamente uguale (avversaria R22); predefiniti applicati solo dal motore (avversaria R23); payload come byte invariati, impronta e limite di 1 MB sui byte ricevuti (avversaria R28); `cron` in UTC e prossima scadenza calcolata solo dal dominio (avversaria R29, rubrica); da cosa dipende `packages/sdk` (rubrica; i tipi dell'API stanno in `crates/protocol`, AD-15); autorizzazione per operazione in una tabella con un test per operazione (rubrica) | architettura | prima della prima storia che li tocca |
@@ -1105,7 +1126,9 @@ docs/
 | Ruolo della validazione a secco del SQL: valori dei limiti (`RLIMIT_NOFILE`, `RLIMIT_DATA`), lista seccomp propria, RAM e riavvio a freddo misurati; il limite dei file per ruolo va scritto accanto al 64 dell'ADR della sandbox, che vale per gli altri ruoli | architettura | prima della storia del ruolo della validazione a secco |
 | Rotazione della chiave del tenant con il processo delle pipeline vivo: come il processo riceve la chiave nuova e cosa succede ai checkpoint cifrati con la vecchia | architettura | con la riga sulla rotazione delle chiavi dei tenant (sicurezza M4) |
 | Browser supportati dal kit: Safari macOS, Safari iOS e Chrome Android non misurati da S-4 (nessun dispositivo). Senza wasm il rischio è solo il codice JS del kit (AD-11, AD-19): flussi Playwright su WebKit e prova su un dispositivo vero prima della prima storia del kit che arriva all'utente | Marco | prima della prima storia del kit che arriva all'utente |
-| Risorsa di validazione a secco dei documenti dei workflow (AD-12): nome, forma, limite di frequenza, cadenza delle chiamate dall'editor (al salvataggio, o anche dopo una pausa), giro di rete misurato, memoria e riavvio a freddo del ruolo «validazione» con l'editor aperto; forma delle annotazioni del motore per l'editor (gruppo `switch`, nome delle chiamate) | architettura | spec della storia del nucleo JS che valida |
+| Risorsa di validazione a secco dei documenti dei workflow (AD-12): nome, forma, limite di frequenza, cadenza delle chiamate dall'editor (al salvataggio, o anche dopo una pausa), giro di rete misurato, memoria e riavvio a freddo del ruolo «validazione» con l'editor aperto; forma delle annotazioni del motore per l'editor (gruppo `switch`, nome delle chiamate); ordine delle risposte (impronta del documento a ogni richiesta, risposte vecchie scartate, una richiesta in volo per editor, un 429 non cancella gli errori già mostrati); precedenza dell'invio sulla validazione a secco nello stesso ruolo; comportamento dell'editor con il motore irraggiungibile (la bozza resta, nessun «valido»); quali credenziali la chiamano (kit con C-15, integratore); soglia di accettazione del giro di rete | architettura | spec della storia del nucleo JS che valida |
 | Limiti di profondità del validatore (AD-11): valori della costante, conteggio sul documento intero, stack minimo del chiamante che il nativo di `packages/validator` garantisce in Node (thread principale, `Worker`, musl), o esecuzione in un thread con stack fisso | architettura | spec della prima storia del validatore |
 | Elenco chiuso dei tipi di colonna degli stream (AD-13, AD-16): `crates/stream-sql` non dipende dal dominio né da `crates/protocol`, che dichiarano le colonne degli stream; o le dichiarazioni del dominio si validano chiamando `crates/stream-sql` in un ausiliario, o i tipi vanno in un crate puro condiviso. Il decimale esatto è il caso a rischio | architettura | prima storia degli stream |
 | Libreria cron del validatore (AD-11): S-4 ha usato croner 4.0.3 con `jiff` e senza `chrono`, come candidato | architettura | spec della prima storia che valida `schedule` |
+| Gruppo `switch` e chiamate nelle bozze dell'editor (AD-8, AD-11, AD-20, AR-91 delle epiche): l'editor scrive la forma prima che il motore la veda; o un modulo TS scritto a mano con i casi condivisi dei test del dominio e il test di andata e ritorno contro il motore, o un marcatore del gruppo dichiarato dal dominio nel documento, che il riconoscimento legge | architettura | prima della prima storia dell'editor |
+| Validatore nativo dell'SDK TS e AD-6 (AD-11): il nativo interpreta contenuto nel processo dell'integratore, fuori dagli ausiliari; se `crates/napi` può chiamare le funzioni del dominio riservate alla modalità ausiliario, e con quale permesso | architettura | spec della prima storia dell'SDK TS che valida |
