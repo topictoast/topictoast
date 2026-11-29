@@ -112,7 +112,8 @@ Tutti `CompileError`, tutti catturabili: il kit può riconoscerli per tipo, non 
    la CSP di AD-19; Safari e i telefoni restano un rischio non misurato.
 2. Caricamento predefinito: asincrono con il bundler dell'ospite; il bundle ESM preconfezionato
    funziona per chi non ha un bundler.
-3. Stack: da scegliere (napi-build, 8 MiB o 1 MiB) insieme a un limite di profondità jq completo.
-4. `'wasm-unsafe-eval'` negato: comportamento da scegliere (codice di C-7 o validazione tramite
-   l'API, che per i documenti dei workflow oggi non ha una risorsa propria).
+3. Stack: insieme a un limite di profondità jq completo. Marco ha scelto lo stack di napi-build
+   (ADR, punto 6).
+4. `'wasm-unsafe-eval'` negato: Marco ha scelto la validazione tramite una risorsa nuova
+   dell'API (ADR, punto 4).
 5. Peso: l'elenco chiuso delle funzioni jq del prodotto decide quasi tutto il peso.
