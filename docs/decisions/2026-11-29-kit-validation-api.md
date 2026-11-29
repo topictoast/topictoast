@@ -1,7 +1,8 @@
 # ADR: il kit valida i workflow tramite il motore
 
 - Data: 2026-11-29
-- Stato: proposta
+- Approvata: da Marco in chat il 2026-11-29 (memlog dell'architettura, voce 219)
+- Stato: accettata
 - Sostituisce: [2026-11-29-kit-browser.md](2026-11-29-kit-browser.md)
 - Registra: la scelta di Marco dopo lo spike S-4; aggiorna AD-11, AD-12, AD-15, AD-16, AD-19, AD-8 e
   AD-20 della [spine](../architecture/architecture-topictoast-2026-11-20/ARCHITECTURE-SPINE.md)
@@ -9,7 +10,7 @@
 - Fonti: l'ADR sostituita e le misure di S-4 in `spikes/kit/`; la UX
   (`_bmad-output/planning-artifacts/ux-designs/ux-topictoast-2026-11-19/EXPERIENCE.md`: «Salva»
   valida e crea una versione); [memlog](../architecture/architecture-topictoast-2026-11-20/.memlog.md),
-  voci 216-217
+  voci 216-220
 
 ## Contesto
 
@@ -47,6 +48,7 @@ funzione «valida» del nucleo JS (FR-39).
    `crates/stream-sql`.
 6. **Il wasm è rinviato**, con le misure di S-4 pronte: si riapre se serve la validazione senza
    connessione o se il giro di rete pesa sull'editor.
+7. **Il dominio non deve più compilare per `wasm32-wasip1`** e il gate non lo controlla (Marco, 2026-11-29): una build in meno a ogni push e nessun vincolo sulle librerie di jq e cron; riaprire il wasm richiede di rimetterlo.
 
 ## Bilancio di funzionalità, costi e facilità di manutenzione
 

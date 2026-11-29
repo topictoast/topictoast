@@ -42,8 +42,8 @@ bus è la fonte di verità; il database è una proiezione (AD-2).
 
 | Strato | Dove | Contiene |
 | --- | --- | --- |
-| Modello OWS | `crates/ows` | tipi del sottoinsieme OWS 1.1 supportato + task `dag`, lettura e scrittura del documento, forma canonica. Puro, compila per `wasm32-wasip1`; nessuna dipendenza dal resto del workspace (AD-15) |
-| Dominio | `crates/domain` | modello OWS da `crates/ows`, validatore, linguaggio degli schemi, stati e regola di propagazione, porte. Puro: niente I/O né runtime async; compila anche per `wasm32-wasip1` (AD-11) |
+| Modello OWS | `crates/ows` | tipi del sottoinsieme OWS 1.1 supportato + task `dag`, lettura e scrittura del documento, forma canonica. Puro; nessuna dipendenza dal resto del workspace (AD-15) |
+| Dominio | `crates/domain` | modello OWS da `crates/ows`, validatore, linguaggio degli schemi, stati e regola di propagazione, porte. Puro: niente I/O né runtime async |
 | Tipi dell'API | `crates/protocol` | tipi dell'API pubblica e del protocollo dei worker, sorgente dello schema OpenAPI. Puro, senza I/O; nessuna dipendenza dal resto del workspace; lo usano motore e SDK Rust (AD-15) |
 | Dialetto SQL | `crates/stream-sql` | dialetto chiuso del SQL delle pipeline stream e controllo sull'albero. Puro, senza I/O; nessuna dipendenza dal resto del workspace; lo usa solo `crates/engine` (ruolo delle pipeline e ruolo della validazione a secco), mai dominio, collegamento napi-rs o client (AD-13, AD-16) |
 | Adattatori | `crates/adapters` | bus, repository (SQLite e Postgres), archivio dei payload (disco e RustFS), cassaforte, collegamento dei worker, modulo del client HTTP del motore |
@@ -341,8 +341,8 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   grafo dell'editor; la forma che l'editor scrive per un gruppo `switch` o una chiamata la prova un
   test di andata e ritorno contro il motore (l'editor la scrive, il motore la riconosce). Come
   l'editor costruisce quella forma senza una seconda implementazione: Open Questions. Il validatore
-  nel browser (`wasm32-wasip1`, misurato da S-4) è tra le cose rinviate; il dominio resta
-  compilabile per `wasm32-wasip1` (controllo nel gate), così il rinvio resta aperto.
+  nel browser (`wasm32-wasip1`, misurato da S-4) è tra le cose rinviate; il dominio non deve più
+  compilare per `wasm32-wasip1` e il gate non lo controlla (Marco, 2026-11-29).
   - **Limiti di profondità prima del parser.** Il validatore controlla la profondità del JSON
     (contata sul documento intero), dei task annidati e di ogni costrutto annidabile di jq
     (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori) prima di passare il testo a
@@ -791,7 +791,7 @@ flowchart TB
   dei pacchetti npm con «topictoast» ammesso e mappe dei sorgenti fuori dal controllo di FR-44. Le
   altre cinque regole approvate dopo la revisione valevano solo per il wasm e sono decadute con la
   scelta di Marco (memlog, voce 217).
-- **Dove la spine va oltre le ADR, dopo la seconda revisione** (da approvare da Marco; regole non
+- **Dove la spine va oltre le ADR, dopo la seconda revisione** (Marco, 2026-11-29; regole non
   misurate, da provare nelle storie): tipi delle annotazioni in `crates/protocol`, campi aggiuntivi
   che il kit ignora se non li conosce, restituiti con la lettura, la validazione a secco e l'invio;
   nella bozza vale il modello del grafo dell'editor, con un test di andata e ritorno contro il
@@ -1039,7 +1039,7 @@ docs/
 
 | Rinvio | Perché può aspettare | Si riprende |
 | --- | --- | --- |
-| Validatore nel browser (`wasm32-wasip1` con napi-rs; Marco, 2026-11-29) | la UX valida al salvataggio e il motore valida già all'invio e con la risorsa a secco dei documenti (AD-11, AD-12); S-4 ha misurato peso (667.744 byte gzip), avvio (27-50 ms), memoria (64,5 MB) ed esiti identici su tre motori, con `@napi-rs/wasm-runtime` 1.2.7 ed emnapi 2.0.0-beta.3 | se serve la validazione senza connessione o se il giro di rete pesa sull'editor; prima si misurano Safari e telefoni |
+| Validatore nel browser (`wasm32-wasip1` con napi-rs; Marco, 2026-11-29) | la UX valida al salvataggio e il motore valida già all'invio e con la risorsa a secco dei documenti (AD-11, AD-12); S-4 ha misurato peso (667.744 byte gzip), avvio (27-50 ms), memoria (64,5 MB) ed esiti identici su tre motori, con `@napi-rs/wasm-runtime` 1.2.7 ed emnapi 2.0.0-beta.3 | se serve la validazione senza connessione o se il giro di rete pesa sull'editor; prima si misurano Safari e telefoni e si rimette nel gate la build del dominio per `wasm32-wasip1`, tolta da Marco il 2026-11-29 |
 | CloudEvents come formato degli eventi (Marco, 2026-11-28) | nella v1 gli eventi entrano con le colonne tipizzate dello stream (AD-13) e i messaggi interni (bus, protocollo dei worker, IPC degli ausiliari) restano tipizzati e cifrati; `emit` e `listen`, che OWS definisce come CloudEvents, sono fuori dalla v1 | con `emit` e `listen`, o quando un produttore reale chiede CloudEvents all'ingresso degli stream |
 | M-06 forma del campo di estensione del manifest | un solo validatore (AD-10, AD-11) | spec della storia del manifest (FR-55) |
 | M-07 derivazione del manifest dai tipi TS e Rust | il formato d'arrivo è fissato (AD-10) | spec delle storie degli SDK (FR-37), con un test di parità che registra la stessa funzione dagli SDK TS e Rust e confronta i manifest |
@@ -1049,7 +1049,7 @@ docs/
 | M-10 controllo di input e output a ogni attività | costo misurato in S-1 come effetto netto: avvio p99 20,05 contro 19,55 ms a 1.000 att./s, 10.000 att./s tenute su bigsheep (ADR del bus), con un solo ausiliario per tutti i tenant: da rimisurare con un ausiliario per tenant e per ruolo (ADR della sandbox) | storia di FR-55 |
 | M-19 due orologi per attività | dipende dalla spec di FR-8 | spec di FR-8 |
 | M-23 quote e storico delle esecuzioni dell'integratore (PRD §11 n.19) | comportamento di prodotto dentro AD-5 | spec della storia delle quote (FR-30, FR-46) |
-| M-29 interprete jq: meccanismo | AD-6 fissa dove gira. Vincoli: interprete in Rust puro, compilabile per `wasm32-wasip1` (AD-11); elenco chiuso e documentato delle funzioni ammesse (FR-17 vieta già `$ENV`, `env`, `input_filename`, `import`, `include`), ogni altra rifiutata dallo stesso validatore, all'invio e nella validazione a secco; limiti di profondità per ricorsione e dati | spec della prima storia che usa jq, validazione (FR-4) o esecuzione |
+| M-29 interprete jq: meccanismo | AD-6 fissa dove gira. Vincoli: interprete in Rust puro; elenco chiuso e documentato delle funzioni ammesse (FR-17 vieta già `$ENV`, `env`, `input_filename`, `import`, `include`), ogni altra rifiutata dallo stesso validatore, all'invio e nella validazione a secco; limiti di profondità per ricorsione e dati | spec della prima storia che usa jq, validazione (FR-4) o esecuzione |
 | M-30 filtro della rete in uscita: meccanismo | AD-6 fissa dove gira. Vincoli di FR-16: un solo filtro per sandbox e `call http`, che esclude gli indirizzi dell'installazione presi dalla configurazione (motore, bus, database, RustFS); variabili d'ambiente dei proxy ignorate; risoluzione dei nomi con il resolver controllato dal motore e controllo di ogni indirizzo risolto (IPv4, IPv6, IPv6 mappato su IPv4) a ogni connessione e a ogni redirect; la rete della microVM passa dallo stesso filtro | spec della prima storia di `call http` o della sandbox (FR-16, FR-17) |
 | M-44 pagina d'accesso della dashboard, con il limite dei tentativi su Accesso (parte di T-63) | riguarda solo la dashboard | spec della storia di accesso (FR-45) |
 | M-45, M-46, M-47, T-63 contratto pubblico del kit (scadenza della credenziale, contrasto e marchio, chiave di idempotenza dei lanci, codici e dizionario), cambio di tenant (come il kit chiede all'ospite una credenziale nuova), meccanismo di personalizzazione, nomi neutri di pacchetti, file ed eventi (FR-44), intervallo di `peerDependencies` di React e componenti solo client | riguarda solo il kit | sezione contratti del kit, prima della prima storia del kit; nomi neutri di `packages/ui` (pacchetto, variabili CSS, classi, file) e temi prima della prima storia che crea `packages/ui` |
