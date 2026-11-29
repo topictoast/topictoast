@@ -288,7 +288,8 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   annidato); le condizioni usano l'`if` del task. Lo `switch` dell'editor è un gruppo che diventa
   un `do` annidato con lo `switch` di OWS e i suoi rami: nel `dag` conta come un solo nodo, e un
   task che riunisce i rami dipende dal gruppo. La forma esatta del `do` che vale come gruppo
-  `switch` la riconosce una funzione del dominio, esposta da `packages/validator`; ogni altro `do`
+  `switch` la riconosce una funzione del dominio, che arriva all'editor come annotazione del
+  motore nella lettura del documento (AD-11) e all'SDK TypeScript da `packages/validator`; ogni altro `do`
   resta un `do`. `$secrets` e `$authorization` di OWS sono vietati nei documenti (errore C-7 con
   costrutto e percorso, anche nel browser). I valori dei segreti entrano solo al confine della
   chiamata (consegna al worker, header di `call http`), mai in input, contesto o output. Join dei
@@ -318,52 +319,34 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
 ### AD-11 — Un solo validatore Rust, esposto a JS con napi-rs [ADOPTED]
 
 - **Binds:** FR-4, FR-17, FR-19, FR-39, FR-40; dominio, `crates/napi`, `packages/validator`, nucleo JS, API.
-- **Prevents:** esiti di validazione diversi tra editor e motore; contesti di validazione costruiti in due modi; un documento del tenant che manda in crash il validatore; un editor senza validazione quando l'ospite vieta il wasm.
-- **Rule:** la validazione ha una sola implementazione, in Rust nel dominio, e arriva a JS solo
-  tramite napi-rs: nativo per Node; per il browser `wasm32-wasip1` senza thread (confermato da S-4
-  su Chromium, Firefox e WebKitGTK; Safari e telefoni da misurare, Open Questions). Niente
-  `wasm-bindgen`, niente bersaglio a thread (quindi niente `SharedArrayBuffer` né COOP/COEP). Il
-  validatore del browser copre il documento del workflow: formato, `dag`, schemi (AD-10),
-  espressioni jq con la stessa implementazione Rust di jq, cron. Il SQL delle pipeline stream lo
-  valida solo un processo ausiliario del motore, tramite una validazione a secco dell'API. Il
-  contesto della validazione (manifest, segreti per connessione, limiti, stream disponibili) è un
-  tipo del dominio servito da una risorsa dell'API limitata al tenant della credenziale. Per un
-  documento del tenant il contesto contiene solo ciò che il tenant vede: le funzioni a lui
-  disponibili con i loro manifest, i nomi dei segreti senza valori, i limiti, gli stream; una
-  funzione non disponibile manca dal contesto e dà lo stesso errore di una inesistente (FR-4). Il
-  motore valida i documenti del tenant, all'invio e nella risorsa a secco dei documenti, con la stessa
-  proiezione; un test di parità confronta nativo, wasm e risorsa a secco dei documenti sullo stesso documento e
-  contesto, `code` e `path` compresi. La pagina ospite deve permettere `'wasm-unsafe-eval'`, il
-  fetch del `.wasm` e `connect-src` verso il motore (AD-19).
+- **Prevents:** esiti di validazione diversi tra editor e motore; contesti di validazione costruiti in due modi; un documento del tenant che manda in crash il validatore; una seconda implementazione delle funzioni del dominio nel kit.
+- **Rule:** la validazione ha una sola implementazione, in Rust nel dominio. Arriva a JS solo
+  tramite napi-rs, nativo per Node (`packages/validator`, usato dall'SDK TypeScript). **Nel browser
+  non gira nessun validatore nella v1** (Marco, 2026-11-29, dopo S-4): il nucleo JS valida tramite
+  il motore, all'invio (FR-4) e con la risorsa di validazione a secco dei documenti dei workflow
+  (AD-12), con gli stessi esiti per costruzione. Il validatore copre il documento del workflow:
+  formato, `dag`, schemi (AD-10), espressioni jq con la stessa implementazione Rust di jq, cron. Il
+  SQL delle pipeline stream lo valida solo un processo ausiliario del motore, tramite una
+  validazione a secco dell'API. Il contesto della validazione (manifest, segreti per connessione,
+  limiti, stream disponibili) è un tipo del dominio servito da una risorsa dell'API limitata al
+  tenant della credenziale. Le funzioni del dominio che l'editor usa fuori dalla validazione
+  (riconoscere il gruppo `switch` di AD-8, leggere il nome di una chiamata di AD-20) arrivano
+  annotate dal motore nella lettura del documento, mai riscritte in TypeScript; la forma delle
+  annotazioni la fissa la spec della prima storia dell'editor che le usa. Il validatore nel browser
+  (`wasm32-wasip1`, misurato da S-4) è tra le cose rinviate; il dominio resta compilabile per
+  `wasm32-wasip1` (controllo nel gate), così il rinvio resta aperto.
   - **Limiti di profondità prima del parser.** Il validatore controlla la profondità del JSON
     (contata sul documento intero), dei task annidati e di ogni costrutto annidabile di jq
     (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori) prima di passare il testo a
     `serde_json` o all'interprete jq; oltre il limite risponde con un codice di C-7, mai con un
-    crash, sul nativo e nel wasm. I valori stanno in una sola costante del dominio; il tetto di
-    profondità dei corpi dell'API (AD-6) non è mai più basso del limite del validatore. Un test
-    gira sul nativo in un thread con lo stack ridotto e nel wasm, al limite e appena oltre, e
-    chiede lo stesso codice. I valori li fissa la spec della prima storia del validatore (S-4 ha
+    crash, nel motore e nel nativo per Node. I valori stanno in una sola costante del dominio; il
+    tetto di profondità dei corpi dell'API (AD-6) non è mai più basso del limite del validatore. Un
+    test gira sul nativo in un thread con lo stack ridotto, al limite e appena oltre, e chiede lo
+    stesso codice del motore. I valori li fissa la spec della prima storia del validatore (S-4 ha
     provato JSON 128, task 32, jq 64).
-  - **Caricamento.** Istanza asincrona (`napi.wasm.browser.asyncInit`) importata dal bundler
-    dell'ospite; `packages/validator` pubblica anche un bundle ESM preconfezionato per chi non ha
-    un bundler. `packages/core` crea l'istanza una sola volta per pagina e la condivide anche tra
-    copie diverse del pacchetto (registro globale). Stack del wasm: il predefinito di napi-build
-    (64.000.000 byte, 64,5 MB di memoria lineare dopo il primo esito; Marco).
-  - **Wasm vietato.** Con `'wasm-unsafe-eval'` negato il caricamento fallisce con un
-    `CompileError`, che il nucleo JS riconosce per tipo e mai per testo; da lì valida tramite la
-    risorsa di validazione a secco dei documenti dei workflow (AD-12), con gli stessi esiti. Mai
-    un ripiego silenzioso: l'ospite riceve un codice di C-7 che dice che la validazione passa
-    dall'API. Come distinguere la CSP da un `.wasm` danneggiato o da un errore di rete o di
-    memoria: Open Questions.
-  - **Build del `.wasm`.** Release con `opt-level = "s"`, `lto = "fat"`, `codegen-units = 1`,
-    `strip`, `--remap-path-prefix` per home, registro di Cargo e repository; nome del binario
-    napi-rs senza «topictoast» (FR-44). Il nome di pubblicazione dei pacchetti npm può contenere
-    «topictoast»: il controllo di FR-44 esclude per scelta le mappe dei sorgenti dell'ospite, e la
-    documentazione dà la riga per rimappare il nome nel bundler. Soglie (Marco): peso ≤ 800 KB,
-    somma gzip `-9` dei file JS e `.wasm` che la build dell'ospite serve per validare, controllata
-    dal gate dalla storia che crea `packages/validator`; avvio a freddo con mediana ≤ 100 ms su un
-    computer, dall'import al primo esito. Il prototipo di S-4 pesa 667.744 byte, quasi tutti per
-    jq, quindi l'elenco chiuso delle funzioni jq si sceglie anche sul peso.
+  - **Nome nei pacchetti (FR-44).** Il nome di pubblicazione dei pacchetti npm può contenere
+    «topictoast»: il controllo di FR-44 sul bundle dell'ospite esclude per scelta le mappe dei
+    sorgenti, e la documentazione dà la riga per rimappare il nome nel bundler.
 
 ### AD-12 — API pubblica del motore: HTTP con JSON, OpenAPI dai tipi Rust, SSE [ADOPTED]
 
@@ -380,9 +363,10 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   stessi esiti dell'invio (FR-4); passa dal ruolo «validazione» del tenant come l'invio (AD-6),
   mai dal processo del motore, e ha un limite di frequenza proprio per tenant e per credenziale,
   distinto da quello dell'invio, con un codice di C-7 e `Retry-After`. Non valida il SQL delle
-  pipeline stream, che resta del ruolo di AD-13. La usa il nucleo JS quando l'ospite vieta il
-  wasm (AD-11). Nome, forma e valori del limite li fissa la spec della storia del nucleo JS che
-  valida. Il protocollo dei worker è separato, con i tipi in
+  pipeline stream, che resta del ruolo di AD-13. È la via con cui il nucleo JS valida senza
+  inviare (FR-39, AD-11). Nome, forma e valori del limite li fissa la spec della storia del nucleo
+  JS che valida. La lettura di un documento porta le annotazioni del dominio che servono
+  all'editor (gruppo `switch`, nome delle chiamate; AD-11). Il protocollo dei worker è separato, con i tipi in
   `crates/protocol`: gRPC con TLS dal worker al motore, mai dal worker al bus (ADR del bus). Il
   worker verifica sempre il certificato del motore (C-14); la credenziale del worker (C-11)
   viaggia nel saluto e il motore la controlla a ogni sessione: non è legata alla connessione TLS,
@@ -519,10 +503,10 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   pipeline stream e il controllo sull'albero (AD-13): puro, senza dipendenze dal resto del
   workspace. `packages/` = workspace npm: `ui` (design system: token e componenti
   condivisi), `core` (nucleo JS e client dell'API), `react` (componenti del kit), `sdk` (SDK TS),
-  `validator` (output di napi-rs, nativo e `wasm32-wasip1`). `packages/ui` lo usano sia
-  `packages/react` sia `dashboard/`. La dashboard dipende da `packages/ui` e dal client dell'API
-  di `packages/core`, che carica il validatore wasm in modo pigro alla prima validazione: la
-  dashboard non lo istanzia mai. `dashboard/` invariata. `spikes/<nome>/` fuori dai workspace e
+  `validator` (output nativo di napi-rs per Node, usato dall'SDK TS; nessun bersaglio per il
+  browser nella v1, AD-11). `packages/ui` lo usano sia `packages/react` sia `dashboard/`. La
+  dashboard dipende da `packages/ui` e dal client dell'API di `packages/core`, che valida tramite
+  il motore. `dashboard/` invariata. `spikes/<nome>/` fuori dai workspace e
   dal gate. Le regole di `dashboard-react` non valgono per il kit, che vive in pagine altrui: la
   skill del kit si scrive prima della prima storia del kit.
 
@@ -543,7 +527,8 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   client (Rust o JS) dipende da `crates/engine` o `crates/adapters`: usa solo l'API del motore e il
   protocollo dei worker, che va al motore (AD-12). I processi ausiliari non ricevono
   mai la chiave principale; quello delle pipeline stream riceve solo la chiave del suo tenant
-  (AD-6, AD-13). La validazione in JS passa solo da `packages/validator` (AD-11). La dashboard
+  (AD-6, AD-13). La validazione in Node passa solo da `packages/validator`; nel browser solo dal
+  motore (AD-11). La dashboard
   usa solo `packages/ui` e il client dell'API di `packages/core` (AD-15).
 
 ```mermaid
@@ -579,7 +564,6 @@ flowchart TB
   napi --> domain
   bench --> sdk
   pvalidator -->|"build napi-rs"| napi
-  pcore -->|"import pigro"| pvalidator
   psdk -->|"segnaposto dei log"| pvalidator
   preact --> pcore
   preact --> pui
@@ -668,18 +652,15 @@ flowchart TB
 - **Rule:** il kit raggiunge il motore direttamente, con CORS limitato alle origini che
   l'integratore configura, oppure tramite un proxy dell'ospite. La lista CORS rifiuta `*`, `null`
   e le corrispondenze per suffisso; le risorse dell'operatore non accettano le origini del kit e
-  non mandano mai `Access-Control-Allow-Credentials`. JS e `.wasm` del kit arrivano dal
-  pacchetto installato dall'ospite, serviti dalla sua origine, mai scaricati dal motore.
+  non mandano mai `Access-Control-Allow-Credentials`. Il JS del kit arriva dal pacchetto
+  installato dall'ospite, servito dalla sua origine, mai scaricato dal motore.
   Un'installazione di produzione
   fissa in modo esplicito indirizzo d'ascolto e TLS (C-14); il predefinito resta solo localhost
   (AD-1). Nel nucleo JS l'SSE passa da `fetch` con l'header `Authorization`, mai con un token
   nell'URL o in un cookie. Il motore chiude uno stream quando la sua credenziale scade. La CSP
-  della pagina ospite deve permettere `connect-src` verso il motore e `'wasm-unsafe-eval'`, e
-  nient'altro: niente `'unsafe-eval'`, `blob:` né `worker-src` (S-4). A ogni caricamento arrivano
-  una o più violazioni di `script-src` per `eval`, innocue (i `new Function` di `@emnapi/runtime`,
-  catturati): la documentazione per l'integratore le nomina come attese, dà i valori esatti da
-  filtrare nei rapporti CSP e ripete che `'unsafe-eval'` non serve. Senza `'wasm-unsafe-eval'` il
-  kit valida tramite l'API (AD-11).
+  della pagina ospite deve permettere `connect-src` verso il motore; il kit non chiede
+  `'wasm-unsafe-eval'`, `'unsafe-eval'`, `blob:` né `worker-src`, perché nel browser non gira
+  nessun validatore (AD-11).
 
 ### AD-20 — Funzioni e nodi dal catalogo predefinito di OWS [ADOPTED]
 
@@ -691,8 +672,9 @@ flowchart TB
     documento non lo dichiara. `with` porta solo l'input della chiamata.
   - Nomi di funzioni e nodi: ASCII, `[a-z][a-z0-9_]*`, al massimo 64 caratteri; non possono
     essere un nome riservato di OWS (`http`, `grpc`, `openapi`, `asyncapi`, `a2a`, `mcp`) né
-    `node`. Una sola funzione del dominio legge la chiamata, ed è la stessa nel browser
-    (`packages/validator`, AD-11), con gli stessi casi di prova.
+    `node`. Una sola funzione del dominio legge la chiamata; l'editor ne riceve l'esito come
+    annotazione del motore nella lettura del documento (AD-11, AD-12), con gli stessi casi di
+    prova.
   - Nella v1 la versione è sempre `latest`, una convenzione di topictoast: OWS la definisce solo
     per `run.workflow`. Un'altra versione è rifiutata con un errore C-7. Ogni esecuzione risolve
     all'avvio ogni chiamata in un riferimento fisso, l'impronta del manifest per una funzione o
@@ -773,32 +755,30 @@ flowchart TB
 
 ### S-4 — Kit nel browser
 
-- **Chiuso il 2026-11-29:** [ADR del validatore nel browser](../../decisions/2026-11-29-kit-browser.md),
-  accettata da Marco, con le misure in `spikes/kit/`. Un prototipo del validatore (formato, `dag`,
-  schemi, jq con jaq, cron con croner; niente SQL) compilato con napi-rs per `wasm32-wasip1` senza
-  thread, con le versioni dello Stack: su Chromium 158, Chrome 158, Firefox 160 e WebKitGTK 2.54.3
-  carica senza COOP/COEP, regge la CSP di AD-19 e dà esiti identici al nativo su 39 documenti, in
-  3 corse su 3; con `'wasm-unsafe-eval'` negato l'errore è catturabile ovunque; il bundle di Vite
-  dell'ospite non contiene «topictoast». Peso 667.744 byte gzip contro gli 800 KB di Marco; avvio
-  a freddo con mediane di 27-50 ms contro 100 ms; 64,5 MB di memoria lineare con lo stack di
-  napi-build (AD-11, AD-12, AD-19). Misure sulla macchina di sviluppo, senza finestre, su
-  `127.0.0.1`.
-- **Criteri mancati e limiti, registrati nell'ADR:** Safari macOS, Safari iOS e Chrome Android non
-  misurati (nessun dispositivo); il peso supera i 600 KB della soglia iniziale, alzata da Marco a
-  800 KB dopo la prova di fumo e prima delle corse misurate; fuori dalle regole, il controllo di
-  profondità jq del prototipo contava solo parentesi e interpolazioni, e a 10.000 livelli senza
-  parentesi il nativo manda in crash Node (da qui il limite completo di AD-11). S-4 ha misurato
-  solo emnapi 2.0.0-beta.3 (pre-release), mentre napi-rs accetta anche la linea stabile 1.x
-  (≥ 1.7.1). Licenze: `argparse` 3.0.4 (PSF-2.0) arriva solo come dipendenza di sviluppo di
-  `@napi-rs/cli`, quindi è ammessa. Quello che resta aperto è nelle Open Questions.
-- **Dove la spine va oltre l'ADR** (Marco, 2026-11-29, dopo la revisione dell'Update; regole non
-  misurate nello spike, da provare nelle storie): contesto del tenant proiettato e test di parità
-  tra nativo, wasm e risorsa a secco dei documenti; una sola costante per i limiti di profondità,
-  con il tetto dei corpi dell'API mai più basso e un test sul nativo con lo stack ridotto; una sola
-  istanza del wasm per pagina; nessun ripiego silenzioso sull'API; risorsa a secco dei documenti nel
-  ruolo «validazione» del tenant, con un limite di frequenza proprio; nome dei pacchetti npm con «topictoast» ammesso e mappe dei sorgenti
-  fuori dal controllo di FR-44; peso controllato dal gate; valori da filtrare nei rapporti CSP
-  nella documentazione per l'integratore.
+- **Chiuso il 2026-11-29**, in due passi:
+  - [ADR del validatore nel browser](../../decisions/2026-11-29-kit-browser.md), accettata da Marco e
+    poi sostituita, con le misure in `spikes/kit/`. Un prototipo del validatore (formato, `dag`,
+    schemi, jq con jaq, cron con croner; niente SQL) compilato con napi-rs per `wasm32-wasip1` senza
+    thread: su Chromium 158, Chrome 158, Firefox 160 e WebKitGTK 2.54.3 carica senza COOP/COEP,
+    regge una CSP con `'wasm-unsafe-eval'` e dà esiti identici al nativo su 39 documenti, in 3 corse
+    su 3; peso 667.744 byte gzip, avvio a freddo con mediane di 27-50 ms, 64,5 MB di memoria lineare
+    con lo stack di napi-build. Misure sulla macchina di sviluppo, senza finestre, su `127.0.0.1`;
+    Safari macOS, Safari iOS e Chrome Android non misurati (nessun dispositivo).
+  - [ADR della validazione tramite il motore](../../decisions/2026-11-29-kit-validation-api.md):
+    Marco ha scelto di non mettere il validatore nel browser nella v1. Il kit valida tramite il
+    motore (AD-11, AD-12, AD-19); il wasm è tra le cose rinviate, con queste misure pronte.
+- **Rilievi che restano anche senza wasm:** fuori dalle regole, il controllo di profondità jq del
+  prototipo contava solo parentesi e interpolazioni, e a 10.000 livelli senza parentesi il nativo
+  manda in crash Node (da qui il limite completo di AD-11, che vale per il motore e per il nativo).
+  Licenze: `argparse` 3.0.4 (PSF-2.0) arriva solo come dipendenza di sviluppo di `@napi-rs/cli`,
+  quindi è ammessa. Quello che resta aperto è nelle Open Questions.
+- **Dove la spine va oltre le ADR** (Marco, 2026-11-29, dopo la revisione dell'Update; regole non
+  misurate nello spike, da provare nelle storie): una sola costante per i limiti di profondità, con
+  il tetto dei corpi dell'API mai più basso e un test sul nativo con lo stack ridotto; risorsa a
+  secco dei documenti nel ruolo «validazione» del tenant, con un limite di frequenza proprio; nome
+  dei pacchetti npm con «topictoast» ammesso e mappe dei sorgenti fuori dal controllo di FR-44. Le
+  altre cinque regole approvate dopo la revisione valevano solo per il wasm e sono decadute con la
+  scelta di Marco (memlog, voce 217).
 - **Scorciatoie dello spike da non portare nel prodotto:** la riga aggiunta al caricatore generato
   per leggere la memoria (`__kitMemory`); jaq e croner, candidati e non scelte; le definizioni
   standard di jaq rilette per ogni espressione; il controllo di profondità jq sulle sole parentesi
@@ -843,8 +823,6 @@ blocco di `review-decisions.md` (E-6); C-19 è del 2026-11-23. Testo completo in
 | napi-derive | 3.7.0 |
 | napi-build | 2.6.0 |
 | @napi-rs/cli | 3.10.12 |
-| @napi-rs/wasm-runtime | 1.2.7 |
-| emnapi, @emnapi/core, @emnapi/runtime (pre-release, dipendenza della build wasm di napi-rs, S-4) | 2.0.0-beta.3 |
 | rustls | 0.23.46 |
 | cucumber | 0.23.0 |
 | sqlx (driver SQL per SQLite e Postgres, feature `sqlite` con SQLite incluso, mai `sqlite-unbundled`; eccezione di sicurezza, RUSTSEC-2026-0459) | 0.9.1 |
@@ -914,7 +892,7 @@ flowchart LR
     microvm["Pool di microVM Firecracker opzionale, con KVM, immagine del guest di topictoast"]
   end
   workers["Worker dell'integratore: SDK TS o Rust"]
-  kit["Kit nel browser dell'ospite: nucleo JS, React, validatore wasm"]
+  kit["Kit nel browser dell'ospite: nucleo JS e React; valida tramite il motore"]
   dash["Dashboard dell'operatore"]
   sdkcli["SDK e CLI"]
 
@@ -1006,7 +984,7 @@ packages/            # workspace npm
   core/              # nucleo JS del kit e client dell'API
   react/             # componenti React del kit
   sdk/               # SDK TypeScript
-  validator/         # output di napi-rs: nativo e wasm32-wasip1
+  validator/         # output nativo di napi-rs per Node (SDK TS); niente wasm nella v1
 dashboard/           # dashboard dell'operatore
 spikes/<nome>/       # spike, fuori dai workspace (exclude nel Cargo.toml di radice) e dal gate
 features/<area>/     # scenari BDD in italiano
@@ -1040,6 +1018,7 @@ docs/
 
 | Rinvio | Perché può aspettare | Si riprende |
 | --- | --- | --- |
+| Validatore nel browser (`wasm32-wasip1` con napi-rs; Marco, 2026-11-29) | la UX valida al salvataggio e il motore valida già all'invio e con la risorsa a secco dei documenti (AD-11, AD-12); S-4 ha misurato peso (667.744 byte gzip), avvio (27-50 ms), memoria (64,5 MB) ed esiti identici su tre motori, con `@napi-rs/wasm-runtime` 1.2.7 ed emnapi 2.0.0-beta.3 | se serve la validazione senza connessione o se il giro di rete pesa sull'editor; prima si misurano Safari e telefoni |
 | CloudEvents come formato degli eventi (Marco, 2026-11-28) | nella v1 gli eventi entrano con le colonne tipizzate dello stream (AD-13) e i messaggi interni (bus, protocollo dei worker, IPC degli ausiliari) restano tipizzati e cifrati; `emit` e `listen`, che OWS definisce come CloudEvents, sono fuori dalla v1 | con `emit` e `listen`, o quando un produttore reale chiede CloudEvents all'ingresso degli stream |
 | M-06 forma del campo di estensione del manifest | un solo validatore (AD-10, AD-11) | spec della storia del manifest (FR-55) |
 | M-07 derivazione del manifest dai tipi TS e Rust | il formato d'arrivo è fissato (AD-10) | spec delle storie degli SDK (FR-37), con un test di parità che registra la stessa funzione dagli SDK TS e Rust e confronta i manifest |
@@ -1125,11 +1104,8 @@ docs/
 | Blocco ripetuto con la stessa `Idempotency-Key` e un corpo diverso: con la regola di AD-13 riceve 200 e il processo lo scarta, mentre FR-6 e C-18 chiedono un conflitto. Proposta: l'impronta del corpo entra nell'insieme delle chiavi viste e un conflitto si conta e si segnala al tenant e all'operatore con un codice; in alternativa una tabella breve delle chiavi nel motore | architettura | prima della storia dell'ingresso a blocchi (FR-18) |
 | Ruolo della validazione a secco del SQL: valori dei limiti (`RLIMIT_NOFILE`, `RLIMIT_DATA`), lista seccomp propria, RAM e riavvio a freddo misurati; il limite dei file per ruolo va scritto accanto al 64 dell'ADR della sandbox, che vale per gli altri ruoli | architettura | prima della storia del ruolo della validazione a secco |
 | Rotazione della chiave del tenant con il processo delle pipeline vivo: come il processo riceve la chiave nuova e cosa succede ai checkpoint cifrati con la vecchia | architettura | con la riga sulla rotazione delle chiavi dei tenant (sicurezza M4) |
-| Safari macOS, Safari iOS e Chrome Android non misurati da S-4 (nessun dispositivo): caricamento, CSP, esiti identici, avvio e memoria iniziale con lo stack di napi-build (64,5 MB), anche con due kit nella stessa pagina, da misurare su dispositivi veri (AD-11, AD-19) | Marco | prima della prima storia del kit che arriva all'utente |
-| Elenco chiuso delle funzioni jq e peso del validatore del browser: jaq con tutte le funzioni pesa circa 508 KB dei 668 del prototipo, compreso il database dei fusi orari portato dalle funzioni di data; l'elenco si sceglie anche contro gli 800 KB (AD-11, M-29) | architettura | spec della prima storia che usa jq |
-| Risorsa di validazione a secco dei documenti dei workflow (AD-12): nome, forma, limite di frequenza, e cadenza delle chiamate dall'editor quando il wasm è vietato (a ogni modifica o dopo una pausa) | architettura | spec della storia del nucleo JS che valida |
-| Wasm vietato o caricamento fallito (AD-11): un `CompileError` viene anche da un `.wasm` danneggiato o troncato, un errore di rete o di tipo MIME dà un `TypeError`, la memoria iniziale di 64,5 MB può dare un `RangeError` (telefoni). Come il nucleo JS distingue la CSP dagli altri casi (evento `securitypolicyviolation`, controllo dei byte del `.wasm`), quando ripiega sull'API e quali codici di C-7 vede l'ospite | architettura | spec della storia del nucleo JS che valida |
+| Browser supportati dal kit: Safari macOS, Safari iOS e Chrome Android non misurati da S-4 (nessun dispositivo). Senza wasm il rischio è solo il codice JS del kit (AD-11, AD-19): flussi Playwright su WebKit e prova su un dispositivo vero prima della prima storia del kit che arriva all'utente | Marco | prima della prima storia del kit che arriva all'utente |
+| Risorsa di validazione a secco dei documenti dei workflow (AD-12): nome, forma, limite di frequenza, cadenza delle chiamate dall'editor (al salvataggio, o anche dopo una pausa), giro di rete misurato, memoria e riavvio a freddo del ruolo «validazione» con l'editor aperto; forma delle annotazioni del motore per l'editor (gruppo `switch`, nome delle chiamate) | architettura | spec della storia del nucleo JS che valida |
 | Limiti di profondità del validatore (AD-11): valori della costante, conteggio sul documento intero, stack minimo del chiamante che il nativo di `packages/validator` garantisce in Node (thread principale, `Worker`, musl), o esecuzione in un thread con stack fisso | architettura | spec della prima storia del validatore |
 | Elenco chiuso dei tipi di colonna degli stream (AD-13, AD-16): `crates/stream-sql` non dipende dal dominio né da `crates/protocol`, che dichiarano le colonne degli stream; o le dichiarazioni del dominio si validano chiamando `crates/stream-sql` in un ausiliario, o i tipi vanno in un crate puro condiviso. Il decimale esatto è il caso a rischio | architettura | prima storia degli stream |
 | Libreria cron del validatore (AD-11): S-4 ha usato croner 4.0.3 con `jiff` e senza `chrono`, come candidato | architettura | spec della prima storia che valida `schedule` |
-| Stack del wasm e versioni di napi-rs (AD-11): napi-build 2.7.0 (2026-11-23, fissabile dal 2026-12-07) rende lo stack configurabile (`NAPI_WASI_STACK_SIZE`, `napi.wasm.stackSizeBytes`), con lo stesso predefinito; emnapi stabile 1.x (≥ 1.7.1) è accettato da napi-rs al posto della 2.0.0-beta.3 misurata. Ogni cambio si rimisura come in S-4 | architettura | storia che crea `packages/validator` |

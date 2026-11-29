@@ -1110,12 +1110,9 @@ seguire le esecuzioni dal nucleo JS, senza React.
 - La validazione del nucleo JS dà gli stessi esiti della validazione del motore (FR-4) sugli stessi
   documenti, a parità di contesto (manifest, segreti, funzioni disponibili); se il contesto cambia
   tra le due, vale l'esito del motore.
-- Se la pagina ospite vieta il wasm (CSP senza `'wasm-unsafe-eval'`), il nucleo JS valida tramite
-  il motore, senza salvare, con gli stessi esiti, e lo segnala all'ospite con un codice (decisione
-  di Marco dopo lo spike del kit nel browser, 2026-11-29).
-- Il validatore che il nucleo JS scarica pesa al più 800 KB compressi e parte in al più 100 ms di
-  mediana su un computer (soglie di Marco, spike del kit nel browser); Safari e i telefoni si
-  misurano su dispositivi veri prima della prima storia del kit che arriva all'utente.
+- Il nucleo JS valida tramite il motore, senza salvare, con gli stessi esiti dell'invio: nel browser
+  non gira un validatore e la pagina ospite non deve aprire la CSP al wasm (decisione di Marco dopo
+  lo spike del kit nel browser, 2026-11-29). Senza connessione al motore non si valida.
 
 #### FR-40: Editor dei workflow
 

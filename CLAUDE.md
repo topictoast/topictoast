@@ -39,7 +39,7 @@ deadline written in its row.
 | Path | What goes there |
 |---|---|
 | `crates/` | Rust code (Cargo workspace): `ows` (our pure model of the supported OWS 1.1 subset + `dag`), pure domain with the validator (both compile to wasm), `protocol` (pure API and worker-protocol types, source of the OpenAPI schema), `stream-sql` (pure closed SQL dialect of the stream pipelines, used only by the engine, never by the browser validator), engine, adapters, Rust SDK, CLI, napi-rs binding, benchmark |
-| `packages/` | npm workspace: `ui` (design system shared by kit and dashboard), `core` (kit JS core and API client; validator loaded lazily), `react` (kit React components), `sdk` (TS SDK), `validator` (napi-rs output, native and `wasm32-wasip1`) |
+| `packages/` | npm workspace: `ui` (design system shared by kit and dashboard), `core` (kit JS core and API client; validates through the engine), `react` (kit React components), `sdk` (TS SDK), `validator` (napi-rs native output for Node, used by the TS SDK; no browser build in v1) |
 | `dashboard/` | operator's React web interface ("Dashboard" section) |
 | `spikes/<name>/` | spike code that decides the architecture; outside the Cargo and npm workspaces and the gate; results go into ADRs |
 | `features/<area>/*.feature` | BDD scenarios in Italian |
