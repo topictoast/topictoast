@@ -331,8 +331,8 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   documento del tenant il contesto contiene solo ciò che il tenant vede: le funzioni a lui
   disponibili con i loro manifest, i nomi dei segreti senza valori, i limiti, gli stream; una
   funzione non disponibile manca dal contesto e dà lo stesso errore di una inesistente (FR-4). Il
-  motore valida i documenti del tenant, all'invio e nella risorsa a secco, con la stessa
-  proiezione; un test di parità confronta nativo, wasm e risorsa a secco sullo stesso documento e
+  motore valida i documenti del tenant, all'invio e nella risorsa a secco dei documenti, con la stessa
+  proiezione; un test di parità confronta nativo, wasm e risorsa a secco dei documenti sullo stesso documento e
   contesto, `code` e `path` compresi. La pagina ospite deve permettere `'wasm-unsafe-eval'`, il
   fetch del `.wasm` e `connect-src` verso il motore (AD-19).
   - **Limiti di profondità prima del parser.** Il validatore controlla la profondità del JSON
@@ -379,9 +379,10 @@ Nomi dei crate e dei pacchetti fissati: regole, `purity.rs` e gate li citano.
   valida senza salvare, limitata al tenant della credenziale, con lo stesso validatore e gli
   stessi esiti dell'invio (FR-4); passa dal ruolo «validazione» del tenant come l'invio (AD-6),
   mai dal processo del motore, e ha un limite di frequenza proprio per tenant e per credenziale,
-  distinto da quello dell'invio, con un codice di C-7 e `Retry-After`. La usa il nucleo JS quando
-  l'ospite vieta il wasm (AD-11). Nome, forma e valori del limite li fissa la spec della storia del
-  nucleo JS che valida. Il protocollo dei worker è separato, con i tipi in
+  distinto da quello dell'invio, con un codice di C-7 e `Retry-After`. Non valida il SQL delle
+  pipeline stream, che resta del ruolo di AD-13. La usa il nucleo JS quando l'ospite vieta il
+  wasm (AD-11). Nome, forma e valori del limite li fissa la spec della storia del nucleo JS che
+  valida. Il protocollo dei worker è separato, con i tipi in
   `crates/protocol`: gRPC con TLS dal worker al motore, mai dal worker al bus (ADR del bus). Il
   worker verifica sempre il certificato del motore (C-14); la credenziale del worker (C-11)
   viaggia nel saluto e il motore la controlla a ogni sessione: non è legata alla connessione TLS,
@@ -788,13 +789,14 @@ flowchart TB
   profondità jq del prototipo contava solo parentesi e interpolazioni, e a 10.000 livelli senza
   parentesi il nativo manda in crash Node (da qui il limite completo di AD-11). S-4 ha misurato
   solo emnapi 2.0.0-beta.3 (pre-release), mentre napi-rs accetta anche la linea stabile 1.x
-  (≥ 1.7.1). Quello che resta aperto è nelle Open Questions.
-- **Dove la spine va oltre l'ADR** (Marco, 2026-11-29, dopo la revisione dell'Update; regole non misurate nello spike,
-  da provare nelle storie): contesto del tenant proiettato e test di parità tra nativo, wasm e
-  risorsa a secco; una sola costante per i limiti di profondità, con il tetto dei corpi dell'API
-  mai più basso e un test sul nativo con lo stack ridotto; una sola istanza del wasm per pagina;
-  nessun ripiego silenzioso sull'API; risorsa a secco nel ruolo «validazione» del tenant, con un
-  limite di frequenza proprio; nome dei pacchetti npm con «topictoast» ammesso e mappe dei sorgenti
+  (≥ 1.7.1). Licenze: `argparse` 3.0.4 (PSF-2.0) arriva solo come dipendenza di sviluppo di
+  `@napi-rs/cli`, quindi è ammessa. Quello che resta aperto è nelle Open Questions.
+- **Dove la spine va oltre l'ADR** (Marco, 2026-11-29, dopo la revisione dell'Update; regole non
+  misurate nello spike, da provare nelle storie): contesto del tenant proiettato e test di parità
+  tra nativo, wasm e risorsa a secco dei documenti; una sola costante per i limiti di profondità,
+  con il tetto dei corpi dell'API mai più basso e un test sul nativo con lo stack ridotto; una sola
+  istanza del wasm per pagina; nessun ripiego silenzioso sull'API; risorsa a secco dei documenti nel
+  ruolo «validazione» del tenant, con un limite di frequenza proprio; nome dei pacchetti npm con «topictoast» ammesso e mappe dei sorgenti
   fuori dal controllo di FR-44; peso controllato dal gate; valori da filtrare nei rapporti CSP
   nella documentazione per l'integratore.
 - **Scorciatoie dello spike da non portare nel prodotto:** la riga aggiunta al caricatore generato
