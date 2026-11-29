@@ -1,0 +1,83 @@
+Prova fuori dalle regole: annidamenti jq senza parentesi
+utc: 2026-11-29T20:13:38.558Z
+esecuzione: Node v26.13.1 (V8, lo stesso motore di Chromium), un processo per caso
+if n=64 native: {"errors":[]}
+if n=64 64m: {"errors":[]}
+if n=64 8m: {"errors":[]}
+if n=64 1m: {"errors":[]}
+if n=1000 native: {"errors":[]}
+if n=1000 64m: {"errors":[]}
+if n=1000 8m: {"errors":[]}
+if n=1000 1m: uscita=1 segnale=null RuntimeError: memory access out of bounds
+if n=10000 native: uscita=null segnale=SIGSEGV 
+if n=10000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+if n=10000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+if n=10000 1m: uscita=1 segnale=null RuntimeError: memory access out of bounds
+if n=100000 native: uscita=null segnale=SIGSEGV 
+if n=100000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+if n=100000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+if n=100000 1m: uscita=1 segnale=null RuntimeError: memory access out of bounds
+pipe n=64 native: {"errors":[]}
+pipe n=64 64m: {"errors":[]}
+pipe n=64 8m: {"errors":[]}
+pipe n=64 1m: {"errors":[]}
+pipe n=1000 native: {"errors":[]}
+pipe n=1000 64m: {"errors":[]}
+pipe n=1000 8m: {"errors":[]}
+pipe n=1000 1m: {"errors":[]}
+pipe n=10000 native: uscita=null segnale=SIGSEGV 
+pipe n=10000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+pipe n=10000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+pipe n=10000 1m: uscita=1 segnale=null RuntimeError: memory access out of bounds
+pipe n=100000 native: uscita=null segnale=SIGSEGV 
+pipe n=100000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+pipe n=100000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+pipe n=100000 1m: uscita=1 segnale=null RuntimeError: memory access out of bounds
+try n=64 native: {"errors":[]}
+try n=64 64m: {"errors":[]}
+try n=64 8m: {"errors":[]}
+try n=64 1m: {"errors":[]}
+try n=1000 native: {"errors":[]}
+try n=1000 64m: {"errors":[]}
+try n=1000 8m: {"errors":[]}
+try n=1000 1m: {"errors":[]}
+try n=10000 native: uscita=null segnale=SIGSEGV 
+try n=10000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+try n=10000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+try n=10000 1m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+try n=100000 native: uscita=null segnale=SIGSEGV 
+try n=100000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+try n=100000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+try n=100000 1m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+neg n=64 native: {"errors":[]}
+neg n=64 64m: {"errors":[]}
+neg n=64 8m: {"errors":[]}
+neg n=64 1m: {"errors":[]}
+neg n=1000 native: {"errors":[]}
+neg n=1000 64m: {"errors":[]}
+neg n=1000 8m: {"errors":[]}
+neg n=1000 1m: {"errors":[]}
+neg n=10000 native: uscita=null segnale=SIGSEGV 
+neg n=10000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+neg n=10000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+neg n=10000 1m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+neg n=100000 native: uscita=null segnale=SIGSEGV 
+neg n=100000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+neg n=100000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+neg n=100000 1m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+and n=64 native: {"errors":[]}
+and n=64 64m: {"errors":[]}
+and n=64 8m: {"errors":[]}
+and n=64 1m: {"errors":[]}
+and n=1000 native: {"errors":[]}
+and n=1000 64m: {"errors":[]}
+and n=1000 8m: {"errors":[]}
+and n=1000 1m: {"errors":[]}
+and n=10000 native: uscita=null segnale=SIGSEGV 
+and n=10000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+and n=10000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+and n=10000 1m: uscita=1 segnale=null RuntimeError: memory access out of bounds
+and n=100000 native: uscita=null segnale=SIGSEGV 
+and n=100000 64m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+and n=100000 8m: uscita=1 segnale=null RangeError: Maximum call stack size exceeded
+and n=100000 1m: uscita=1 segnale=null RuntimeError: memory access out of bounds
