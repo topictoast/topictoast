@@ -1,8 +1,9 @@
 Dipendenze dello spike S-4: avvisi OSV e licenze
-utc: 2026-11-29T19:11:51.906Z
+utc: 2026-11-29T19:22:13.831Z
 prova_di_fumo: si
 pacchetti_cargo_controllati: 86 (Cargo.lock, esclusi i locali)
 pacchetti_npm_controllati: 158 (package-lock.json, esclusi i locali)
+osv_richieste: 244, osv_risposte: 244
 osv: POST https://api.osv.dev/v1/querybatch, User-Agent spike-dependency-check; solo nome e versione dei pacchetti pubblici
 
 == avvisi OSV: 0 ==

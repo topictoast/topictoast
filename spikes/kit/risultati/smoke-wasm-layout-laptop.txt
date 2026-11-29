@@ -1,5 +1,5 @@
 layout wasm delle varianti (PIANO sezione 1, punto 6); letto con wasm-layout.mjs
-utc: 2026-11-29T19:13:42Z
+utc: 2026-11-29T19:22:11Z
 prova_di_fumo: smoke
 nota: stack del .wasm = valore iniziale del primo global definito (puntatore dello stack, i32.const); memoria = import env.memory
 

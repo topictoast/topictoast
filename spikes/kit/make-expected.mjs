@@ -1,6 +1,6 @@
 // Esegue il modulo NATIVO su ogni documento del corpus e scrive l'esito atteso in
 // risultati/kit-atteso/<nome>.json: la stringa restituita, byte per byte, senza a capo finale.
-// Uso: node make-atteso.mjs   (dopo ./build-native.sh)
+// Uso: node make-expected.mjs   (dopo ./build-native.sh)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

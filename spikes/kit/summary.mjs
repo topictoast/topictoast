@@ -1,7 +1,7 @@
 // Legge un file grezzo di una corsa e stampa il riepilogo secondo le regole di lettura
 // (risultati/kit-regola.txt): righe `riepilogo_...`. Non cambia nessuna soglia: applica quelle
 // scritte. Il file grezzo resta la fonte; queste righe sono una lettura comoda.
-// Uso: node riepilogo.mjs <file grezzo>
+// Uso: node summary.mjs <file grezzo>
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,7 +51,7 @@ if (!r) {
     say('k2_documenti', `${expected.length}, differenze: ${diffs.length}`);
     for (const d of diffs) say('k2_differenza', d);
     const k1 =
-      r.crossOriginIsolated === false && r.counts.worker === 0 && r.counts.sharedArrayBuffer === 0 && r.ok && r.corpus.length === expected.length;
+      r.crossOriginIsolated === false && r.counts.worker === 0 && r.counts.sharedArrayBuffer === 0 && r.ok && r.corpus.length === expected.length && r.corpus.every((c) => c.out !== null);
     say('k1', `${k1 ? 'SUPERATA' : 'FALLITA'} (isolated=${r.crossOriginIsolated} worker=${r.counts.worker} sab=${r.counts.sharedArrayBuffer} validatore_pronto=${r.ok} esiti=${r.corpus.length}/${expected.length})`);
     say('k2', diffs.length === 0 && r.ok ? 'SUPERATA (0 differenze)' : `FALLITA (${diffs.length} differenze)`);
     if (r.m4) say('m4_memoria_byte', `dopo_primo_esito=${r.m4.afterFirstResultBytes} dopo_corpus=${r.m4.afterCorpusBytes} dopo_m3=${r.m4.afterM3Bytes ?? 'n/d'}`);
@@ -62,6 +62,8 @@ if (!r) {
       }
     }
   }
+  const pageErrors = [...new Set(launches.flatMap((l) => l?.pageErrors ?? []))];
+  say('errori_pagina', pageErrors.length ? pageErrors.join(' || ') : 'nessuno');
   say('risoluzione_timer_ms', launches.map((l) => l?.timerResolutionMs?.toFixed(4)).join(','));
 
   // ---- K3: violazioni ammesse ----------------------------------------------------------------
@@ -99,8 +101,9 @@ if (!r) {
     say('k3', `${ok ? 'SUPERATA' : 'FALLITA'} (validatore=${r.ok} motore=${JSON.stringify(r.engine)} violazioni_non_ammesse=${bad.length})`);
   }
   if (row === 'k4') {
-    const ok = r.ok === false && Boolean(r.importError);
-    say('k4', `${ok ? 'SUPERATA' : 'FALLITA'} (promessa rifiutata catturata: ${ok}; pagina ha inviato il risultato: si)`);
+    const uncaught = pageErrors.some((e) => e.startsWith('unhandledrejection'));
+    const ok = r.ok === false && Boolean(r.importError) && !uncaught;
+    say('k4', `${ok ? 'SUPERATA' : 'FALLITA'} (promessa rifiutata catturata: ${Boolean(r.importError)}; rifiuto non catturato: ${uncaught}; pagina ha inviato il risultato: si)`);
     say('k4_testo_errore', r.importError ?? 'nessun errore');
   }
   // ---- M2 ------------------------------------------------------------------------------------

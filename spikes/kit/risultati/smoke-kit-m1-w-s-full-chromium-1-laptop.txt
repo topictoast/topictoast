@@ -3,13 +3,13 @@ browser: chromium
 versione_browser: Chromium 158.0.8127.36 Arch Linux
 corsa: 1
 prova_di_fumo: si
-utc: 2026-11-29T19:13:52Z
+utc: 2026-11-29T19:22:18Z
 dist_servita: dist/w-s-full
 lanci_nella_corsa: 1
 == validita della corsa ==
 alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
-carico_medio_1min: 2.05 (soglia < 2.0)
-processi_rustc_cargo_napi_vite: 966318 node /home/white_sheep/Progetti/etruriafishing/vendure/store-manager/node_modules/.bin/vite --clearScreen false;966327 /home/white_sheep/Progetti/etruriafishing/vendure/store-manager/node_modules/vite/node_modules/@esbuild/linux-x64/bin/esbuild --service=0.27.7 --ping;
+carico_medio_1min: 1.57 (soglia < 2.0)
+processi_rustc_cargo_napi_vite: 966318 node-MainThread;966327 esbuild;
 governatore_cpu: powersave 
 cinque_processi_piu_pesanti_cpu:
       PID %CPU COMMAND
@@ -23,7 +23,7 @@ sha256_js_wasm_serviti:
   c018a27e30f911390db70b39f67398b5338ed9e9d628b9bfa99686d3c85e67fa  dist/w-s-full/assets/validator.wasip1-browser-DlXfpdgP.js
   76af5a393ad1a8a81ea359bdea304ab7fefee65265a8e49b5dea8cfbff6625dd  dist/w-s-full/assets/validator.wasm32-wasip1-Cm6mXC1O.wasm
 kit-binari: risultati/kit-binari.txt assente (corsa di prova: nessun confronto)
-corsa_valida: no ( carico>=2.0; processi_vietati_in_corsa;)
+corsa_valida: no ( processi_vietati_in_corsa;)
 
 ##### lancio 1 di 1 #####
 
@@ -38,12 +38,13 @@ PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-s
 PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
 PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
 PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
-risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:40851/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":25.700000047683716,"firstResultMs":32.300000071525574,"validateMs":6.600000023841858},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:40851/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:37161/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":26.199999928474426,"firstResultMs":32.60000002384186,"validateMs":6.400000095367432},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:37161/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
 
 === riepilogo ===
 riepilogo_lanci_con_risultato: 1 di 1
 riepilogo_crossOriginIsolated: false
 riepilogo_typeof_SharedArrayBuffer: undefined
 riepilogo_coop_coep_inviati: no
+riepilogo_errori_pagina: nessuno
 riepilogo_risoluzione_timer_ms: 0.1000
 riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-DlXfpdgP.js:5:104250 (emnapi) | script-src eval 5:104250 (in 1 lanci)

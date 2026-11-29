@@ -3,7 +3,7 @@
 // m1-<variante> in Chromium). Una riga per file; somma per variante, soglia 614.400 byte sulla
 // build giudicata (w-s-full). Il chunk d'ingresso (index-*.js: pagina ospite + prova) è
 // elencato e la somma si riporta con e senza.
-// Uso: node peso.mjs [smoke]   -> risultati/[smoke-]kit-m1-laptop.txt
+// Uso: node weight.mjs [smoke]   -> risultati/[smoke-]kit-m1-laptop.txt
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';

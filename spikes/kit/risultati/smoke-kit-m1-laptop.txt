@@ -1,5 +1,5 @@
 M1: peso gzip -9 dei file che la pagina ospite carica per validare (regole: risultati/kit-regola.txt)
-utc: 2026-11-29T19:13:57.585Z
+utc: 2026-11-29T19:22:23.532Z
 prova_di_fumo: si
 soglia_byte: 614400 (600 KB come 614.400 byte)
 fonte dell'elenco: richieste GET con risposta 200 registrate dal server nei file grezzi kit-m1-<variante>-chromium-1

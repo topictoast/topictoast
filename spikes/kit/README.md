@@ -12,7 +12,8 @@ solo l'attrezzatura e non contano come misure.
 3. `./run-row.sh <riga> <browser> <corsa> [smoke]` una corsa; `./smoke-browser.sh <browser>` le
    prove di fumo di un browser. Righe: `k1k2 k3 k4 m2 m3m4 k6-<async|sync|plain>-<64m|8m|1m>
    m1-<w-s-base|w-s-jq|w-s-cron|w-s-full|w-o3-full|w-z-full>`.
-4. `./k5.sh`, `node peso.mjs`, `./layout-report.sh`, `node deps.mjs` (aggiungere `smoke` per le prove).
+4. Prima della prima corsa misurata: `./freeze-binari.sh` (scrive `risultati/kit-binari.txt`, sha256sum di ogni JS e .wasm di dist/; senza «smoke» `run-row.sh` rifiuta una corsa con sha256 diversi).
+5. `./k5.sh`, `node weight.mjs`, `./layout-report.sh`, `node deps.mjs` (aggiungere `smoke` per le prove).
 
 ## Pezzi
 
@@ -31,4 +32,4 @@ solo l'attrezzatura e non contano come misure.
 - `server.mjs`: CSP come intestazione vera, mai COOP/COEP, seconda porta come «motore» (K3).
 - `run-row.sh`: campi di validità in testa al file grezzo, un browser nuovo con profilo nuovo per
   lancio (M2: 10 lanci), WebKitGTK in un Xvfb privato (`-displayfd`), arresto per PID salvati.
-- `riepilogo.mjs`: righe `riepilogo_...` in fondo al file grezzo, secondo le regole di lettura.
+- `summary.mjs`: righe `riepilogo_...` in fondo al file grezzo, secondo le regole di lettura.

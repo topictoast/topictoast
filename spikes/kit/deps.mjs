@@ -32,6 +32,7 @@ for (let i = 0; i < queries.length; i += 500) {
   if (!r.ok) throw new Error(`OSV: ${r.status}`);
   osv.push(...(await r.json()).results);
 }
+if (osv.length !== queries.length) throw new Error(`OSV: ${osv.length} risposte per ${queries.length} richieste`);
 const advisories = [];
 for (const [i, res] of osv.entries()) {
   for (const v of res.vulns ?? []) {
@@ -79,6 +80,7 @@ const out = [
   `prova_di_fumo: ${smoke ? 'si' : 'no'}`,
   `pacchetti_cargo_controllati: ${cargo.length} (Cargo.lock, esclusi i locali)`,
   `pacchetti_npm_controllati: ${npm.length} (package-lock.json, esclusi i locali)`,
+  `osv_richieste: ${queries.length}, osv_risposte: ${osv.length}`,
   'osv: POST https://api.osv.dev/v1/querybatch, User-Agent spike-dependency-check; solo nome e versione dei pacchetti pubblici',
   '',
   `== avvisi OSV: ${advisories.length} ==`,

@@ -49,7 +49,10 @@ trap cleanup EXIT
 
 # ---- Validità della corsa (regole di lettura) --------------------------------------------------
 load=$(cut -d' ' -f1 /proc/loadavg)
-busy=$( (pgrep -x -a 'rustc|cargo|napi|vite'; pgrep -a -f 'node.*(napi|vite)') 2>/dev/null | head -5 | tr '\n' ';')
+# Solo PID e nome del processo: la riga di comando può contenere percorsi di altri progetti.
+busy_pids=$( (pgrep -x 'rustc|cargo|napi|vite'; pgrep -f 'node.*(napi|vite)') 2>/dev/null | sort -u | head -5 | tr '\n' ' ')
+busy=""
+[ -z "$busy_pids" ] || busy=$(ps -o pid=,comm= -p "$(echo $busy_pids | tr " " ",")" 2>/dev/null | sed 's/^ *//' | tr '\n' ';')
 gov=$(sort -u /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | tr '\n' ' ')
 power=""
 for ps in /sys/class/power_supply/*; do
@@ -64,11 +67,14 @@ else
   power_txt=$power
   case $power in *"type=Mains:online=1"*|*"type=Mains online=1"*) ;; *) echo "$power" | grep -q "online=1" || reasons="$reasons alimentatore_non_online;" ;; esac
 fi
-binari=risultati/kit-binari.txt
+# kit-binari.txt (scritto da freeze-binari.sh, formato di sha256sum): ogni file JS e .wasm servito
+# deve comparire nel file con lo stesso sha256. KIT_BINARI cambia il percorso (solo per le prove).
+binari=${KIT_BINARI:-risultati/kit-binari.txt}
 if [ -f "$binari" ]; then
-  # Gli sha256 in testa a kit-binari.txt devono comparire tutti tra quelli serviti.
   bin_txt="confrontato con $binari"
-  for h in $(grep -E -o '^[0-9a-f]{64}' "$binari" | head -20); do echo "$shas" | grep -q "$h" || reasons="$reasons sha256_diverso_da_kit-binari;"; done
+  while read -r h f; do
+    grep -q "^$h " "$binari" || reasons="$reasons sha256_non_in_kit-binari($f);"
+  done <<<"$shas"
 else
   bin_txt="$binari assente (corsa di prova: nessun confronto)"
 fi
@@ -100,7 +106,8 @@ smoke_txt=no
   echo "corsa_valida: $valid"
 } >"$out"
 if [ "$valid" != si ] && [ -z "$smoke" ]; then
-  echo "corsa non valida: $valid" >&2
+  mv "$out" "$out.non-valida"
+  echo "corsa non valida (scritta in $out.non-valida): $valid" >&2
   exit 3
 fi
 
@@ -153,6 +160,6 @@ for i in $(seq "$launches"); do
   fi
 done
 
-node riepilogo.mjs "$out" >>"$out"
+node summary.mjs "$out" >>"$out"
 echo "$out"
 grep -E '^(corsa_valida|riepilogo_)' "$out" | head -20

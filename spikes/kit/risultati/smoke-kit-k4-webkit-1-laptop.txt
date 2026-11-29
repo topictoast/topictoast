@@ -3,13 +3,13 @@ browser: webkit
 versione_browser: WebKitGTK 2.54.3 (MiniBrowser, parente di Safari; non è Safari)
 corsa: 1
 prova_di_fumo: si
-utc: 2026-11-29T19:17:22Z
+utc: 2026-11-29T19:25:55Z
 dist_servita: dist/64m
 lanci_nella_corsa: 1
 == validita della corsa ==
 alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
-carico_medio_1min: 3.18 (soglia < 2.0)
-processi_rustc_cargo_napi_vite: 966318 node /home/white_sheep/Progetti/etruriafishing/vendure/store-manager/node_modules/.bin/vite --clearScreen false;966327 /home/white_sheep/Progetti/etruriafishing/vendure/store-manager/node_modules/vite/node_modules/@esbuild/linux-x64/bin/esbuild --service=0.27.7 --ping;
+carico_medio_1min: 3.05 (soglia < 2.0)
+processi_rustc_cargo_napi_vite: 966318 node-MainThread;966327 esbuild;
 governatore_cpu: powersave 
 cinque_processi_piu_pesanti_cpu:
       PID %CPU COMMAND
@@ -38,16 +38,17 @@ PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-s
 PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
 PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
 PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store"}
-risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15","url":"http://127.0.0.1:42393/","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{},"ok":false,"importError":"CompileError: Refused to create a WebAssembly object because 'unsafe-eval' or 'wasm-unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".\n (evaluating 'A(e,t)')","m2":{"rejectedAfterMs":19},"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"img-src","effectiveDirective":"img-src","blocked":"http://127.0.0.1:42393/favicon.ico","sourceFile":"","line":0,"column":0,"sample":"","disposition":"enforce"},{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:42393/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104258,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15","url":"http://127.0.0.1:41813/","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{},"ok":false,"importError":"CompileError: Refused to create a WebAssembly object because 'unsafe-eval' or 'wasm-unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".\n (evaluating 'A(e,t)')","m2":{"rejectedAfterMs":20},"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"img-src","effectiveDirective":"img-src","blocked":"http://127.0.0.1:41813/favicon.ico","sourceFile":"","line":0,"column":0,"sample":"","disposition":"enforce"},{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:41813/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104258,"sample":"","disposition":"enforce"}],"pageErrors":[]}
 
 === riepilogo ===
 riepilogo_lanci_con_risultato: 1 di 1
 riepilogo_crossOriginIsolated: false
 riepilogo_typeof_SharedArrayBuffer: undefined
 riepilogo_coop_coep_inviati: no
+riepilogo_errori_pagina: nessuno
 riepilogo_risoluzione_timer_ms: 
 riepilogo_violazione: ammessa: img-src /favicon.ico | img-src http://127.0.0.1:<porta>/favicon.ico 0:0 (in 1 lanci)
 riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-DlXfpdgP.js:5:104258 (emnapi) | script-src eval 5:104258 (in 1 lanci)
-riepilogo_k4: SUPERATA (promessa rifiutata catturata: true; pagina ha inviato il risultato: si)
+riepilogo_k4: SUPERATA (promessa rifiutata catturata: true; rifiuto non catturato: false; pagina ha inviato il risultato: si)
 riepilogo_k4_testo_errore: CompileError: Refused to create a WebAssembly object because 'unsafe-eval' or 'wasm-unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self'".
  (evaluating 'A(e,t)')

@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 part=${1:-tutto}
 if [ "$part" = tutto ] || [ "$part" = stack ]; then
   ./build-native.sh >/dev/null
-  node make-atteso.mjs >/dev/null
+  node make-expected.mjs >/dev/null
   ./build-variant.sh 64m s full default sync
   ./build-variant.sh 8m s full 8m sync
   ./build-variant.sh 1m s full 1m sync
