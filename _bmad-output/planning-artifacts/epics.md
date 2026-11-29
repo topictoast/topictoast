@@ -333,7 +333,7 @@ Regole di lettura:
 - **FR-45 — Accesso** (prd.md:L1156-L1165; v1): l'operatore accede con una credenziale generata al primo avvio; nessuna password predefinita.
   - [dashboard] Senza credenziali valide non mostra alcun dato.
   - [dashboard] Alla scadenza della sessione torna alla pagina d'accesso senza mostrare dati.
-  - La pagina d'accesso dice dove trovare la credenziale del primo avvio, senza mostrarla.
+  - La credenziale del primo avvio si mostra una volta nella pagina d'installazione locale, solo da localhost, al primo che la apre; la pagina d'accesso lo dice senza mostrarla.
   - La credenziale del primo avvio non compare mai nei log (FR-52).
 - **FR-46 — Esecuzioni** (prd.md:L1167-L1180; v1): l'operatore vede le esecuzioni di tutti i tenant, con filtri per tenant, workflow e stato (compreso "in coda") e ordinamento per tempo in coda.
   - Tempo in coda = età del più vecchio tra task e attività in coda dell'esecuzione, anche per un'esecuzione già "in esecuzione"; senza task né attività in coda non ha tempo in coda.
@@ -537,7 +537,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-93** Ambito della verità sul bus (quali risorse, altri controlli sullo stato recente, lettura di I/O di esecuzione viva, stato solo in memoria): S-1, costo dentro NFR-4. (OQ L806)
 - **AR-94** Proiettore sotto RLS Postgres (gruppi multi-tenant senza `BYPASSRLS`, lettura operatore FR-46, `FORCE ROW LEVEL SECURITY`, tenant per transazione): S-1, dentro NFR-4. (OQ L807)
 - **AR-95** Versione del formato di messaggi bus, payload, checkpoint, export riletti dopo upgrade (FR-51): S-1, con upgrade a esecuzioni in corso. (OQ L808)
-- **AR-96** Primo avvio, chiusa il 2026-11-29 (Update della spine: C-11, C-14, C-15, AD-5; decisioni di Marco) (chi firma `aud = sdk`, prima credenziale worker C-11, credenziale per caricare un nodo FR-15, riuso del nome di tenant eliminato, dove si scrivono le credenziali 0600 con impronta lenta, rinnovo certificati C-14): prima dello sprint 1. (OQ L809)
+- **AR-96** Primo avvio, chiusa il 2026-11-29 (Update della spine: C-11, C-14, C-15, AD-5; decisioni di Marco) (chi firma `aud = sdk`, prima credenziale worker C-11, credenziale per caricare un nodo FR-15, riuso del nome di tenant eliminato, dove si scrivono le credenziali 0600 con impronta lenta, rinnovo certificati C-14): prima dello sprint 1.
 - **AR-97** Altri JSON dei tenant (letterali, input esecuzioni/pianificazioni, errori, righe stream, moduli compilati): proposta archivio payload + riferimento tipizzato + cifratura; prima della prima storia che li salva (FR-15, FR-24, FR-40, FR-57). (OQ L810)
 - **AR-98** Fase operativa del motore come risorsa/evento, API aperta prima della rilettura, "Esegui" in ripresa (T-60): prima della prima storia che la usa. (OQ L811)
 - **AR-99** Granularità eventi delle esecuzioni e battito del server: prima della prima storia del tempo reale (FR-41). (OQ L812)
@@ -768,7 +768,7 @@ Nota: il design system oggi vive in `packages/ui` (AD-15), condiviso da kit e da
 - UX-DR-43 [kit] tenant-selector (D:L432-437,L865-867; E:L273) Fascia a tutta larghezza in cima all'area, filo inferiore, padding 2, etichetta «Tenant» + `select` con ricerca; solo ruolo integratore con più di un tenant; cambio con modifiche non salvate apre il confirm-dialog e scarta stato ed eventi del tenant precedente; assente nei pezzi singoli.
 - UX-DR-44 [dashboard] nav-item (D:L438-446,L868-869; E:L274) Min 2rem, radius md, body; attiva: fondo `nav-active-dashboard`, testo `text`, linea 0.125rem `accent-dashboard`, `aria-current="page"`; `NavLink`, mai `<a href>`.
 - UX-DR-45 [dashboard] dashboard-bar (D:L447-452,L870-871; E:L275) Min 3.5rem; wordmark «topictoast» a sinistra, nav-item al centro, operatore a destra; titolo di pagina heading-lg è l'intestazione principale.
-- UX-DR-46 [dashboard] login-card (D:L453-458,L872-873; E:L276) Radius 2xl, padding 5, titolo heading-md; form-field per la credenziale, «Accedi», frase su dove è stampata la credenziale del primo avvio (testo dall'architettura, T-63).
+- UX-DR-46 [dashboard] login-card (D:L453-458,L872-873; E:L276) Radius 2xl, padding 5, titolo heading-md; form-field per la credenziale, «Accedi», frase sulla pagina d'installazione locale dove la credenziale del primo avvio si è vista una volta (C-14; testi UX da allineare nell'Update UX previsto, T-63).
 - UX-DR-47 [entrambi] data-table (D:L459-468,L874-876; E:L277) Intestazione `surface-subtle` label-sm, celle body-sm, ID mono-md; prima cella link o `button` (niente clic sulla `tr`), riga corrente `aria-current`/`aria-selected` con linea 0.1875rem; intestazioni ordinabili `button` con `aria-sort`; sul telefono card impilate; filtri e colonne di Esecuzioni, Segreti, Quote (barra d'uso, «Vicino al limite»/«Al limite») e Pipeline stream della dashboard.
 - UX-DR-48 [dashboard] history-list (D:L469-473,L877-878; E:L278) Cronologia del worker: orario mono-sm a sinistra, badge della fase, sotto funzione e indicatore; fasi ricevuta, in esecuzione, completata, fallita, ritentata, annullata; la più recente in alto.
 - UX-DR-49 [dashboard] recovery-banner (D:L474-481,L879-881; E:L279) Riquadro a tutta larghezza sotto il titolo, famiglia retried, radius 2xl, in cima a ogni pagina; non chiudibile a mano; regione live annuncia solo inizio e fine, il contatore sta fuori; stesso riquadro per disco pieno; due avvisi impilati se coincidono.
@@ -1252,7 +1252,9 @@ così che ho in pochi minuti un'installazione che funziona e non ha valori prede
 **Quando** la apre per la prima volta un client su localhost
 **Allora** il motore genera la credenziale dell'operatore e la coppia di chiavi Ed25519 per i token `sdk`, mostra una volta la credenziale e la chiave privata, e ne conserva solo l'impronta lenta e la chiave pubblica (C-14, C-15)
 **E** da quel momento la pagina è spenta per sempre, anche dopo un riavvio
-**E** una richiesta alla pagina da un indirizzo che non è localhost è rifiutata
+**E** la pagina ha un ascolto proprio solo su loopback (`127.0.0.1` e `::1`), mai dietro un proxy; una richiesta con `Forwarded`, `X-Forwarded-*` o un `Host` non di loopback è rifiutata
+**E** le credenziali nascono solo con una `POST` (una `GET` non genera nulla), una sola volta anche con richieste concorrenti, con `Cache-Control: no-store`
+**E** quando la pagina viene usata il motore scrive una riga di log senza credenziali
 **E** la documentazione dice che su una macchina condivisa un altro utente o processo locale può arrivare prima (rischio accettato da Marco)
 
 **Dato** la chiave privata del primo avvio
@@ -2111,6 +2113,7 @@ così che solo chi ha accesso all'installazione vede i dati.
 **Dato** la pagina d'accesso
 **Quando** viene mostrata
 **Allora** dice che la credenziale del primo avvio si è vista una volta nella pagina d'installazione locale, senza mostrarla, e rimanda alle docs per una credenziale smarrita
+**E** se la pagina d'installazione è già stata usata, dice quando (C-14)
 **E** il campo accetta l'incolla e usa `autocomplete="current-password"`
 
 **Dato** una credenziale non valida
@@ -2545,6 +2548,7 @@ così che rispetto gli obblighi verso un cliente che se ne va.
 **Dato** un tenant eliminato
 **Quando** si crea un tenant nuovo
 **Allora** l'identificativo interno eliminato non viene mai riusato, e il nome esterno torna libero solo a eliminazione completa e dopo la durata massima dei token, con un identificativo interno nuovo (AD-5)
+**E** l'eliminazione chiude le connessioni del tenant (stream in tempo reale, sessioni) e lo toglie dagli ambiti delle credenziali di worker; una credenziale di worker limitata al tenant eliminato non riceve attività del tenant nuovo con lo stesso nome
 
 **Dato** un JWT con `selectedTenant` di un tenant eliminato
 **Quando** arriva
@@ -2567,6 +2571,7 @@ così che un worker compromesso si spegne senza toccare gli altri.
 **Dato** la credenziale dell'integratore
 **Quando** crea una credenziale di worker limitata a funzioni e tenant
 **Allora** la credenziale è mostrata una sola volta e il motore ne conserva solo l'impronta
+**E** una richiesta senza ambito, con un ambito «tutti» o con un token `sdk` di ruolo tenant è rifiutata (C-11)
 **E** è distinta dalle credenziali dei tenant e dell'integratore
 
 **Dato** un worker con credenziale limitata
@@ -4369,7 +4374,7 @@ così che capisco in un quarto d'ora se topictoast fa per me.
 
 **Dato** la credenziale del primo avvio smarrita
 **Quando** la persona apre la dashboard
-**Allora** la pagina d'accesso dice dove è stata scritta
+**Allora** la pagina d'accesso dice che la credenziale si è vista nella pagina d'installazione locale e rimanda alla procedura di recupero delle docs
 
 **Dato** almeno tre persone che non conoscono topictoast
 **Quando** seguono la guida prima del primo rilascio pubblico

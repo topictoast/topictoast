@@ -218,7 +218,8 @@ Il brief del 2026-11-18 resta com'è. Questo PRD se ne discosta in nove punti:
   - **Esito:** in meno di 15 minuti ha topictoast in esecuzione con un worker e un workflow di
     esempio completato (NFR-13).
   - **Caso limite:** non ha sottomano la credenziale del primo avvio; la pagina d'accesso della
-    dashboard dice dove trovarla (FR-45).
+    dashboard dice che si è vista nella pagina d'installazione locale e rimanda alle docs per
+    recuperarla (FR-45).
 
 ## 3. Glossario
 
@@ -657,6 +658,9 @@ Il tenant può caricare un nodo personalizzato già compilato tramite SDK o CLI,
 
 **Conseguenze:**
 - Il nodo è visibile solo ai workflow del tenant che l'ha caricato.
+- Il tenant lo carica con una credenziale per SDK e CLI che porta il suo tenant e il suo ruolo,
+  firmata dalla piattaforma o dalla CLI dell'integratore; topictoast non ha account per gli
+  sviluppatori dei tenant.
 - Un nodo che non rispetta il formato richiesto (modulo compilato, manifest) viene rifiutato con
   l'errore del validatore.
 - Il server di topictoast non richiede compilatori installati.
@@ -899,6 +903,9 @@ ruolo e, se la piattaforma ospite lo vuole, un nome visualizzato.
 **Conseguenze:**
 - Una richiesta senza identità valida, o con una credenziale scaduta, viene rifiutata.
 - Il kit frontend usato dentro la piattaforma ospite non chiede un secondo login all'utente.
+- Per SDK e CLI la credenziale la può firmare anche una chiave che il motore genera al primo
+  avvio, solo per SDK e CLI; l'integratore può sostituirla con la propria (decisione di Marco,
+  2026-11-29).
 - Il nome visualizzato è un dato personale: è mostrato sempre come testo (NFR-7), conservato
   quanto il record che lo contiene e cancellato con lui o con il tenant (FR-31); la
   documentazione per l'integratore lo dice.

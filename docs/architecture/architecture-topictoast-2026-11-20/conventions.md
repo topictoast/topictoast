@@ -59,11 +59,12 @@ Una sola approvazione per tutto il blocco. Ogni voce indica il meccanismo del PR
 
 ## Sicurezza
 
-- **C-11 Credenziali dei worker (M-15).** Una per worker, revocabile una per una, limitabile a
-  funzioni e tenant, distinta dalle credenziali dei tenant e dell'integratore. Le crea
-  l'integratore con la CLI, con un token `aud = sdk` (C-15), anche la prima: si mostra una volta e
-  il motore ne conserva solo un'impronta lenta. Al primo avvio non nasce nessuna credenziale di
-  worker (Marco, 2026-11-29).
+- **C-11 Credenziali dei worker (M-15).** Una per worker, revocabile una per una, distinta dalle
+  credenziali dei tenant e dell'integratore. Le crea solo l'integratore, con un token `aud = sdk`
+  e `role` dell'integratore (C-15), anche la prima: la CLI la mostra una volta a chi la crea, e il
+  motore ne conserva solo un'impronta. L'ambito (funzioni e tenant) è obbligatorio, senza un
+  valore «tutti», e si lega agli identificativi interni dei tenant (AD-5). Al primo avvio non nasce
+  nessuna credenziale di worker (Marco, 2026-11-29).
 - **C-12 Cassaforte (M-36, M-38).** Cifratura a busta: chiave principale dell'installazione →
   una chiave per tenant, cifrata dalla principale → segreti cifrati con AES-256-GCM. Ogni oggetto
   cifrato porta una busta versionata con l'id della chiave; per ogni oggetto o segmento si deriva
@@ -94,34 +95,51 @@ Una sola approvazione per tutto il blocco. Ogni voce indica il meccanismo del PR
   checkpoint, nodi, cartelle del codice nativo e delle microVM del tenant (snapshot e dischi, AD-6).
 - **C-14 TLS e valori predefiniti (M-40, M-41).** TLS (rustls) su ogni connessione fuori da
   localhost, con certificati forniti dall'integratore oppure generati: un'autorità locale creata al
-  primo avvio, valida 10 anni, firma certificati del motore di 90 giorni, rinnovati da soli prima
-  della scadenza; SDK, CLI e worker si fidano dell'autorità, quindi un rinnovo non rompe i client;
-  il motore stampa l'impronta dell'autorità (pubblica). Con i certificati dell'integratore non si
-  genera nulla. L'SDK verifica sempre il certificato e non esiste una modalità senza
-  autenticazione. Nessuna chiave o credenziale predefinita: si generano al primo avvio, si mostrano
-  una sola volta, e i valori degli esempi vengono rifiutati. Le credenziali del primo avvio per le
-  persone (accesso dell'operatore alla dashboard, FR-45; chiave privata che firma i token
-  `aud = sdk`, C-15) si generano all'apertura della pagina d'installazione locale, raggiungibile
-  solo da localhost: la pagina le mostra una volta al primo che la apre, senza codice, e poi si
-  spegne (Marco, 2026-11-29; su una macchina condivisa un altro utente o processo locale può
-  arrivare prima, e la documentazione lo dice). Il motore ne conserva solo impronte lente e chiavi
-  pubbliche. Le credenziali delle macchine (chiave principale, AD-7; credenziale del bus) restano
-  in file con permessi 0600. Nessuna credenziale va mai su stdout né nei log (FR-45, FR-52).
+  primo avvio, valida 10 anni, firma certificati del motore di 90 giorni, con i nomi degli
+  indirizzi d'ascolto configurati, rinnovati da soli prima della scadenza; un rinnovo fallito resta
+  visibile in log e metriche e il certificato in corso vale fino alla sua scadenza. La chiave
+  privata dell'autorità sta nella cartella dati con permessi 0600, controllati all'avvio come per
+  la chiave principale (AD-7). Il certificato dell'autorità (pubblico) lo mostra la pagina
+  d'installazione e sta nella cartella dati; SDK, CLI e worker se ne fidano come radice propria,
+  mai aggiunta all'archivio di sistema, quindi un rinnovo non rompe i client; il motore stampa
+  l'impronta dell'autorità. Con i certificati dell'integratore non si genera nulla. L'SDK verifica
+  sempre il certificato e non esiste una modalità senza autenticazione. Nessuna chiave o
+  credenziale predefinita: si generano al primo avvio, si mostrano una sola volta, e i valori degli
+  esempi vengono rifiutati.
+  - **Pagina d'installazione locale.** Le credenziali del primo avvio per le persone (accesso
+    dell'operatore alla dashboard, FR-45; chiave privata che firma i token `aud = sdk`, C-15) si
+    generano nella pagina d'installazione locale e si mostrano una volta al primo che le chiede,
+    senza codice, poi la pagina si spegne (Marco, 2026-11-29; su una macchina condivisa un altro
+    utente o processo locale può arrivare prima, e la documentazione lo dice). La pagina ha un
+    ascolto proprio, solo su loopback (`127.0.0.1` e `::1`), separato dall'ascolto del motore e mai
+    dietro un proxy; rifiuta le richieste con intestazioni `Forwarded` o `X-Forwarded-*` e con un
+    `Host` che non sia un nome di loopback. Le credenziali nascono solo con una `POST` esplicita,
+    mai con una `GET`; la generazione è atomica (un solo vincitore anche con richieste
+    concorrenti) e la risposta porta `Cache-Control: no-store`. Quando la pagina viene usata il
+    motore scrive una riga di log, senza credenziali, e la pagina d'accesso della dashboard mostra
+    quando è successo, così chi arriva dopo se ne accorge.
+  - **Custodia.** Il motore conserva delle credenziali solo impronte e chiavi pubbliche. Le
+    credenziali delle macchine (chiave principale, AD-7; credenziale del bus; chiave privata
+    dell'autorità) restano in file con permessi 0600. Nessuna credenziale va mai su stdout né nei
+    log del motore (FR-45, FR-52); la CLI mostra a chi la usa solo quello che crea in quel momento.
 - **C-15 Credenziale firmata (M-42, M-43).** JWT firmato con una chiave Ed25519 registrata nel
   motore: quella della piattaforma ospite, che firma i token `kit` e `sdk`, oppure quella generata
   al primo avvio (C-14), che firma solo token `sdk` e che l'integratore può sostituire con la
-  propria (Marco, 2026-11-29). Sono ammessi solo gli algoritmi `EdDSA` e `Ed25519`, con chiave
-  Ed25519 (RFC 9864). Ogni chiave registrata ha il suo `iss`, configurato e verificato. `exp` è
-  obbligatorio e il motore impone una durata massima configurabile, con un valore predefinito
-  breve. Nella v1 non c'è revoca. Campi: `tenant`, `role`, `displayName` facoltativo,
-  `selectedTenant` (il tenant scelto dall'integratore) e `aud`, che vale `kit` o `sdk`, distingue
-  le due credenziali dell'integratore (FR-28) ed è verificato per risorsa (risorse del kit contro
-  risorse dell'SDK). `tenant` è un nome esterno che il motore traduce nell'identificativo interno
-  del tenant (AD-5); `default` è riservato al tenant predefinito. Il motore conosce solo le chiavi
-  pubbliche. La CLI crea token `sdk` brevi dalla chiave privata. Lo sviluppatore di un tenant che
-  carica un nodo (FR-15) usa un token `sdk` con `tenant` e `role`, firmato dalla piattaforma o dalla
-  CLI dell'integratore: topictoast non ha account per gli sviluppatori dei tenant né chiavi per
-  tenant.
+  propria (Marco, 2026-11-29). Ogni chiave registrata è una voce con un `iss` unico, un `kid` e
+  l'insieme degli `aud` che può firmare; il motore controlla anche che l'`aud` del token stia in
+  quell'insieme. Sostituire la chiave generata ne cancella la voce. Sono ammessi solo gli
+  algoritmi `EdDSA` e `Ed25519`, con chiave Ed25519 (RFC 9864). `exp` è obbligatorio e il motore
+  impone una durata massima configurabile, con un valore predefinito breve. Nella v1 non c'è
+  revoca. Campi: `tenant`, `role`, `displayName` facoltativo, `selectedTenant` (il tenant scelto
+  dall'integratore) e `aud`, che vale `kit` o `sdk`, distingue le due credenziali dell'integratore
+  (FR-28) ed è verificato per risorsa (risorse del kit contro risorse dell'SDK). `tenant` è un nome
+  esterno che il motore traduce nell'identificativo interno del tenant (AD-5); `default` è
+  riservato al tenant predefinito. Il motore conosce solo le chiavi pubbliche. La CLI crea token
+  `sdk` brevi dalla chiave privata, che legge da un file indicato dall'integratore (permessi 0600
+  controllati) e che non si consegna mai agli sviluppatori dei tenant. Lo sviluppatore di un tenant
+  che carica un nodo (FR-15) usa un token `sdk` con `tenant` e `role`, firmato dalla piattaforma o
+  dalla CLI dell'integratore: topictoast non ha account per gli sviluppatori dei tenant né chiavi
+  per tenant.
 
 ## API
 
