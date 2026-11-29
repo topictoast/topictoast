@@ -333,7 +333,7 @@ Regole di lettura:
 - **FR-45 — Accesso** (prd.md:L1156-L1165; v1): l'operatore accede con una credenziale generata al primo avvio; nessuna password predefinita.
   - [dashboard] Senza credenziali valide non mostra alcun dato.
   - [dashboard] Alla scadenza della sessione torna alla pagina d'accesso senza mostrare dati.
-  - La pagina d'accesso dice dove trovare la credenziale del primo avvio, senza mostrarla.
+  - La credenziale del primo avvio si mostra una volta nella pagina d'installazione locale, solo da localhost, al primo che la apre; la pagina d'accesso lo dice senza mostrarla.
   - La credenziale del primo avvio non compare mai nei log (FR-52).
 - **FR-46 — Esecuzioni** (prd.md:L1167-L1180; v1): l'operatore vede le esecuzioni di tutti i tenant, con filtri per tenant, workflow e stato (compreso "in coda") e ordinamento per tempo in coda.
   - Tempo in coda = età del più vecchio tra task e attività in coda dell'esecuzione, anche per un'esecuzione già "in esecuzione"; senza task né attività in coda non ha tempo in coda.
@@ -537,7 +537,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-93** Ambito della verità sul bus (quali risorse, altri controlli sullo stato recente, lettura di I/O di esecuzione viva, stato solo in memoria): S-1, costo dentro NFR-4. (OQ L806)
 - **AR-94** Proiettore sotto RLS Postgres (gruppi multi-tenant senza `BYPASSRLS`, lettura operatore FR-46, `FORCE ROW LEVEL SECURITY`, tenant per transazione): S-1, dentro NFR-4. (OQ L807)
 - **AR-95** Versione del formato di messaggi bus, payload, checkpoint, export riletti dopo upgrade (FR-51): S-1, con upgrade a esecuzioni in corso. (OQ L808)
-- **AR-96** Primo avvio (chi firma `aud = sdk`, prima credenziale worker C-11, credenziale per caricare un nodo FR-15, riuso del nome di tenant eliminato, dove si scrivono le credenziali 0600 con impronta lenta, rinnovo certificati C-14): prima dello sprint 1. (OQ L809)
+- **AR-96** Primo avvio, chiusa il 2026-11-29 (Update della spine: C-11, C-14, C-15, AD-5; decisioni di Marco) (chi firma `aud = sdk`, prima credenziale worker C-11, credenziale per caricare un nodo FR-15, riuso del nome di tenant eliminato, dove si scrivono le credenziali 0600 con impronta lenta, rinnovo certificati C-14): prima dello sprint 1.
 - **AR-97** Altri JSON dei tenant (letterali, input esecuzioni/pianificazioni, errori, righe stream, moduli compilati): proposta archivio payload + riferimento tipizzato + cifratura; prima della prima storia che li salva (FR-15, FR-24, FR-40, FR-57). (OQ L810)
 - **AR-98** Fase operativa del motore come risorsa/evento, API aperta prima della rilettura, "Esegui" in ripresa (T-60): prima della prima storia che la usa. (OQ L811)
 - **AR-99** Granularità eventi delle esecuzioni e battito del server: prima della prima storia del tempo reale (FR-41). (OQ L812)
@@ -768,7 +768,7 @@ Nota: il design system oggi vive in `packages/ui` (AD-15), condiviso da kit e da
 - UX-DR-43 [kit] tenant-selector (D:L432-437,L865-867; E:L273) Fascia a tutta larghezza in cima all'area, filo inferiore, padding 2, etichetta «Tenant» + `select` con ricerca; solo ruolo integratore con più di un tenant; cambio con modifiche non salvate apre il confirm-dialog e scarta stato ed eventi del tenant precedente; assente nei pezzi singoli.
 - UX-DR-44 [dashboard] nav-item (D:L438-446,L868-869; E:L274) Min 2rem, radius md, body; attiva: fondo `nav-active-dashboard`, testo `text`, linea 0.125rem `accent-dashboard`, `aria-current="page"`; `NavLink`, mai `<a href>`.
 - UX-DR-45 [dashboard] dashboard-bar (D:L447-452,L870-871; E:L275) Min 3.5rem; wordmark «topictoast» a sinistra, nav-item al centro, operatore a destra; titolo di pagina heading-lg è l'intestazione principale.
-- UX-DR-46 [dashboard] login-card (D:L453-458,L872-873; E:L276) Radius 2xl, padding 5, titolo heading-md; form-field per la credenziale, «Accedi», frase su dove è stampata la credenziale del primo avvio (testo dall'architettura, T-63).
+- UX-DR-46 [dashboard] login-card (D:L453-458,L872-873; E:L276) Radius 2xl, padding 5, titolo heading-md; form-field per la credenziale, «Accedi», frase sulla pagina d'installazione locale dove la credenziale del primo avvio si è vista una volta (C-14; testi UX da allineare nell'Update UX previsto, T-63).
 - UX-DR-47 [entrambi] data-table (D:L459-468,L874-876; E:L277) Intestazione `surface-subtle` label-sm, celle body-sm, ID mono-md; prima cella link o `button` (niente clic sulla `tr`), riga corrente `aria-current`/`aria-selected` con linea 0.1875rem; intestazioni ordinabili `button` con `aria-sort`; sul telefono card impilate; filtri e colonne di Esecuzioni, Segreti, Quote (barra d'uso, «Vicino al limite»/«Al limite») e Pipeline stream della dashboard.
 - UX-DR-48 [dashboard] history-list (D:L469-473,L877-878; E:L278) Cronologia del worker: orario mono-sm a sinistra, badge della fase, sotto funzione e indicatore; fasi ricevuta, in esecuzione, completata, fallita, ritentata, annullata; la più recente in alto.
 - UX-DR-49 [dashboard] recovery-banner (D:L474-481,L879-881; E:L279) Riquadro a tutta larghezza sotto il titolo, famiglia retried, radius 2xl, in cima a ogni pagina; non chiudibile a mano; regione live annuncia solo inizio e fine, il contatore sta fuori; stesso riquadro per disco pieno; due avvisi impilati se coincidono.
@@ -927,6 +927,7 @@ FR-35: Epic 5 - workflow come codice in TypeScript e Rust
 FR-36: Epic 1 - documenti OWS a runtime
 FR-37: Epic 1 - worker e funzioni con l'SDK Rust
 FR-37: Epic 5 - worker e funzioni con l'SDK TypeScript
+FR-38: Epic 1 - token e credenziali dei worker dalla CLI
 FR-38: Epic 4 - tenant e quote via SDK
 FR-38: Epic 5 - parità dell'SDK TypeScript
 FR-38: Epic 8 - segreti via SDK
@@ -937,6 +938,7 @@ FR-41: Epic 6 - vista delle esecuzioni e lancio
 FR-42: Epic 12 - gestione dei segreti
 FR-43: Epic 12 - editor delle pipeline stream
 FR-44: Epic 6 - aspetto personalizzabile
+FR-45: Epic 1 - credenziale dell'operatore generata nella pagina d'installazione
 FR-45: Epic 3 - accesso alla dashboard
 FR-46: Epic 3 - esecuzioni nella dashboard
 FR-47: Epic 11 - pipeline stream nella dashboard
@@ -987,7 +989,7 @@ Lo sprint 1 parte solo quando tutte le voci sono chiuse.
 | S-3 Pipeline stream (AR-17…AR-19) | DataFusion con stato, finestre, watermark, checkpoint sul caso UJ-3; chiusa il 2026-11-28 (ADR delle pipeline stream): validazione a secco del SQL in un ruolo ausiliario proprio, il controllo sull'albero porta la lista delle query ostili come test di regressione, il budget di CPU va riprovato nella storia dell'isolamento | architettura | 1, 10, 11, 13 |
 | S-4 Kit nel browser (AR-20, AR-21) | validatore `wasm32-wasip1` su Chromium, Firefox, Safari; soglie di peso e avvio (AR-107); chiusa il 2026-11-29: misurato su Chromium, Firefox e WebKitGTK (ADR del validatore nel browser), poi Marco ha scelto di validare sempre tramite il motore (ADR della validazione tramite il motore): niente wasm nella v1, risorsa a secco dei documenti, annotazioni del motore per l'editor, limiti di profondità prima del parser, dialetto SQL in `crates/stream-sql` | architettura, Marco | 1, 2, 5, 6, 7, 9, 11, 12 |
 | AR-86 | chiusa il 2026-11-23: AD-20; resto alla spec delle connessioni (AR-89) | architettura | 1, 7, 8, 10 |
-| AR-96 | primo avvio: credenziali, certificati, chi firma `aud = sdk` | architettura | 1, 3, 4 |
+| AR-96 | primo avvio: credenziali, certificati, chi firma `aud = sdk`; chiusa il 2026-11-29: chiave Ed25519 generata al primo avvio per i token `sdk` (sostituibile), credenziali per le persone in una pagina d'installazione locale mostrate una volta, prima credenziale di worker dalla CLI, token `sdk` del tenant per i nodi, nome del tenant riusabile dopo l'eliminazione completa e la durata massima dei token, autorità locale per i certificati | architettura | 1, 3, 4, 10 |
 | AR-102 | chiusa il 2026-11-23: C-19 | architettura | 1 |
 | AR-111 | chiusa il 2026-11-23: sqlx 0.9.1, SQLite 3.54 | architettura | 1 |
 | AR-92 | chiusa il 2026-11-23: log dei task nel perimetro (FR-59) | Marco | 2, 3, 4, 5, 6, 8, 10, 13 |
@@ -999,7 +1001,7 @@ L'integratore installa topictoast e il bus con SQLite e la configurazione predef
 API un documento OWS che chiama in sequenza le funzioni di un worker Rust, avvia l'esecuzione e ne
 legge l'esito; un crash del motore a metà esecuzione non perde nulla.
 
-**FRs covered:** FR-1 (nucleo), FR-4 (nucleo), FR-6 (avvio da API e SDK), FR-9, FR-11 (limite per attività), FR-12, FR-26 (fondamenta), FR-36, FR-37 (Rust), FR-50, FR-52 (base), FR-53 (benchmark di base), FR-55, FR-56
+**FRs covered:** FR-1 (nucleo), FR-4 (nucleo), FR-6 (avvio da API e SDK), FR-9, FR-11 (limite per attività), FR-12, FR-26 (fondamenta), FR-36, FR-37 (Rust), FR-38 (token e credenziali dei worker dalla CLI), FR-45 (credenziale dell'operatore al primo avvio), FR-50, FR-52 (base), FR-53 (benchmark di base), FR-55, FR-56
 **NFR:** NFR-6, NFR-7, NFR-8 (TLS, credenziale di worker), NFR-14, NFR-15
 **Invarianti dal primo giorno:** AD-2 verità sul bus; AD-3, AD-7, AD-17 cifratura per tenant e archivio dei payload con due spazi; AD-5 filtro del tenant con test a due tenant; AD-6 contenuto dei tenant solo nei processi ausiliari; C-7, C-9, C-11, C-14, C-16…C-18.
 **Bloccata da:** S-1; AR-97, AR-98, AR-101, AR-103 (distribuzione), AR-104, AR-112; le parti di AR-108, AR-109, AR-110 che tocca.
@@ -1126,7 +1128,7 @@ minuti con la guida rapida, e il benchmark pubblico dimostra gli obiettivi.
 
 **FRs covered:** FR-51, FR-52 (metriche complete), FR-53, FR-59 (log nella corsa a carico misto)
 **NFR:** NFR-1…NFR-5 (benchmark), NFR-6 (guasti iniettati), NFR-8 (suite completa), NFR-9 (prova con NVDA e VoiceOver), NFR-11, NFR-13
-**Note:** SM-2…SM-5 prima del primo rilascio pubblico; il benchmark di base nasce nella storia 1.11, sulle misure di S-1, e qui diventa pubblico e completo. L'adattatore facoltativo RustFS dell'archivio dei payload (AD-17) chiude l'epica.
+**Note:** SM-2…SM-5 prima del primo rilascio pubblico; il benchmark di base nasce nella storia 1.12, sulle misure di S-1, e qui diventa pubblico e completo. L'adattatore facoltativo RustFS dell'archivio dei payload (AD-17) chiude l'epica.
 
 ### Dove si chiudono le Open Questions e i rinvii dell'architettura
 
@@ -1140,7 +1142,7 @@ minuti con la guida rapida, e il benchmark pubblico dimostra gli obiettivi.
 | AR-91 | Epic 12 |
 | AR-92 | chiusa (FR-59): Epic 2, 3, 4, 5, 6, 8, 10, 13 |
 | AR-93, AR-94, AR-95 | non chiuse da S-1 (ADR del bus, 2026-11-26): AR-93 prima della prima storia di «Esegui», AR-94 nella prima storia Postgres, AR-95 nella prima storia di aggiornamento (FR-51); scadenze nelle Open Questions della spine |
-| AR-96 | Prima dello sprint 1 |
+| AR-96 | chiusa il 2026-11-29 (Update del primo avvio: C-11, C-14, C-15, AD-5) |
 | AR-97 | Epic 1, che decide per tutti i JSON dei tenant elencati |
 | AR-98 | Epic 1 |
 | AR-99, AR-100 | Epic 3 |
@@ -1226,8 +1228,8 @@ voglio avviare topictoast e il bus con SQLite senza configurare nulla,
 così che ho in pochi minuti un'installazione che funziona e non ha valori predefiniti noti.
 
 **Rispetta:** AD-1, AD-2 (lock esclusivo), AD-5 (identificativo interno), AD-7 (chiave principale e permessi); C-9, C-10, C-12, C-14
-**Requisiti:** FR-50, FR-26 (tenant predefinito), FR-52 (log), NFR-8, NFR-14; AR-96, AR-102, AR-103 (formato di distribuzione), AR-110 («localhost»)
-**Prova per l'utente:** avviare il bus e il motore con il comando della guida; il log dice dove sono le credenziali del primo avvio; un secondo motore sulla stessa installazione esce con un codice.
+**Requisiti:** FR-50, FR-26 (tenant predefinito), FR-45 (credenziale dell'operatore), FR-52 (log), NFR-8, NFR-14; AR-96 (chiusa: C-11, C-14, C-15), AR-102, AR-103 (formato di distribuzione), AR-110 («localhost»)
+**Prova per l'utente:** avviare il bus e il motore con il comando della guida; il log dice l'indirizzo della pagina d'installazione locale; aprirla da localhost mostra una volta la credenziale dell'operatore e la chiave privata per i token di SDK e CLI, e riaprirla non mostra più nulla; un secondo motore sulla stessa installazione esce con un codice.
 **Docs utente:** installazione e primo avvio.
 
 **Acceptance Criteria:**
@@ -1239,14 +1241,23 @@ così che ho in pochi minuti un'installazione che funziona e non ha valori prede
 
 **Dato** un indirizzo d'ascolto fuori da localhost nella configurazione
 **Quando** il motore parte
-**Allora** ascolta solo in TLS, con i certificati dell'integratore o con certificati generati al primo avvio di cui stampa l'impronta (C-14)
+**Allora** ascolta solo in TLS, con i certificati dell'integratore o con un'autorità locale creata al primo avvio (10 anni) che firma certificati del motore di 90 giorni, e stampa l'impronta dell'autorità (C-14)
+**E** un certificato vicino alla scadenza si rinnova da solo, e un client che si fida dell'autorità continua a collegarsi
 **E** senza certificati validi rifiuta l'avvio con un codice
 
 **Dato** un deposito vuoto
 **Quando** il motore parte per la prima volta
-**Allora** genera la chiave principale, le credenziali del primo avvio e la credenziale per il bus
-**E** le scrive in file con permessi 0600, fuori dalle directory dati di topictoast e del bus, senza stamparle su stdout né nei log
-**E** il log dice solo dove si trovano
+**Allora** genera la chiave principale e la credenziale per il bus e le scrive in file con permessi 0600, fuori dalle directory dati di topictoast e del bus, senza stamparle su stdout né nei log
+**E** il log dice solo l'indirizzo della pagina d'installazione locale
+
+**Dato** la pagina d'installazione locale
+**Quando** la apre per la prima volta un client su localhost
+**Allora** il motore genera la credenziale dell'operatore e la coppia di chiavi Ed25519 per i token `sdk`, mostra una volta la credenziale e la chiave privata, e ne conserva solo l'impronta lenta e la chiave pubblica (C-14, C-15)
+**E** da quel momento la pagina è spenta per sempre, anche dopo un riavvio
+**E** la pagina ha un ascolto proprio solo su loopback (`127.0.0.1` e `::1`), mai dietro un proxy; una richiesta con `Forwarded`, `X-Forwarded-*` o un `Host` non di loopback è rifiutata
+**E** le credenziali nascono solo con una `POST` (una `GET` non genera nulla), una sola volta anche con richieste concorrenti, con `Cache-Control: no-store`
+**E** quando la pagina viene usata il motore scrive una riga di log senza credenziali
+**E** la documentazione dice che su una macchina condivisa un altro utente o processo locale può arrivare prima (rischio accettato da Marco)
 
 **Dato** due installazioni nuove
 **Quando** si confrontano chiavi e credenziali generate
@@ -1273,7 +1284,39 @@ così che ho in pochi minuti un'installazione che funziona e non ha valori prede
 **Quando** scrive un log
 **Allora** ogni evento è una riga JSON su stdout, senza segreti, token, chiavi né cookie
 
-### Story 1.3: Worker Rust che registra funzioni con il manifest
+### Story 1.3: CLI per i token e le credenziali dei worker
+
+Come integratore,
+voglio creare dalla CLI un token per SDK e CLI e una credenziale per un worker,
+così che dopo il primo avvio collego SDK e worker senza altri strumenti.
+
+**Rispetta:** AD-12, AD-15 (`crates/cli`), AD-16 (CLI sull'SDK, client HTTP nel solo modulo di `crates/sdk`); C-11, C-14, C-15
+**Requisiti:** FR-12 (solo credenziali di worker valide), FR-38 (amministrazione dalla CLI), FR-52 (log), NFR-8; AR-96 (chiusa: C-11, C-15)
+**Prova per l'utente:** dopo il primo avvio salvare la chiave privata mostrata dalla pagina d'installazione in un file con permessi 0600; con la CLI creare un token e poi una credenziale di worker limitata a una funzione e al tenant `default`; la CLI la mostra una volta, e il worker della storia 1.4 si collega con quella.
+**Docs utente:** token e credenziali dei worker dalla CLI.
+
+**Acceptance Criteria:**
+
+**Dato** la chiave privata del primo avvio in un file con permessi 0600
+**Quando** l'integratore crea un token con la CLI
+**Allora** il token ha `aud = sdk`, il `kid` della chiave e un `exp` entro la durata massima del motore, e l'API lo accetta
+**E** un token con `aud = kit` firmato con quella chiave è rifiutato (C-15)
+**E** un file della chiave leggibile da altri utenti è rifiutato con un codice
+
+**Dato** un token di ruolo integratore
+**Quando** crea con la CLI una credenziale di worker indicando funzioni e tenant
+**Allora** la CLI la mostra una sola volta e il motore ne conserva solo l'impronta
+**E** una richiesta senza ambito, con un ambito «tutti» o con un token di ruolo tenant è rifiutata (C-11)
+
+**Dato** il motore fuori da localhost con l'autorità locale dei certificati
+**Quando** la CLI si collega
+**Allora** verifica il certificato con il certificato dell'autorità indicato nella configurazione, e senza di esso rifiuta la connessione (C-14)
+
+**Dato** la creazione di un token o di una credenziale
+**Quando** si cercano i log del motore
+**Allora** né il token né la credenziale compaiono (FR-52)
+
+### Story 1.4: Worker Rust che registra funzioni con il manifest
 
 Come integratore,
 voglio scrivere in Rust un worker che registra funzioni tipizzate con il loro manifest,
@@ -1281,7 +1324,7 @@ così che i miei workflow possano chiamarle.
 
 **Rispetta:** AD-6 (manifest controllato fuori dal motore), AD-10, AD-12 (protocollo dei worker), AD-16; C-6, C-11, C-14
 **Requisiti:** FR-12, FR-37 (Rust), FR-55, NFR-8, NFR-14; AR-104 (SDK Rust), AR-113 (M-06, M-07 per Rust), AR-114 (M-08)
-**Prova per l'utente:** avviare il worker di esempio del repository con la credenziale di worker del primo avvio; l'API elenca la funzione registrata con il suo manifest.
+**Prova per l'utente:** avviare il worker di esempio del repository con una credenziale di worker creata con la CLI (storia 1.3); l'API elenca la funzione registrata con il suo manifest.
 **Docs utente:** scrivere un worker in Rust.
 
 **Acceptance Criteria:**
@@ -1309,7 +1352,7 @@ così che i miei workflow possano chiamarle.
 **Allora** è rifiutato
 **E** su TLS l'SDK verifica sempre il certificato del motore
 
-### Story 1.4: Pubblicare un workflow OWS via API e SDK Rust
+### Story 1.5: Pubblicare un workflow OWS via API e SDK Rust
 
 Come integratore,
 voglio inviare un documento OWS e averlo subito eseguibile,
@@ -1342,7 +1385,7 @@ così che pubblico un workflow nuovo senza riavviare nulla.
 **Dato** uno schema di input del workflow (`input.schema`) con una parola chiave fuori da AD-10, come `$ref` o `oneOf`
 **Quando** viene inviato
 **Allora** è rifiutato con un errore che nomina la parola chiave
-**E** uno schema valido viene conservato per il controllo all'avvio (storia 1.7)
+**E** uno schema valido viene conservato per il controllo all'avvio (storia 1.8)
 
 **Dato** un documento oltre i limiti di NFR-14 (dimensione, numero di task, profondità)
 **Quando** viene inviato
@@ -1369,13 +1412,13 @@ così che pubblico un workflow nuovo senza riavviare nulla.
 **Dato** un workflow accettato
 **Quando** viene riletto
 **Allora** il documento è rigenerato dalle tabelle tipizzate in forma canonica, con l'ordine dei task conservato (AD-4)
-**E** il repository dei workflow ha un test a due tenant per ogni metodo (AD-5), con SQLite; Postgres si aggiunge con la storia 1.10
+**E** il repository dei workflow ha un test a due tenant per ogni metodo (AD-5), con SQLite; Postgres si aggiunge con la storia 1.11
 
 **Dato** due worker che registrano la stessa funzione con manifest diversi, oppure una funzione il cui worker si è scollegato
 **Quando** un workflow la cita
 **Allora** vale la regola fissata nella spec della storia per M-08
 
-### Story 1.5: Avviare un'esecuzione e leggerne l'esito
+### Story 1.6: Avviare un'esecuzione e leggerne l'esito
 
 Come integratore,
 voglio avviare un workflow con un input e leggerne stato e output,
@@ -1408,7 +1451,7 @@ Questa storia porta il percorso intero bus → proiettore → archivio dei paylo
 **Quando** si cercano i valori sentinella nei file del database
 **Allora** non si trovano: input e output stanno nell'archivio dei payload, cifrati con la chiave del tenant, e nel database c'è solo il riferimento tipizzato (AD-3, AD-17)
 
-### Story 1.6: Avvii ripetuti e letture subito dopo l'avvio
+### Story 1.7: Avvii ripetuti e letture subito dopo l'avvio
 
 Come integratore,
 voglio ripetere un avvio senza creare doppioni e rileggere subito un'esecuzione appena avviata,
@@ -1439,7 +1482,7 @@ così che un errore di rete o un client veloce non mi fanno perdere né duplicar
 **Quando** il client lo usa
 **Allora** riceve un errore C-7 che chiede di ricaricare
 
-### Story 1.7: Schemi e limiti delle attività
+### Story 1.8: Schemi e limiti delle attività
 
 Come integratore,
 voglio che input e output siano controllati sugli schemi e sui limiti,
@@ -1469,7 +1512,7 @@ così che i dati sbagliati si fermano subito con un errore chiaro e non arrivano
 **Quando** il motore lo accetta
 **Allora** i valori predefiniti si applicano dopo la validazione (C-10)
 
-### Story 1.8: Ripresa dopo un crash senza perdite
+### Story 1.9: Ripresa dopo un crash senza perdite
 
 Come integratore,
 voglio che un crash del motore a metà esecuzione non perda nulla e che il motore torni a consegnare da solo,
@@ -1511,7 +1554,7 @@ così che posso fidarmi di topictoast in produzione.
 **Allora** si ferma con un errore e non lo salta (AD-2)
 **E** al riavvio riprende dall'ultima posizione applicata, e riapplicare un gruppo non duplica righe
 
-### Story 1.9: Log e metriche di base
+### Story 1.10: Log e metriche di base
 
 Come operatore,
 voglio log JSON e metriche in formato standard fin dal primo giorno,
@@ -1542,7 +1585,7 @@ così che capisco cosa fa il motore con gli strumenti che già uso.
 **Quando** termina con un errore
 **Allora** nei log del motore compaiono solo il codice C-7 e gli identificativi, non il suo stderr
 
-### Story 1.10: Postgres al posto di SQLite
+### Story 1.11: Postgres al posto di SQLite
 
 Come integratore,
 voglio usare il mio Postgres al posto di SQLite,
@@ -1582,7 +1625,7 @@ così che metto lo stato di topictoast nel database che già gestisco e di cui f
 **Allora** è rifiutato con un codice C-7 e nessun lavoro accettato va perso
 **E** il motore riprende da solo quando il database torna
 
-### Story 1.11: Benchmark di base nel workspace
+### Story 1.12: Benchmark di base nel workspace
 
 Come sviluppatore di topictoast,
 voglio un benchmark di base nel workspace che misuri gli obiettivi del motore a ogni storia,
@@ -1638,7 +1681,7 @@ così che i workflow lavorano sui dati reali senza codice in più nei worker.
 **Dato** un'espressione annidata oltre il limite di profondità con qualsiasi costrutto (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori), fino a 10.000 livelli e oltre
 **Quando** il documento viene inviato, o validato dall'SDK nativo per Node
 **Allora** la validazione risponde con il codice del limite prima di passare il testo all'interprete jq, mai con un crash (nello spike S-4 un prototipo senza questo controllo mandava in crash Node a 10.000 livelli)
-**E** un'espressione esattamente al limite è accettata o rifiutata per altri motivi, una appena oltre dà il codice del limite, con lo stesso esito nel motore e nel nativo per Node con lo stack ridotto (il valore lo fissa la storia 1.4)
+**E** un'espressione esattamente al limite è accettata o rifiutata per altri motivi, una appena oltre dà il codice del limite, con lo stesso esito nel motore e nel nativo per Node con lo stack ridotto (il valore lo fissa la storia 1.5)
 
 **Dato** un'espressione che supera i limiti di CPU, memoria, tempo o profondità
 **Quando** viene valutata
@@ -1874,7 +1917,7 @@ così che un worker non viene mai sovraccaricato e uno lento non rallenta gli al
 
 **Dato** un worker lento o bloccato e un altro worker sano
 **Quando** le attività di entrambi sono accodate insieme
-**Allora** le attività consegnate al worker sano partono entro l'obiettivo di NFR-2 (p50 ≤ 5 ms, p99 ≤ 25 ms), misurato con il benchmark di base (storia 1.11)
+**Allora** le attività consegnate al worker sano partono entro l'obiettivo di NFR-2 (p50 ≤ 5 ms, p99 ≤ 25 ms), misurato con il benchmark di base (storia 1.12)
 
 **Dato** un worker senza concorrenza dichiarata
 **Quando** si registra
@@ -2000,7 +2043,7 @@ così che capisco perché un task è fallito senza cercare nei log dei miei proc
 **Dato** un tentativo che supera il tetto di righe o di byte (NFR-14)
 **Quando** la funzione continua a scrivere
 **Allora** le righe in più sono scartate e il log dice quante; gli eventi del motore non contano nel tetto
-**E** un worker che scrive fino al tetto non porta le altre esecuzioni oltre NFR-2 e lascia le istruzioni SQL per attività entro NFR-4, misurato con il benchmark di base (storia 1.11)
+**E** un worker che scrive fino al tetto non porta le altre esecuzioni oltre NFR-2 e lascia le istruzioni SQL per attività entro NFR-4, misurato con il benchmark di base (storia 1.12)
 
 **Dato** una riga che contiene un payload di script o caratteri di controllo
 **Quando** il motore la conserva e la restituisce
@@ -2088,7 +2131,7 @@ così che solo chi ha accesso all'installazione vede i dati.
 
 **Rispetta:** AD-12 (client API e tipi generati in `packages/core`), AD-16, AD-19 (le risorse dell'operatore non accettano origini del kit); C-7, C-14
 **Requisiti:** FR-45, NFR-7, NFR-9, NFR-16; UX-DR-35, UX-DR-46, UX-DR-62, UX-DR-75, UX-DR-111 (accesso); AR-100 (sessione, CSRF), AR-117 (M-44, pagina d'accesso e limite di tentativi)
-**Prova per l'utente:** aprire la dashboard senza sessione: compare la pagina d'accesso con la frase su dove è stata scritta la credenziale; incollarla e premere «Accedi»; alla scadenza della sessione si torna all'accesso senza dati.
+**Prova per l'utente:** aprire la dashboard senza sessione: compare la pagina d'accesso con la frase sulla pagina d'installazione locale dove la credenziale si è vista una volta; incollarla e premere «Accedi»; alla scadenza della sessione si torna all'accesso senza dati.
 **Docs utente:** accedere alla dashboard; credenziale smarrita.
 
 **Acceptance Criteria:**
@@ -2099,7 +2142,8 @@ così che solo chi ha accesso all'installazione vede i dati.
 
 **Dato** la pagina d'accesso
 **Quando** viene mostrata
-**Allora** dice dove è stata scritta la credenziale del primo avvio, senza mostrarla
+**Allora** dice che la credenziale del primo avvio si è vista una volta nella pagina d'installazione locale, senza mostrarla, e rimanda alle docs per una credenziale smarrita
+**E** se la pagina d'installazione è già stata usata, dice quando (C-14)
 **E** il campo accetta l'incolla e usa `autocomplete="current-password"`
 
 **Dato** una credenziale non valida
@@ -2304,7 +2348,7 @@ voglio che ogni richiesta porti un JWT firmato dalla mia piattaforma con tenant,
 così che topictoast non gestisce utenti né password e si fida solo di quello che firmo io.
 
 **Rispetta:** AD-5, AD-19; C-15 (E-2)
-**Requisiti:** FR-27 (motore), NFR-7, NFR-8, NFR-14; AR-96 (chi firma `aud = sdk`)
+**Requisiti:** FR-27 (motore), NFR-7, NFR-8, NFR-14; AR-96 (chiusa: token `sdk` firmati dalla chiave della piattaforma o da quella generata al primo avvio, C-15)
 **Prova per l'utente:** generare una coppia di chiavi Ed25519 con il comando della guida, configurare nel motore la chiave pubblica, firmare un JWT per il tenant «acme» e chiamare l'API: risponde; con `exp` scaduto, un algoritmo diverso da EdDSA o un `aud` sbagliato risponde 401 con il codice.
 **Docs utente:** firmare la credenziale per topictoast (campi, durata, chiave pubblica).
 
@@ -2511,7 +2555,7 @@ voglio eliminare un tenant e avere la garanzia che i suoi dati diventino illeggi
 così che rispetto gli obblighi verso un cliente che se ne va.
 
 **Rispetta:** AD-5, AD-7; C-13
-**Requisiti:** FR-31 (eliminazione), FR-59 (log del tenant eliminato), FR-27 (nome visualizzato cancellato), NFR-8; AR-96 (riuso del nome esterno)
+**Requisiti:** FR-31 (eliminazione), FR-59 (log del tenant eliminato), FR-27 (nome visualizzato cancellato), NFR-8; AR-96 (chiusa: riuso del nome esterno, AD-5)
 **Prova per l'utente:** avviare per «acme» un'esecuzione con un valore sentinella, eliminare «acme» e, passato il tempo massimo documentato, cercare il valore nelle directory dati di topictoast e del bus: non si trova.
 **Docs utente:** eliminare un tenant (ordine, tempo massimo, residui documentati di Postgres).
 
@@ -2533,7 +2577,8 @@ così che rispetto gli obblighi verso un cliente che se ne va.
 
 **Dato** un tenant eliminato
 **Quando** si crea un tenant nuovo
-**Allora** l'identificativo interno eliminato non viene mai riusato, e il riuso del nome esterno segue la decisione di AR-96
+**Allora** l'identificativo interno eliminato non viene mai riusato, e il nome esterno torna libero solo a eliminazione completa e dopo la durata massima dei token, con un identificativo interno nuovo (AD-5)
+**E** l'eliminazione chiude le connessioni del tenant (stream in tempo reale, sessioni) e lo toglie dagli ambiti delle credenziali di worker; una credenziale di worker limitata al tenant eliminato non riceve attività del tenant nuovo con lo stesso nome
 
 **Dato** un JWT con `selectedTenant` di un tenant eliminato
 **Quando** arriva
@@ -2547,7 +2592,7 @@ voglio creare una credenziale per ogni worker, limitarla a certe funzioni e tena
 così che un worker compromesso si spegne senza toccare gli altri.
 
 **Rispetta:** AD-5; C-11, C-14
-**Requisiti:** FR-12 (solo credenziali di worker valide), NFR-8; AR-96 (prima credenziale di worker)
+**Requisiti:** FR-12 (solo credenziali di worker valide), NFR-8; AR-96 (chiusa: la prima credenziale la crea l'integratore con la CLI, C-11)
 **Prova per l'utente:** creare dall'SDK una credenziale per un secondo worker limitata a `dns_lookup`: il worker registra `dns_lookup` ma non `censys_search`; revocata la credenziale, il worker viene scollegato e non riceve più attività, mentre l'altro continua.
 **Docs utente:** credenziali dei worker.
 
@@ -2556,6 +2601,7 @@ così che un worker compromesso si spegne senza toccare gli altri.
 **Dato** la credenziale dell'integratore
 **Quando** crea una credenziale di worker limitata a funzioni e tenant
 **Allora** la credenziale è mostrata una sola volta e il motore ne conserva solo l'impronta
+**E** una richiesta senza ambito, con un ambito «tutti» o con un token `sdk` di ruolo tenant è rifiutata (C-11)
 **E** è distinta dalle credenziali dei tenant e dell'integratore
 
 **Dato** un worker con credenziale limitata
@@ -2678,6 +2724,8 @@ così che automatizzo la gestione di tenant, quote e workflow dalla mia piattafo
 Come integratore,
 voglio una riga di comando per pubblicare workflow, avviare esecuzioni e gestire i tenant,
 così che uso topictoast dagli script e dal terminale senza scrivere codice.
+
+I comandi per i token e le credenziali dei worker esistono dalla storia 1.3: questa storia li tiene e aggiunge il resto.
 
 **Rispetta:** AD-16 (la CLI usa `crates/sdk`, client HTTP in un solo modulo); C-7, C-14
 **Requisiti:** FR-38, NFR-8; AR-105 (livello BDD della CLI)
@@ -3445,7 +3493,7 @@ voglio caricare dalla CLI o dall'SDK un nodo già compilato in TypeScript o Rust
 così che i workflow del mio tenant usano codice nostro senza un worker sempre attivo.
 
 **Rispetta:** AD-6 (validazione e compilazione fuori dal motore), AD-16; C-5 (versione = SHA-256 del contenuto), C-7
-**Requisiti:** FR-15 (caricamento), FR-55 (manifest dei nodi), FR-16 (trattamento dei byte fuori dal processo della chiave), NFR-8, NFR-14; AR-96 (credenziale per caricare un nodo), AR-108 (impronta `sha256:`)
+**Requisiti:** FR-15 (caricamento), FR-55 (manifest dei nodi), FR-16 (trattamento dei byte fuori dal processo della chiave), NFR-8, NFR-14; AR-96 (chiusa: token `sdk` con `tenant` e `role` firmato dalla piattaforma o dalla CLI dell'integratore, C-15), AR-108 (impronta `sha256:`)
 **Prova per l'utente:** con la CLI e la credenziale di «acme», caricare il nodo TypeScript di esempio; l'elenco dei nodi di «acme» lo mostra con versione e impronta; «globex» non lo vede.
 **Docs utente:** scrivere e caricare un nodo personalizzato.
 
@@ -4358,7 +4406,7 @@ così che capisco in un quarto d'ora se topictoast fa per me.
 
 **Dato** la credenziale del primo avvio smarrita
 **Quando** la persona apre la dashboard
-**Allora** la pagina d'accesso dice dove è stata scritta
+**Allora** la pagina d'accesso dice che la credenziale si è vista nella pagina d'installazione locale e rimanda alla procedura di recupero delle docs
 
 **Dato** almeno tre persone che non conoscono topictoast
 **Quando** seguono la guida prima del primo rilascio pubblico
