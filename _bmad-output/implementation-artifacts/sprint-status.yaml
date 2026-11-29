@@ -1,0 +1,171 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 11-29-2026 23:45
+last_updated: 11-29-2026 23:45
+project: topictoast
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+# Sprint 1 (Marco, 2026-11-29): 1-1-repository-pronto-con-il-gate-verde, 1-2-primo-avvio-sicuro-con-la-configurazione-predefinita.
+# Prima della 1.2: disegno della pagina d'installazione locale in Figma, approvato da Marco.
+# Ogni storia entra dalla spec (spec-kit, passo 2 di CLAUDE.md), non da bmad-build.
+development_status:
+  epic-1: backlog
+  1-1-repository-pronto-con-il-gate-verde: backlog
+  1-2-primo-avvio-sicuro-con-la-configurazione-predefinita: backlog
+  1-3-cli-per-i-token-e-le-credenziali-dei-worker: backlog
+  1-4-worker-rust-che-registra-funzioni-con-il-manifest: backlog
+  1-5-pubblicare-un-workflow-ows-via-api-e-sdk-rust: backlog
+  1-6-avviare-un-esecuzione-e-leggerne-l-esito: backlog
+  1-7-avvii-ripetuti-e-letture-subito-dopo-l-avvio: backlog
+  1-8-schemi-e-limiti-delle-attività: backlog
+  1-9-ripresa-dopo-un-crash-senza-perdite: backlog
+  1-10-log-e-metriche-di-base: backlog
+  1-11-postgres-al-posto-di-sqlite: backlog
+  1-12-benchmark-di-base-nel-workspace: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-espressioni-jq-per-dati-e-condizioni: backlog
+  2-2-task-dag-con-dipendenze-arbitrarie: backlog
+  2-3-fan-out-dinamico-con-join: backlog
+  2-4-retry-con-attesa-crescente: backlog
+  2-5-annullare-un-esecuzione: backlog
+  2-6-timeout-di-task-e-di-esecuzione: backlog
+  2-7-versioni-nuove-mentre-le-vecchie-girano: backlog
+  2-8-concorrenza-dichiarata-dai-worker: backlog
+  2-9-worker-che-smette-di-rispondere: backlog
+  2-10-eliminare-un-workflow: backlog
+  2-11-log-del-tentativo-eventi-del-motore-letti-via-api: backlog
+  2-12-righe-di-log-dal-worker-rust: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-design-system-di-base: backlog
+  3-2-cornice-della-dashboard: backlog
+  3-3-accesso-con-la-credenziale-del-primo-avvio: backlog
+  3-4-elenco-delle-esecuzioni-con-filtri-e-tempo-in-coda: backlog
+  3-5-dettaglio-di-un-esecuzione-in-tempo-reale-e-annullamento: backlog
+  3-6-grafo-dell-esecuzione: backlog
+  3-7-worker-cronologia-e-avvisi-dell-installazione: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-creare-e-configurare-tenant-dall-sdk: backlog
+  4-2-identità-garantita-dalla-piattaforma-ospite: backlog
+  4-3-visibilità-per-tenant-e-due-ruoli: backlog
+  4-4-workflow-dell-integratore-usati-dai-tenant: backlog
+  4-5-quote-per-tenant: backlog
+  4-6-quote-nella-dashboard: backlog
+  4-7-conservazione-dello-storico: backlog
+  4-8-eliminare-un-tenant-senza-lasciare-tracce: backlog
+  4-9-credenziali-dei-worker: backlog
+  epic-4-retrospective: optional
+
+  epic-5: backlog
+  5-1-worker-typescript-con-funzioni-tipizzate: backlog
+  5-2-workflow-come-codice-in-typescript-e-rust: backlog
+  5-3-amministrazione-completa-dall-sdk-typescript: backlog
+  5-4-cli-di-topictoast: backlog
+  epic-5-retrospective: optional
+
+  epic-6: backlog
+  6-1-validare-i-workflow-dal-nucleo-js-tramite-il-motore: backlog
+  6-2-inviare-e-seguire-le-esecuzioni-dal-nucleo-js: backlog
+  6-3-area-workflow-ed-elenco-dei-workflow: backlog
+  6-4-lanciare-un-workflow-con-il-modulo-generato-dallo-schema: backlog
+  6-5-seguire-un-esecuzione-in-tempo-reale-nel-kit: backlog
+  6-6-credenziale-scadenza-e-cambio-di-tenant-nel-kit: backlog
+  6-7-aspetto-personalizzabile-dalla-piattaforma-ospite: backlog
+  epic-6-retrospective: optional
+
+  epic-7: backlog
+  7-1-scelte-e-cicli-con-switch-e-for: backlog
+  7-2-rami-paralleli-con-fork: backlog
+  7-3-gestire-gli-errori-con-try-e-raise: backlog
+  7-4-attese-durevoli-con-wait: backlog
+  7-5-sotto-workflow: backlog
+  7-6-call-http-verso-le-sole-destinazioni-consentite: backlog
+  epic-7-retrospective: optional
+
+  epic-8: backlog
+  8-1-salvare-un-segreto-per-una-connessione: backlog
+  8-2-collegare-i-segreti-ai-task-e-controllarli-all-invio: backlog
+  8-3-consegna-dei-segreti-al-momento-dell-esecuzione: backlog
+  8-4-connessioni-dei-workflow-dell-integratore-risolte-all-avvio: backlog
+  8-5-protezione-a-riposo-e-rotazione-della-chiave-principale: backlog
+  epic-8-retrospective: optional
+
+  epic-9: backlog
+  9-1-pianificazione-nel-documento-ows: backlog
+  9-2-pianificazione-del-tenant-via-api-e-sdk: backlog
+  9-3-sospendere-riprendere-e-seguire-le-scadenze: backlog
+  epic-9-retrospective: optional
+
+  epic-10: backlog
+  10-1-caricare-un-nodo-personalizzato-compilato: backlog
+  10-2-eseguire-un-nodo-nella-sandbox-leggera: backlog
+  10-3-limiti-di-risorse-e-quote-della-sandbox: backlog
+  10-4-sandbox-forte-con-microvm: backlog
+  10-5-processi-ausiliari-fermati-quando-non-servono: backlog
+  epic-10-retrospective: optional
+
+  epic-11: backlog
+  11-1-scrivere-eventi-sugli-stream-di-un-tenant: backlog
+  11-2-validazione-a-secco-del-sql-delle-pipeline-stream: backlog
+  11-3-pipeline-stream-definita-in-sql: backlog
+  11-4-finestre-aggregazioni-e-watermark: backlog
+  11-5-stato-e-checkpoint-che-sopravvivono-ai-riavvii: backlog
+  11-6-attivare-sospendere-modificare-ed-eliminare-una-pipeline: backlog
+  11-7-righe-che-avviano-un-workflow: backlog
+  11-8-isolamento-e-quote-delle-pipeline-stream: backlog
+  11-9-pipeline-stream-nella-dashboard: backlog
+  epic-11-retrospective: optional
+
+  epic-12: backlog
+  12-1-comporre-e-salvare-un-workflow-sul-canvas: backlog
+  12-2-configurare-i-task-dati-fan-out-retry-e-timeout: backlog
+  12-3-segreti-nell-editor-e-gestione-dei-segreti: backlog
+  12-4-comporre-dal-telefono: backlog
+  12-5-pianificazioni-nel-kit: backlog
+  12-6-editor-delle-pipeline-stream-nel-kit: backlog
+  epic-12-retrospective: optional
+
+  epic-13: backlog
+  13-1-aggiornare-topictoast-senza-perdere-stato: backlog
+  13-2-metriche-complete: backlog
+  13-3-benchmark-pubblico-riproducibile: backlog
+  13-4-guida-rapida-primo-workflow-in-15-minuti: backlog
+  13-5-suite-di-sicurezza-completa-prima-del-rilascio: backlog
+  13-6-accessibilità-verificata-e-prove-con-persone: backlog
+  13-7-piattaforme-e-licenze: backlog
+  13-8-archivio-dei-payload-su-rustfs: backlog
+  epic-13-retrospective: optional

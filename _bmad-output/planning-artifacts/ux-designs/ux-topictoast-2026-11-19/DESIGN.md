@@ -739,7 +739,7 @@ estremità arrotondate, nelle misure `{spacing.icon-size-lg}`, `{spacing.icon-si
 Il disegno di partenza delle icone di categoria e di completata, in esecuzione, ritentata, fallita
 e in attesa è in [vista delle esecuzioni](mockups/key-execution-view.html); quello delle altre è
 nei mock in `.working/`. Le icone della barra icone cambiano da un mock all'altro e, con le nuove,
-si disegnano in Penpot.
+si disegnano in Figma.
 
 ## Components
 

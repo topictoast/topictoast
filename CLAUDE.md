@@ -14,8 +14,9 @@ the task logs, FR-59, on 2026-11-23) in `_bmad-output/planning-artifacts/`
 `docs/architecture/architecture-topictoast-2026-11-20/ARCHITECTURE-SPINE.md`, ADRs in
 `docs/decisions/`. Epics and stories (approved by the user on 2026-11-23; one story added after S-3 on 2026-11-28 and one after the first-boot decision on 2026-11-29): 13 epics, 93 stories in
 `_bmad-output/planning-artifacts/epics.md`, numbered in implementation order; each epic lists the
-decisions that block it, closed in the sprint before it starts. Next bmad step:
-`bmad-sprint-planning`, after the spikes below. Before the first design-system story, align the UX
+decisions that block it, closed in the sprint before it starts. Sprint planning done on 2026-11-29
+(`_bmad-output/implementation-artifacts/sprint-status.yaml`): sprint 1 is stories 1.1 and 1.2, each
+entering at spec-kit step 2. Before the first design-system story, align the UX
 spines (`DESIGN.md`, `EXPERIENCE.md`) with `packages/ui` and T-57 through a `bmad-ux` Update.
 
 **Spikes before sprint 1**, in this order; each one closes with a measured ADR and a PR that updates
@@ -161,7 +162,7 @@ skill is written before the first kit story. In short:
 - **TDD and BDD here too**: the test of every component and hook is written first and seen red
   (Vitest + Testing Library); the flows are Gherkin scenarios in Italian with Playwright
   (`playwright-bdd`).
-- A new page is first drawn in Penpot and the user approves it; then the code. Videos for the user
+- A new page is first drawn in Figma (it replaces Penpot from 2026-11-29) and the user approves it; then the code. Videos for the user
   are MP4 (H.264).
 - Biome enforces the checkable rules in the gate (`npm run gate`).
 

@@ -58,7 +58,7 @@ name: topictoast
 - **Sistema UI.** Componenti propri del design system; le librerie di canvas, layout del DAG ed
   editor di codice le sceglie l'architettura (T-58). Il design system nasce con la dashboard,
   documentato in Storybook; gli stili usano vanilla-extract con i token del frontmatter di
-  `DESIGN.md` letti da `src/theme/tokens.ts`. Ogni pagina nuova si disegna prima in Penpot (file
+  `DESIGN.md` letti da `src/theme/tokens.ts`. Ogni pagina nuova si disegna prima in Figma (file
   «topictoast»).
 - **Riferimento visivo.** `DESIGN.md` è il riferimento per l'aspetto; questo file descrive il
   comportamento.
@@ -106,7 +106,7 @@ percorsi di UJ-4 (esecuzioni ferme in coda) e UJ-5.
 
 Elenco Workflow, Segreti e tutta la dashboard non hanno mock approvati in `mockups/` (la pagina
 Worker resta un'esplorazione in `.working/`): si costruiscono da queste tabelle e si disegnano in
-Penpot prima del codice.
+Figma prima del codice.
 
 ## Voice and Tone
 
@@ -828,12 +828,12 @@ Marco.
 - A-25 — UJ-3 è un esempio dedotto nel PRD (Key Flows).
 - A-27 — Aloni di selezione ricalcolati dall'accento grafite e dal viola (20 % e 22 %, sul canvas); il round 3 li aveva calcolati sull'indaco poi sostituito e nessuno li ha visti (DESIGN Colors).
 - A-29 — Navigazione della dashboard solo in alto; il mock C la ripeteva nella barra icone (DESIGN Layout & Spacing).
-- A-30 — Larghezza massima della card del nodo provvisoria, da fissare in Penpot (DESIGN Layout & Spacing).
+- A-30 — Larghezza massima della card del nodo provvisoria, da fissare in Figma (DESIGN Layout & Spacing).
 - A-32 — Aspetto solo dai token per pause-notice, tooltip, confirm-dialog, dashboard-bar, login-card, load-error, empty-state, skeleton, schedule-section, tenant-selector; nav-item, history-list e recovery-banner visti solo nel mock C e ricolorati; gli altri nei mock di `mockups/` (DESIGN Components).
 - A-33 — Proposta della UX: nessuna ombra su nodi e pannelli; i riferimenti ne hanno una leggera (DESIGN Elevation & Depth).
 - A-34 — Proposta della UX: etichetta sempre visibile sulla barra icone, per accessibilità e telefono (DESIGN `rail-item`).
 - A-35 — Proposta della UX: voci di palette a riquadro con bordo (DESIGN `palette-item`).
-- A-36 — Larghezza della palette provvisoria, da fissare in Penpot (DESIGN Layout & Spacing).
+- A-36 — Larghezza della palette provvisoria, da fissare in Figma (DESIGN Layout & Spacing).
 - A-40 — Condizione dei rami di `switch` con la scelta guidata della sezione «Dati», jq come modo avanzato (Interaction Primitives).
 - A-41 — In un workflow nuovo lo schema di input parte dallo schema di input del primo task; che il tenant lo definisca in «Input del workflow» è confermato dal PRD (Interaction Primitives).
 - A-44 — `Alt+frecce` sposta un nodo da tastiera, alternativa al trascinamento manuale (Interaction Primitives).
@@ -858,7 +858,7 @@ manuali del desktop (T-46) e la propagazione di fallito e saltato (domanda apert
   workflow», lo stesso nome della sezione dello schema) (T-62).
 - Esempi: nodi «Valuta» e «Interrompi»; gruppi «DNS», «Arricchimento», «Punteggio» (dal
   manifest); valori di retry e timeout (dall'installazione, NFR-14); icone della barra icone,
-  diverse in ogni mock (Penpot).
+  diverse in ogni mock (Figma).
 - Pipeline stream: elenco a sinistra dell'editor, selettore del workflow di destinazione, colonne di
   «Ultime righe emesse» e `chip` di versione (clarify della storia); sintassi della finestra
   (`TUMBLE`, T-56); «Salva e attiva» disabilitato con errori (T-61).
