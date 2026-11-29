@@ -789,7 +789,7 @@ flowchart TB
   parentesi il nativo manda in crash Node (da qui il limite completo di AD-11). S-4 ha misurato
   solo emnapi 2.0.0-beta.3 (pre-release), mentre napi-rs accetta anche la linea stabile 1.x
   (≥ 1.7.1). Quello che resta aperto è nelle Open Questions.
-- **Dove la spine va oltre l'ADR** (dalla revisione dell'Update, regole non misurate nello spike,
+- **Dove la spine va oltre l'ADR** (Marco, 2026-11-29, dopo la revisione dell'Update; regole non misurate nello spike,
   da provare nelle storie): contesto del tenant proiettato e test di parità tra nativo, wasm e
   risorsa a secco; una sola costante per i limiti di profondità, con il tetto dei corpi dell'API
   mai più basso e un test sul nativo con lo stack ridotto; una sola istanza del wasm per pagina;
