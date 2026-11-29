@@ -1,0 +1,96 @@
+riga: k6-sync-8m
+browser: chrome
+versione_browser: Google Chrome 158.0.8127.36 
+corsa: 2
+prova_di_fumo: no
+utc: 2026-11-29T20:00:19Z
+dist_servita: dist/8m-sync
+lanci_nella_corsa: 1
+== validita della corsa ==
+alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
+carico_medio_1min: 1.72 (soglia < 2.0)
+processi_rustc_cargo_napi_vite_dello_spike: nessuno
+altri_processi_rustc_cargo_napi_vite (registrati, non vietati): 966318 node-MainThread;966327 esbuild;
+governatore_cpu: powersave 
+cinque_processi_piu_pesanti_cpu:
+      PID %CPU COMMAND
+   961932  7.0 typesense-serve
+     6330  5.3 firefox
+  1629513  3.8 htop
+    10576  1.5 Isolated Web Co
+     6166  1.5 gnome-shell
+sha256_js_wasm_serviti:
+  f35cbf9c238ad773da9497338796ec9b9bff9700c719a23c141112470694c6be  dist/8m-sync/assets/index-biRg-_Hw.js
+  ab3b24621297e1343325374f62090a139eaae6dba1203d09b21b42215e484dce  dist/8m-sync/assets/validator.wasip1-browser-k5KFRRwn.js
+  40596cbe92e13ba06b4b4f0c79d68fa98261fdc0d684c8ffa73b3c7cd1e5675a  dist/8m-sync/assets/validator.wasm32-wasip1-Dg4TnK6W.wasm
+kit-binari: confrontato con risultati/kit-binari.txt
+corsa_valida: si
+
+##### lancio 1 di 1 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET / -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-biRg-_Hw.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-k5KFRRwn.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Dg4TnK6W.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA GET /corpus/index.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-call-unknown-function.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-cron.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-dag-cycle.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-dag-forbidden-key.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-dag-self-cycle.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-dag-unknown-reference.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-format-duplicate-name.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-format-entry-shape.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-format-field.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-format-missing-do.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-format-root.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-format-syntax.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-format-task-kind.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-jq-forbidden-dollar-env.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-jq-forbidden-env.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-jq-forbidden-import.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-jq-forbidden-include.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-jq-forbidden-input-filename.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-jq-syntax.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-jq-undefined-function.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-schema-forbidden-keywords.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-schema-format-resource.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-schema-ref.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-schema-unknown-keyword.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-secrets-variable.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/invalid-unicode-path.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/limit-jq-10000-parens.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/limit-jq-65.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/limit-jq-interpolation.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/limit-json-100000.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/limit-json-129.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/limit-tasks-33.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-all-kinds.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-large-500.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-limit-jq-64.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-limit-json-128.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-limit-tasks-32.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-unicode.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:32959/","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{},"firstOut":"{\"errors\":[]}","m2":{"importMs":20.600000023841858,"firstResultMs":26.200000047683716,"validateMs":5.600000023841858},"ok":true,"timerResolutionMs":0.09999990463256836,"m4":{"afterFirstResultBytes":8978432,"afterCorpusBytes":10682368},"corpus":[{"name":"invalid-call-unknown-function","out":"{\"errors\":[{\"code\":\"call.unknown_function\",\"path\":\"/do/0/a/call\"}]}"},{"name":"invalid-cron","out":"{\"errors\":[{\"code\":\"cron.invalid\",\"path\":\"/schedule/cron\"}]}"},{"name":"invalid-dag-cycle","out":"{\"errors\":[{\"code\":\"dag.cycle\",\"path\":\"/do/0/g/dag\"}]}"},{"name":"invalid-dag-forbidden-key","out":"{\"errors\":[{\"code\":\"dag.forbidden_key\",\"path\":\"/do/0/g/dag/0/a/then\"}]}"},{"name":"invalid-dag-self-cycle","out":"{\"errors\":[{\"code\":\"dag.cycle\",\"path\":\"/do/0/g/dag\"}]}"},{"name":"invalid-dag-unknown-reference","out":"{\"errors\":[{\"code\":\"dag.unknown_reference\",\"path\":\"/do/0/g/dag/0/a/dependsOn/0\"}]}"},{"name":"invalid-format-duplicate-name","out":"{\"errors\":[{\"code\":\"format.duplicate_name\",\"path\":\"/do/1/a\"}]}"},{"name":"invalid-format-entry-shape","out":"{\"errors\":[{\"code\":\"format.entry_shape\",\"path\":\"/do/0\"}]}"},{"name":"invalid-format-field","out":"{\"errors\":[{\"code\":\"format.invalid\",\"path\":\"\"}]}"},{"name":"invalid-format-missing-do","out":"{\"errors\":[{\"code\":\"format.missing_do\",\"path\":\"/do/0/a\"}]}"},{"name":"invalid-format-root","out":"{\"errors\":[{\"code\":\"format.invalid\",\"path\":\"\"}]}"},{"name":"invalid-format-syntax","out":"{\"errors\":[{\"code\":\"format.syntax\",\"path\":\"\"}]}"},{"name":"invalid-format-task-kind","out":"{\"errors\":[{\"code\":\"format.task_kind\",\"path\":\"/do/0/a\"}]}"},{"name":"invalid-jq-forbidden-dollar-env","out":"{\"errors\":[{\"code\":\"jq.forbidden_function\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-jq-forbidden-env","out":"{\"errors\":[{\"code\":\"jq.forbidden_function\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-jq-forbidden-import","out":"{\"errors\":[{\"code\":\"jq.forbidden_function\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-jq-forbidden-include","out":"{\"errors\":[{\"code\":\"jq.forbidden_function\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-jq-forbidden-input-filename","out":"{\"errors\":[{\"code\":\"jq.forbidden_function\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-jq-syntax","out":"{\"errors\":[{\"code\":\"jq.syntax\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-jq-undefined-function","out":"{\"errors\":[{\"code\":\"jq.syntax\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-schema-forbidden-keywords","out":"{\"errors\":[{\"code\":\"schema.forbidden_keyword\",\"path\":\"/input/schema/document/properties/p/oneOf\"},{\"code\":\"schema.forbidden_keyword\",\"path\":\"/input/schema/document/properties/q/anyOf\"},{\"code\":\"schema.forbidden_keyword\",\"path\":\"/input/schema/document/properties/r/allOf\"},{\"code\":\"schema.forbidden_keyword\",\"path\":\"/input/schema/document/properties/s/if\"},{\"code\":\"schema.forbidden_keyword\",\"path\":\"/input/schema/document/properties/s/then\"}]}"},{"name":"invalid-schema-format-resource","out":"{\"errors\":[{\"code\":\"schema.format_unsupported\",\"path\":\"/input/schema/format\"},{\"code\":\"schema.resource_unsupported\",\"path\":\"/input/schema/resource\"}]}"},{"name":"invalid-schema-ref","out":"{\"errors\":[{\"code\":\"schema.forbidden_keyword\",\"path\":\"/input/schema/document/$ref\"}]}"},{"name":"invalid-schema-unknown-keyword","out":"{\"errors\":[{\"code\":\"schema.unknown_keyword\",\"path\":\"/input/schema/document/pattern\"}]}"},{"name":"invalid-secrets-variable","out":"{\"errors\":[{\"code\":\"format.forbidden_variable\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"invalid-unicode-path","out":"{\"errors\":[{\"code\":\"dag.unknown_reference\",\"path\":\"/do/0/gruppo-è/dag/0/città/dependsOn/0\"}]}"},{"name":"limit-jq-10000-parens","out":"{\"errors\":[{\"code\":\"limit.jq_depth\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"limit-jq-65","out":"{\"errors\":[{\"code\":\"limit.jq_depth\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"limit-jq-interpolation","out":"{\"errors\":[{\"code\":\"limit.jq_depth\",\"path\":\"/do/0/a/set/x\"}]}"},{"name":"limit-json-100000","out":"{\"errors\":[{\"code\":\"limit.json_depth\",\"path\":\"\"}]}"},{"name":"limit-json-129","out":"{\"errors\":[{\"code\":\"limit.json_depth\",\"path\":\"\"}]}"},{"name":"limit-tasks-33","out":"{\"errors\":[{\"code\":\"limit.task_depth\",\"path\":\"/do/0/t1/do/0/t2/do/0/t3/do/0/t4/do/0/t5/do/0/t6/do/0/t7/do/0/t8/do/0/t9/do/0/t10/do/0/t11/do/0/t12/do/0/t13/do/0/t14/do/0/t15/do/0/t16/do/0/t17/do/0/t18/do/0/t19/do/0/t20/do/0/t21/do/0/t22/do/0/t23/do/0/t24/do/0/t25/do/0/t26/do/0/t27/do/0/t28/do/0/t29/do/0/t30/do/0/t31/do/0/t32/do/0/t33\"}]}"},{"name":"valid-all-kinds","out":"{\"errors\":[]}"},{"name":"valid-large-500","out":"{\"errors\":[]}"},{"name":"valid-limit-jq-64","out":"{\"errors\":[]}"},{"name":"valid-limit-json-128","out":"{\"errors\":[]}"},{"name":"valid-limit-tasks-32","out":"{\"errors\":[]}"},{"name":"valid-small","out":"{\"errors\":[]}"},{"name":"valid-unicode","out":"{\"errors\":[]}"}],"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:32959/assets/validator.wasip1-browser-k5KFRRwn.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+=== riepilogo ===
+riepilogo_lanci_con_risultato: 1 di 1
+riepilogo_crossOriginIsolated: false
+riepilogo_typeof_SharedArrayBuffer: undefined
+riepilogo_coop_coep_inviati: no
+riepilogo_k2_documenti: 39, differenze: 0
+riepilogo_k1: SUPERATA (isolated=false worker=0 sab=0 validatore_pronto=true esiti=39/39)
+riepilogo_k2: SUPERATA (0 differenze)
+riepilogo_m4_memoria_byte: dopo_primo_esito=8978432 dopo_corpus=10682368 dopo_m3=n/d
+riepilogo_errori_pagina: nessuno
+riepilogo_risoluzione_timer_ms: 0.1000
+riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-k5KFRRwn.js:5:104250 (emnapi) | script-src eval 5:104250 (in 1 lanci)
+riepilogo_k6: carica=true 

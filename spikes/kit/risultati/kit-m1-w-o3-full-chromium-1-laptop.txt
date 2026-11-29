@@ -1,0 +1,51 @@
+riga: m1-w-o3-full
+browser: chromium
+versione_browser: Chromium 158.0.8127.36 Arch Linux
+corsa: 1
+prova_di_fumo: no
+utc: 2026-11-29T19:40:27Z
+dist_servita: dist/w-o3-full
+lanci_nella_corsa: 1
+== validita della corsa ==
+alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
+carico_medio_1min: 1.44 (soglia < 2.0)
+processi_rustc_cargo_napi_vite_dello_spike: nessuno
+altri_processi_rustc_cargo_napi_vite (registrati, non vietati): 966318 node-MainThread;966327 esbuild;
+governatore_cpu: powersave 
+cinque_processi_piu_pesanti_cpu:
+      PID %CPU COMMAND
+   961932  7.1 typesense-serve
+     6330  5.3 firefox
+  1629513  3.8 htop
+    10576  1.5 Isolated Web Co
+     6166  1.5 gnome-shell
+sha256_js_wasm_serviti:
+  3e8337f72db2dc07f6f1a83100da024f063954c600701aaa063e22d8c10acdda  dist/w-o3-full/assets/index-BVbx2Niq.js
+  e5fa7ea879392a85f14e5c61d806268f23a40be8e4432352dc0adfbdf40e00ba  dist/w-o3-full/assets/validator.wasip1-browser-BWgkjIo0.js
+  50a262c9d98e9bbbef2f937e37404c7e145c2c1087f55089e48040520c9ea155  dist/w-o3-full/assets/validator.wasm32-wasip1-Ck7KcKuB.wasm
+kit-binari: confrontato con risultati/kit-binari.txt
+corsa_valida: si
+
+##### lancio 1 di 1 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-BVbx2Niq.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-BWgkjIo0.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Ck7KcKuB.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:38979/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":25.300000071525574,"firstResultMs":32.89999997615814,"validateMs":7.599999904632568},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:38979/assets/validator.wasip1-browser-BWgkjIo0.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+=== riepilogo ===
+riepilogo_lanci_con_risultato: 1 di 1
+riepilogo_crossOriginIsolated: false
+riepilogo_typeof_SharedArrayBuffer: undefined
+riepilogo_coop_coep_inviati: no
+riepilogo_errori_pagina: nessuno
+riepilogo_risoluzione_timer_ms: 0.1000
+riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-BWgkjIo0.js:5:104250 (emnapi) | script-src eval 5:104250 (in 1 lanci)

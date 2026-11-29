@@ -1,0 +1,9 @@
+M1, riproducibilità della build giudicata (regole: tre build pulite con lo stesso sha256)
+utc: 2026-11-29T20:09:59Z
+build 1: quella congelata in risultati/kit-binari.txt (build/w-s-full, uguale a build/64m)
+build 2 e 3: cartella wasm32-wasip1 del target di Cargo cancellata prima di ognuna, ./build-variant.sh m1-clean-<n> s full default
+670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  build/w-s-full/validator.wasm32-wasip1.wasm
+670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  build/m1-clean-2/validator.wasm32-wasip1.wasm
+670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  build/m1-clean-3/validator.wasm32-wasip1.wasm
+righe di kit-binari.txt con questo sha256: 4
+esito: tre sha256 uguali; vale il peso di risultati/kit-m1-laptop.txt
