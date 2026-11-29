@@ -927,6 +927,7 @@ FR-35: Epic 5 - workflow come codice in TypeScript e Rust
 FR-36: Epic 1 - documenti OWS a runtime
 FR-37: Epic 1 - worker e funzioni con l'SDK Rust
 FR-37: Epic 5 - worker e funzioni con l'SDK TypeScript
+FR-38: Epic 1 - token e credenziali dei worker dalla CLI
 FR-38: Epic 4 - tenant e quote via SDK
 FR-38: Epic 5 - parità dell'SDK TypeScript
 FR-38: Epic 8 - segreti via SDK
@@ -999,7 +1000,7 @@ L'integratore installa topictoast e il bus con SQLite e la configurazione predef
 API un documento OWS che chiama in sequenza le funzioni di un worker Rust, avvia l'esecuzione e ne
 legge l'esito; un crash del motore a metà esecuzione non perde nulla.
 
-**FRs covered:** FR-1 (nucleo), FR-4 (nucleo), FR-6 (avvio da API e SDK), FR-9, FR-11 (limite per attività), FR-12, FR-26 (fondamenta), FR-36, FR-37 (Rust), FR-50, FR-52 (base), FR-53 (benchmark di base), FR-55, FR-56
+**FRs covered:** FR-1 (nucleo), FR-4 (nucleo), FR-6 (avvio da API e SDK), FR-9, FR-11 (limite per attività), FR-12, FR-26 (fondamenta), FR-36, FR-37 (Rust), FR-38 (token e credenziali dei worker dalla CLI), FR-45 (credenziale dell'operatore al primo avvio), FR-50, FR-52 (base), FR-53 (benchmark di base), FR-55, FR-56
 **NFR:** NFR-6, NFR-7, NFR-8 (TLS, credenziale di worker), NFR-14, NFR-15
 **Invarianti dal primo giorno:** AD-2 verità sul bus; AD-3, AD-7, AD-17 cifratura per tenant e archivio dei payload con due spazi; AD-5 filtro del tenant con test a due tenant; AD-6 contenuto dei tenant solo nei processi ausiliari; C-7, C-9, C-11, C-14, C-16…C-18.
 **Bloccata da:** S-1; AR-97, AR-98, AR-101, AR-103 (distribuzione), AR-104, AR-112; le parti di AR-108, AR-109, AR-110 che tocca.
@@ -1126,7 +1127,7 @@ minuti con la guida rapida, e il benchmark pubblico dimostra gli obiettivi.
 
 **FRs covered:** FR-51, FR-52 (metriche complete), FR-53, FR-59 (log nella corsa a carico misto)
 **NFR:** NFR-1…NFR-5 (benchmark), NFR-6 (guasti iniettati), NFR-8 (suite completa), NFR-9 (prova con NVDA e VoiceOver), NFR-11, NFR-13
-**Note:** SM-2…SM-5 prima del primo rilascio pubblico; il benchmark di base nasce nella storia 1.11, sulle misure di S-1, e qui diventa pubblico e completo. L'adattatore facoltativo RustFS dell'archivio dei payload (AD-17) chiude l'epica.
+**Note:** SM-2…SM-5 prima del primo rilascio pubblico; il benchmark di base nasce nella storia 1.12, sulle misure di S-1, e qui diventa pubblico e completo. L'adattatore facoltativo RustFS dell'archivio dei payload (AD-17) chiude l'epica.
 
 ### Dove si chiudono le Open Questions e i rinvii dell'architettura
 
@@ -1257,10 +1258,6 @@ così che ho in pochi minuti un'installazione che funziona e non ha valori prede
 **E** quando la pagina viene usata il motore scrive una riga di log senza credenziali
 **E** la documentazione dice che su una macchina condivisa un altro utente o processo locale può arrivare prima (rischio accettato da Marco)
 
-**Dato** la chiave privata del primo avvio
-**Quando** l'integratore crea con la CLI un token `sdk` breve e chiama l'API
-**Allora** la richiesta è accettata; un token con `aud = kit` firmato da quella chiave è rifiutato (C-15)
-
 **Dato** due installazioni nuove
 **Quando** si confrontano chiavi e credenziali generate
 **Allora** sono diverse
@@ -1286,7 +1283,39 @@ così che ho in pochi minuti un'installazione che funziona e non ha valori prede
 **Quando** scrive un log
 **Allora** ogni evento è una riga JSON su stdout, senza segreti, token, chiavi né cookie
 
-### Story 1.3: Worker Rust che registra funzioni con il manifest
+### Story 1.3: CLI per i token e le credenziali dei worker
+
+Come integratore,
+voglio creare dalla CLI un token per SDK e CLI e una credenziale per un worker,
+così che dopo il primo avvio collego SDK e worker senza altri strumenti.
+
+**Rispetta:** AD-12, AD-15 (`crates/cli`), AD-16 (CLI sull'SDK, client HTTP nel solo modulo di `crates/sdk`); C-11, C-14, C-15
+**Requisiti:** FR-12 (solo credenziali di worker valide), FR-38 (amministrazione dalla CLI), FR-52 (log), NFR-8; AR-96 (chiusa: C-11, C-15)
+**Prova per l'utente:** dopo il primo avvio salvare la chiave privata mostrata dalla pagina d'installazione in un file con permessi 0600; con la CLI creare un token e poi una credenziale di worker limitata a una funzione e al tenant `default`; la CLI la mostra una volta, e il worker della storia 1.4 si collega con quella.
+**Docs utente:** token e credenziali dei worker dalla CLI.
+
+**Acceptance Criteria:**
+
+**Dato** la chiave privata del primo avvio in un file con permessi 0600
+**Quando** l'integratore crea un token con la CLI
+**Allora** il token ha `aud = sdk`, il `kid` della chiave e un `exp` entro la durata massima del motore, e l'API lo accetta
+**E** un token con `aud = kit` firmato con quella chiave è rifiutato (C-15)
+**E** un file della chiave leggibile da altri utenti è rifiutato con un codice
+
+**Dato** un token di ruolo integratore
+**Quando** crea con la CLI una credenziale di worker indicando funzioni e tenant
+**Allora** la CLI la mostra una sola volta e il motore ne conserva solo l'impronta
+**E** una richiesta senza ambito, con un ambito «tutti» o con un token di ruolo tenant è rifiutata (C-11)
+
+**Dato** il motore fuori da localhost con l'autorità locale dei certificati
+**Quando** la CLI si collega
+**Allora** verifica il certificato con il certificato dell'autorità indicato nella configurazione, e senza di esso rifiuta la connessione (C-14)
+
+**Dato** la creazione di un token o di una credenziale
+**Quando** si cercano i log del motore
+**Allora** né il token né la credenziale compaiono (FR-52)
+
+### Story 1.4: Worker Rust che registra funzioni con il manifest
 
 Come integratore,
 voglio scrivere in Rust un worker che registra funzioni tipizzate con il loro manifest,
@@ -1294,7 +1323,7 @@ così che i miei workflow possano chiamarle.
 
 **Rispetta:** AD-6 (manifest controllato fuori dal motore), AD-10, AD-12 (protocollo dei worker), AD-16; C-6, C-11, C-14
 **Requisiti:** FR-12, FR-37 (Rust), FR-55, NFR-8, NFR-14; AR-104 (SDK Rust), AR-113 (M-06, M-07 per Rust), AR-114 (M-08)
-**Prova per l'utente:** avviare il worker di esempio del repository con una credenziale di worker creata con la CLI (C-11); l'API elenca la funzione registrata con il suo manifest.
+**Prova per l'utente:** avviare il worker di esempio del repository con una credenziale di worker creata con la CLI (storia 1.3); l'API elenca la funzione registrata con il suo manifest.
 **Docs utente:** scrivere un worker in Rust.
 
 **Acceptance Criteria:**
@@ -1322,7 +1351,7 @@ così che i miei workflow possano chiamarle.
 **Allora** è rifiutato
 **E** su TLS l'SDK verifica sempre il certificato del motore
 
-### Story 1.4: Pubblicare un workflow OWS via API e SDK Rust
+### Story 1.5: Pubblicare un workflow OWS via API e SDK Rust
 
 Come integratore,
 voglio inviare un documento OWS e averlo subito eseguibile,
@@ -1355,7 +1384,7 @@ così che pubblico un workflow nuovo senza riavviare nulla.
 **Dato** uno schema di input del workflow (`input.schema`) con una parola chiave fuori da AD-10, come `$ref` o `oneOf`
 **Quando** viene inviato
 **Allora** è rifiutato con un errore che nomina la parola chiave
-**E** uno schema valido viene conservato per il controllo all'avvio (storia 1.7)
+**E** uno schema valido viene conservato per il controllo all'avvio (storia 1.8)
 
 **Dato** un documento oltre i limiti di NFR-14 (dimensione, numero di task, profondità)
 **Quando** viene inviato
@@ -1382,13 +1411,13 @@ così che pubblico un workflow nuovo senza riavviare nulla.
 **Dato** un workflow accettato
 **Quando** viene riletto
 **Allora** il documento è rigenerato dalle tabelle tipizzate in forma canonica, con l'ordine dei task conservato (AD-4)
-**E** il repository dei workflow ha un test a due tenant per ogni metodo (AD-5), con SQLite; Postgres si aggiunge con la storia 1.10
+**E** il repository dei workflow ha un test a due tenant per ogni metodo (AD-5), con SQLite; Postgres si aggiunge con la storia 1.11
 
 **Dato** due worker che registrano la stessa funzione con manifest diversi, oppure una funzione il cui worker si è scollegato
 **Quando** un workflow la cita
 **Allora** vale la regola fissata nella spec della storia per M-08
 
-### Story 1.5: Avviare un'esecuzione e leggerne l'esito
+### Story 1.6: Avviare un'esecuzione e leggerne l'esito
 
 Come integratore,
 voglio avviare un workflow con un input e leggerne stato e output,
@@ -1421,7 +1450,7 @@ Questa storia porta il percorso intero bus → proiettore → archivio dei paylo
 **Quando** si cercano i valori sentinella nei file del database
 **Allora** non si trovano: input e output stanno nell'archivio dei payload, cifrati con la chiave del tenant, e nel database c'è solo il riferimento tipizzato (AD-3, AD-17)
 
-### Story 1.6: Avvii ripetuti e letture subito dopo l'avvio
+### Story 1.7: Avvii ripetuti e letture subito dopo l'avvio
 
 Come integratore,
 voglio ripetere un avvio senza creare doppioni e rileggere subito un'esecuzione appena avviata,
@@ -1452,7 +1481,7 @@ così che un errore di rete o un client veloce non mi fanno perdere né duplicar
 **Quando** il client lo usa
 **Allora** riceve un errore C-7 che chiede di ricaricare
 
-### Story 1.7: Schemi e limiti delle attività
+### Story 1.8: Schemi e limiti delle attività
 
 Come integratore,
 voglio che input e output siano controllati sugli schemi e sui limiti,
@@ -1482,7 +1511,7 @@ così che i dati sbagliati si fermano subito con un errore chiaro e non arrivano
 **Quando** il motore lo accetta
 **Allora** i valori predefiniti si applicano dopo la validazione (C-10)
 
-### Story 1.8: Ripresa dopo un crash senza perdite
+### Story 1.9: Ripresa dopo un crash senza perdite
 
 Come integratore,
 voglio che un crash del motore a metà esecuzione non perda nulla e che il motore torni a consegnare da solo,
@@ -1524,7 +1553,7 @@ così che posso fidarmi di topictoast in produzione.
 **Allora** si ferma con un errore e non lo salta (AD-2)
 **E** al riavvio riprende dall'ultima posizione applicata, e riapplicare un gruppo non duplica righe
 
-### Story 1.9: Log e metriche di base
+### Story 1.10: Log e metriche di base
 
 Come operatore,
 voglio log JSON e metriche in formato standard fin dal primo giorno,
@@ -1555,7 +1584,7 @@ così che capisco cosa fa il motore con gli strumenti che già uso.
 **Quando** termina con un errore
 **Allora** nei log del motore compaiono solo il codice C-7 e gli identificativi, non il suo stderr
 
-### Story 1.10: Postgres al posto di SQLite
+### Story 1.11: Postgres al posto di SQLite
 
 Come integratore,
 voglio usare il mio Postgres al posto di SQLite,
@@ -1595,7 +1624,7 @@ così che metto lo stato di topictoast nel database che già gestisco e di cui f
 **Allora** è rifiutato con un codice C-7 e nessun lavoro accettato va perso
 **E** il motore riprende da solo quando il database torna
 
-### Story 1.11: Benchmark di base nel workspace
+### Story 1.12: Benchmark di base nel workspace
 
 Come sviluppatore di topictoast,
 voglio un benchmark di base nel workspace che misuri gli obiettivi del motore a ogni storia,
@@ -1651,7 +1680,7 @@ così che i workflow lavorano sui dati reali senza codice in più nei worker.
 **Dato** un'espressione annidata oltre il limite di profondità con qualsiasi costrutto (parentesi, interpolazioni, `if`, `try`, catene di `|`, operatori), fino a 10.000 livelli e oltre
 **Quando** il documento viene inviato, o validato dall'SDK nativo per Node
 **Allora** la validazione risponde con il codice del limite prima di passare il testo all'interprete jq, mai con un crash (nello spike S-4 un prototipo senza questo controllo mandava in crash Node a 10.000 livelli)
-**E** un'espressione esattamente al limite è accettata o rifiutata per altri motivi, una appena oltre dà il codice del limite, con lo stesso esito nel motore e nel nativo per Node con lo stack ridotto (il valore lo fissa la storia 1.4)
+**E** un'espressione esattamente al limite è accettata o rifiutata per altri motivi, una appena oltre dà il codice del limite, con lo stesso esito nel motore e nel nativo per Node con lo stack ridotto (il valore lo fissa la storia 1.5)
 
 **Dato** un'espressione che supera i limiti di CPU, memoria, tempo o profondità
 **Quando** viene valutata
@@ -1887,7 +1916,7 @@ così che un worker non viene mai sovraccaricato e uno lento non rallenta gli al
 
 **Dato** un worker lento o bloccato e un altro worker sano
 **Quando** le attività di entrambi sono accodate insieme
-**Allora** le attività consegnate al worker sano partono entro l'obiettivo di NFR-2 (p50 ≤ 5 ms, p99 ≤ 25 ms), misurato con il benchmark di base (storia 1.11)
+**Allora** le attività consegnate al worker sano partono entro l'obiettivo di NFR-2 (p50 ≤ 5 ms, p99 ≤ 25 ms), misurato con il benchmark di base (storia 1.12)
 
 **Dato** un worker senza concorrenza dichiarata
 **Quando** si registra
@@ -2013,7 +2042,7 @@ così che capisco perché un task è fallito senza cercare nei log dei miei proc
 **Dato** un tentativo che supera il tetto di righe o di byte (NFR-14)
 **Quando** la funzione continua a scrivere
 **Allora** le righe in più sono scartate e il log dice quante; gli eventi del motore non contano nel tetto
-**E** un worker che scrive fino al tetto non porta le altre esecuzioni oltre NFR-2 e lascia le istruzioni SQL per attività entro NFR-4, misurato con il benchmark di base (storia 1.11)
+**E** un worker che scrive fino al tetto non porta le altre esecuzioni oltre NFR-2 e lascia le istruzioni SQL per attività entro NFR-4, misurato con il benchmark di base (storia 1.12)
 
 **Dato** una riga che contiene un payload di script o caratteri di controllo
 **Quando** il motore la conserva e la restituisce
@@ -2694,6 +2723,8 @@ così che automatizzo la gestione di tenant, quote e workflow dalla mia piattafo
 Come integratore,
 voglio una riga di comando per pubblicare workflow, avviare esecuzioni e gestire i tenant,
 così che uso topictoast dagli script e dal terminale senza scrivere codice.
+
+I comandi per i token e le credenziali dei worker esistono dalla storia 1.3: questa storia li tiene e aggiunge il resto.
 
 **Rispetta:** AD-16 (la CLI usa `crates/sdk`, client HTTP in un solo modulo); C-7, C-14
 **Requisiti:** FR-38, NFR-8; AR-105 (livello BDD della CLI)
