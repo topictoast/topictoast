@@ -1,0 +1,1 @@
+{"document":{"dsl":"1.0.0","namespace":"example","name":"corpus","version":"1.0.0"},"input":{"schema":{"format":"avro","resource":{"endpoint":"https://example.com/s.json"}}},"do":[{"a":{"set":{}}}]}

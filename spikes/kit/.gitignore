@@ -1,15 +1,9 @@
 node_modules
 target
 dist
+build
 *.node
 *.wasm
-kitsmoke.*.js
-kitsmoke.*.cjs
-kitsmoke.*.mjs
-kitsmoke.*.d.ts
-index.js
-index.d.ts
-browser.js
-wasi-worker*.mjs
-wasi-worker*.js
-kitsmoke.*.d.cts
+# Il pacchetto locale tiene in git solo il suo package.json: il resto lo copia build-host.sh.
+pkg/*
+!pkg/package.json

@@ -1,0 +1,16 @@
+{
+  "name": "@topictoast/validator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Solo nello spike S-4, mai pubblicato. I file napi-rs della variante scelta li copia select-variant.sh.",
+  "exports": {
+    ".": {
+      "browser": "./validator.wasip1-browser.js",
+      "default": "./validator.wasip1-browser.js"
+    }
+  },
+  "dependencies": {
+    "@napi-rs/wasm-runtime": "1.2.7"
+  }
+}

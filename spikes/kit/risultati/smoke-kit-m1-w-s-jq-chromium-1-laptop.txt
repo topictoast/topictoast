@@ -1,0 +1,49 @@
+riga: m1-w-s-jq
+browser: chromium
+versione_browser: Chromium 158.0.8127.36 Arch Linux
+corsa: 1
+prova_di_fumo: si
+utc: 2026-11-29T19:13:49Z
+dist_servita: dist/w-s-jq
+lanci_nella_corsa: 1
+== validita della corsa ==
+alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
+carico_medio_1min: 2.14 (soglia < 2.0)
+processi_rustc_cargo_napi_vite: 966318 node /home/white_sheep/Progetti/etruriafishing/vendure/store-manager/node_modules/.bin/vite --clearScreen false;966327 /home/white_sheep/Progetti/etruriafishing/vendure/store-manager/node_modules/vite/node_modules/@esbuild/linux-x64/bin/esbuild --service=0.27.7 --ping;
+governatore_cpu: powersave 
+cinque_processi_piu_pesanti_cpu:
+      PID %CPU COMMAND
+   961932  7.1 typesense-serve
+     6330  5.3 firefox
+  1629513  3.8 htop
+     6166  1.5 gnome-shell
+    10576  1.5 Isolated Web Co
+sha256_js_wasm_serviti:
+  db0991f5666f5ffcc078009a51cf887b1b2b7386ffe125945ba0e3c0573183f4  dist/w-s-jq/assets/index-DPHUQSYG.js
+  d0649eff0574c2e7c249bc1a1a24ad080fdc46d29f9a26e1f11ec72822887c13  dist/w-s-jq/assets/validator.wasip1-browser-BwYcHIiA.js
+  f493bbcf461f341b519b880f270e81f575edd4393347649807c7ea22e1cebf18  dist/w-s-jq/assets/validator.wasm32-wasip1-BCs_uiuY.wasm
+kit-binari: risultati/kit-binari.txt assente (corsa di prova: nessun confronto)
+corsa_valida: no ( carico>=2.0; processi_vietati_in_corsa;)
+
+##### lancio 1 di 1 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-DPHUQSYG.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-BwYcHIiA.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-BCs_uiuY.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:45667/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":24.699999928474426,"firstResultMs":31.299999952316284,"validateMs":6.600000023841858},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:45667/assets/validator.wasip1-browser-BwYcHIiA.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+=== riepilogo ===
+riepilogo_lanci_con_risultato: 1 di 1
+riepilogo_crossOriginIsolated: false
+riepilogo_typeof_SharedArrayBuffer: undefined
+riepilogo_coop_coep_inviati: no
+riepilogo_risoluzione_timer_ms: 0.1000
+riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-BwYcHIiA.js:5:104250 (emnapi) | script-src eval 5:104250 (in 1 lanci)
