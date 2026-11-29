@@ -1,0 +1,36 @@
+caso: A
+browser: chrome
+versione: Google Chrome 158.0.8127.36 
+csp (intestazione inviata): default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop/coep inviati: no
+
+richieste e intestazioni di risposta:
+GET / -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+GET /assets/index-w_8i8WpP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasip1-browser-C4tjy5G0.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasm32-wasip1-C6KYaI-C.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+
+risultato (JSON della pagina):
+{
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "crossOriginIsolated": false,
+  "ok": true,
+  "error": null,
+  "violations": [
+    {
+      "directive": "script-src",
+      "blocked": "eval",
+      "sample": ""
+    }
+  ],
+  "timings": {
+    "importMs": 27.299999952316284,
+    "validateMs": 1.100000023841858,
+    "beforeImportAt": 137.20000004768372
+  },
+  "validate": {
+    "good": "{\"keys\":2,\"ok\":true}",
+    "bad": "{\"error\":\"EOF while parsing a value at line 1 column 5\",\"ok\":false}"
+  },
+  "errors": []
+}

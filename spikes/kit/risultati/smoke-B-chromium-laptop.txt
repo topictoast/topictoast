@@ -1,0 +1,34 @@
+caso: B
+browser: chromium
+versione: Chromium 158.0.8127.36 Arch Linux
+csp (intestazione inviata): default-src 'none'; script-src 'self'; connect-src 'self'
+coop/coep inviati: no
+
+richieste e intestazioni di risposta:
+GET / -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+GET /assets/index-w_8i8WpP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasip1-browser-C4tjy5G0.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasm32-wasip1-C6KYaI-C.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+
+risultato (JSON della pagina):
+{
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "crossOriginIsolated": false,
+  "ok": false,
+  "error": "CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".",
+  "violations": [
+    {
+      "directive": "script-src",
+      "blocked": "eval",
+      "sample": ""
+    },
+    {
+      "directive": "script-src",
+      "blocked": "wasm-eval",
+      "sample": ""
+    }
+  ],
+  "timings": {},
+  "validate": null,
+  "errors": []
+}

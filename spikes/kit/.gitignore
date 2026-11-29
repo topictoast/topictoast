@@ -1,0 +1,15 @@
+node_modules
+target
+dist
+*.node
+*.wasm
+kitsmoke.*.js
+kitsmoke.*.cjs
+kitsmoke.*.mjs
+kitsmoke.*.d.ts
+index.js
+index.d.ts
+browser.js
+wasi-worker*.mjs
+wasi-worker*.js
+kitsmoke.*.d.cts
