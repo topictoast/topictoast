@@ -850,7 +850,7 @@ Nota: il design system oggi vive in `packages/ui` (AD-15), condiviso da kit e da
 - UX-DR-5, UX-DR-6, UX-DR-7, UX-DR-14, UX-DR-98, UX-DR-102: T-57 aperta (rem o em); la scala in rem base 16 px della skill `dashboard-react` e di D è da rivedere prima della prima storia del design system; `category-tag-offset` è già in em.
 - UX-DR-6, UX-DR-88: i token non si leggono più da `src/theme/tokens.ts` ma dal pacchetto `packages/ui` (AD-15); anche Storybook e componenti presentazionali stanno lì.
 - UX-DR-12, UX-DR-64: la dashboard può dipendere solo da `packages/ui` e dal client API di `packages/core` (AD-16): il riuso di list-view, canvas e vista delle esecuzioni del kit richiede che stiano in `packages/ui` o che il dettaglio sia ricostruito; ⚠ ripartizione ui/react non decisa.
-- UX-DR-32, UX-DR-80: AD-11 limita il validatore del browser al documento (formato, dag, schemi, jq, cron); l'SQL è validato solo dal motore con validazione a secco, non dal nucleo JS (E:L262 e L491 vanno riletti).
+- UX-DR-32, UX-DR-80: AD-11: nel browser nessun validatore; il nucleo JS valida i documenti con la validazione a secco dei documenti e il SQL con quella del SQL, tutte e due nel motore (E:L262 e L491 vanno riletti).
 - UX-DR-69, UX-DR-74: tempo reale = SSE via `fetch` con `Authorization`, chiusura a `exp` e ricollegamento (AD-18, C-8, AD-19); il caso «canale interrotto» e il cambio tenant devono combaciare con questo comportamento.
 - UX-DR-85, UX-DR-87: formato del dizionario, personalizzazione e marchio (T-63, M-45..47); i codici di errore seguono C-7.
 - UX-DR-95: T-59 (isolamento CSS, colori forzati, `z-index` dei fogli) aperta, vale per i componenti condivisi di `packages/ui`.
@@ -1057,7 +1057,7 @@ reale; colori, testi e lingua si adattano alla piattaforma ospite.
 
 **FRs covered:** FR-27 (kit), FR-28 (kit), FR-39, FR-41, FR-44, FR-58, FR-59 (tab Log)
 **NFR:** NFR-7, NFR-9, NFR-16
-**Bloccata da:** S-4; skill del kit (AD-15); contratto pubblico del kit (AR-117); AR-104 (npm e validatore nativo).
+**Bloccata da:** ADR della validazione tramite il motore (S-4, accettata il 2026-11-29); browser supportati dal kit (domanda aperta della spine); skill del kit (AD-15); contratto pubblico del kit (AR-117); AR-104 (npm).
 **Note:** chiude UJ-1 (incorporare i componenti React).
 
 ### Epic 7: Linguaggio OWS completo e chiamate HTTP
@@ -2735,6 +2735,8 @@ così che i miei utenti vedono gli errori prima di inviare.
 **Quando** riceve un documento
 **Allora** lo valida nel ruolo «validazione» del tenant (AD-6), mai nel processo del motore, limitata al tenant della credenziale, e non valida il SQL delle pipeline stream
 **E** oltre il suo limite di frequenza risponde con un codice di C-7 e `Retry-After`, e gli invii dello stesso tenant non ne sono toccati
+**E** la risposta porta le annotazioni del dominio dello stesso documento (gruppo `switch`, nome delle chiamate), con tipi in `crates/protocol` come campi aggiuntivi che il nucleo ignora se non li conosce; la lettura del documento e l'esito dell'invio portano le stesse (AD-11, AD-12)
+**E** un documento dell'integratore, inviato con la sua credenziale, si valida nel suo ruolo e con il suo contesto (AD-5)
 
 **Dato** una pagina ospite senza isolamento cross-origin, con una CSP che consente solo `connect-src` verso il motore
 **Quando** il nucleo valida
@@ -4038,6 +4040,11 @@ così che costruisco da solo un workflow senza scrivere un documento.
 **Dato** l'editor di un workflow nuovo
 **Quando** il tenant apre la palette
 **Allora** vede solo le funzioni rese disponibili dall'integratore, i suoi nodi personalizzati e i costrutti del sottoinsieme, raggruppati, con la descrizione del manifest mai troncata
+**E** l'elenco delle funzioni disponibili è la stessa proiezione che usa la validazione nel motore (AD-11): una funzione assente dalla palette dà lo stesso errore di una inesistente
+
+**Dato** un gruppo `switch` o una chiamata disegnati nell'editor e non ancora salvati
+**Quando** l'editor scrive il documento
+**Allora** in bozza vale il modello del grafo dell'editor, e un test di andata e ritorno prova che il motore riconosce la forma scritta (lo stesso gruppo e lo stesso nome nelle annotazioni della validazione), senza riscrivere in TypeScript il riconoscimento del dominio (AD-8, AD-11)
 
 **Dato** due task sul canvas
 **Quando** il tenant trascina dalla porta d'uscita di uno all'ingresso dell'altro, o usa «Collega a…» da tastiera
@@ -4083,6 +4090,7 @@ così che compongo il workflow di UJ-2 senza scrivere jq.
 **Quando** il tenant ne sceglie la fonte nella sezione «Dati»
 **Allora** può usare un valore fisso, un campo compatibile dell'input del workflow, dell'output di un task a monte o dell'elemento corrente di un fan-out, oppure un'espressione jq nel modo avanzato
 **E** un campo obbligatorio senza fonte, un tipo incompatibile o un'espressione jq vietata sono errori sul campo
+**E** l'editor di codice del modo jq (libreria di T-58) gira sotto la CSP dell'ospite di AD-19: le direttive che gli servono in più (worker, `blob:`) le fissa questa storia, con un flusso Playwright sotto quella CSP, e le docs utente le elencano
 
 **Dato** un task che chiama un sotto-workflow
 **Quando** il tenant ne configura i dati

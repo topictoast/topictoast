@@ -10,7 +10,7 @@
 - Fonti: l'ADR sostituita e le misure di S-4 in `spikes/kit/`; la UX
   (`_bmad-output/planning-artifacts/ux-designs/ux-topictoast-2026-11-19/EXPERIENCE.md`: «Salva»
   valida e crea una versione); [memlog](../architecture/architecture-topictoast-2026-11-20/.memlog.md),
-  voci 216-220
+  voci 216-221
 
 ## Contesto
 

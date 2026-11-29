@@ -108,6 +108,11 @@ Tutti `CompileError`, tutti catturabili: il kit può riconoscerli per tipo, non 
 
 ## Per l'ADR
 
+Dopo questi risultati Marco ha scelto di non mettere il validatore nel browser nella v1: il kit valida
+tramite il motore ([ADR della validazione tramite il motore](../../docs/decisions/2026-11-29-kit-validation-api.md),
+che sostituisce quella del validatore nel browser). I punti qui sotto descrivono le scelte prese sul
+wasm prima di quella decisione; le misure restano la base se il wasm si riapre.
+
 1. Il bersaglio `wasm32-wasip1` senza thread regge su tre motori di browser, senza COOP/COEP e con
    la CSP di AD-19; Safari e i telefoni restano un rischio non misurato.
 2. Caricamento predefinito: asincrono con il bundler dell'ospite; il bundle ESM preconfezionato
