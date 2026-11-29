@@ -1231,9 +1231,12 @@ password predefinita.
 **Conseguenze:**
 - Senza credenziali valide la dashboard non mostra alcun dato.
 - Alla scadenza della sessione la dashboard torna alla pagina d'accesso senza mostrare dati.
-- La pagina d'accesso dice dove trovare la credenziale del primo avvio, senza mostrarla.
-- La credenziale del primo avvio non compare mai su stdout né nei log (C-14, FR-52); dove viene
-  scritta e come si mostra la prima volta lo fissa l'architettura prima dello sprint 1.
+- La credenziale del primo avvio si mostra una volta in una pagina d'installazione locale,
+  raggiungibile solo da localhost, al primo che la apre; poi la pagina si spegne. Non compare mai su
+  stdout né nei log (C-14, FR-52). Su una macchina condivisa un altro utente locale può arrivare
+  prima: la documentazione lo dice (decisione di Marco, 2026-11-29).
+- La pagina d'accesso dice che la credenziale si è vista nella pagina d'installazione, senza
+  mostrarla.
 
 #### FR-46: Esecuzioni
 

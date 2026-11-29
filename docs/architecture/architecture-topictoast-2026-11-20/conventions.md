@@ -60,7 +60,10 @@ Una sola approvazione per tutto il blocco. Ogni voce indica il meccanismo del PR
 ## Sicurezza
 
 - **C-11 Credenziali dei worker (M-15).** Una per worker, revocabile una per una, limitabile a
-  funzioni e tenant, distinta dalle credenziali dei tenant e dell'integratore.
+  funzioni e tenant, distinta dalle credenziali dei tenant e dell'integratore. Le crea
+  l'integratore con la CLI, con un token `aud = sdk` (C-15), anche la prima: si mostra una volta e
+  il motore ne conserva solo un'impronta lenta. Al primo avvio non nasce nessuna credenziale di
+  worker (Marco, 2026-11-29).
 - **C-12 Cassaforte (M-36, M-38).** Cifratura a busta: chiave principale dell'installazione →
   una chiave per tenant, cifrata dalla principale → segreti cifrati con AES-256-GCM. Ogni oggetto
   cifrato porta una busta versionata con l'id della chiave; per ogni oggetto o segmento si deriva
@@ -90,21 +93,35 @@ Una sola approvazione per tutto il blocco. Ogni voce indica il meccanismo del PR
   valore sentinella di FR-31 copre database (file compresi), bus, archivio dei payload,
   checkpoint, nodi, cartelle del codice nativo e delle microVM del tenant (snapshot e dischi, AD-6).
 - **C-14 TLS e valori predefiniti (M-40, M-41).** TLS (rustls) su ogni connessione fuori da
-  localhost, con certificati forniti dall'integratore oppure generati al primo avvio, stampando
-  l'impronta. L'SDK verifica sempre il
-  certificato e non esiste una modalità senza autenticazione. Nessuna chiave o credenziale
-  predefinita: si generano al primo avvio, si mostrano una sola volta, e i valori degli esempi
-  vengono rifiutati. Le credenziali del primo avvio non vanno mai su stdout né nei log (FR-45,
-  FR-52).
-- **C-15 Credenziale firmata (M-42, M-43).** JWT firmato dalla piattaforma ospite. Sono ammessi
-  solo gli algoritmi `EdDSA` e `Ed25519`, con chiave Ed25519 (RFC 9864). `iss` è configurato e
-  verificato. `exp` è obbligatorio e il motore impone una durata massima configurabile, con un
-  valore predefinito breve. Nella v1 non c'è revoca. Campi: `tenant`, `role`, `displayName`
-  facoltativo, `selectedTenant` (il tenant scelto dall'integratore) e `aud`, che vale `kit` o
-  `sdk`, distingue le due credenziali dell'integratore (FR-28) ed è verificato per risorsa
-  (risorse del kit contro risorse dell'SDK). `tenant` è un nome esterno che il motore traduce
-  nell'identificativo interno del tenant (AD-5); `default` è riservato al tenant predefinito. Il
-  motore conosce solo la chiave pubblica.
+  localhost, con certificati forniti dall'integratore oppure generati: un'autorità locale creata al
+  primo avvio, valida 10 anni, firma certificati del motore di 90 giorni, rinnovati da soli prima
+  della scadenza; SDK, CLI e worker si fidano dell'autorità, quindi un rinnovo non rompe i client;
+  il motore stampa l'impronta dell'autorità (pubblica). Con i certificati dell'integratore non si
+  genera nulla. L'SDK verifica sempre il certificato e non esiste una modalità senza
+  autenticazione. Nessuna chiave o credenziale predefinita: si generano al primo avvio, si mostrano
+  una sola volta, e i valori degli esempi vengono rifiutati. Le credenziali del primo avvio per le
+  persone (accesso dell'operatore alla dashboard, FR-45; chiave privata che firma i token
+  `aud = sdk`, C-15) si generano all'apertura della pagina d'installazione locale, raggiungibile
+  solo da localhost: la pagina le mostra una volta al primo che la apre, senza codice, e poi si
+  spegne (Marco, 2026-11-29; su una macchina condivisa un altro utente o processo locale può
+  arrivare prima, e la documentazione lo dice). Il motore ne conserva solo impronte lente e chiavi
+  pubbliche. Le credenziali delle macchine (chiave principale, AD-7; credenziale del bus) restano
+  in file con permessi 0600. Nessuna credenziale va mai su stdout né nei log (FR-45, FR-52).
+- **C-15 Credenziale firmata (M-42, M-43).** JWT firmato con una chiave Ed25519 registrata nel
+  motore: quella della piattaforma ospite, che firma i token `kit` e `sdk`, oppure quella generata
+  al primo avvio (C-14), che firma solo token `sdk` e che l'integratore può sostituire con la
+  propria (Marco, 2026-11-29). Sono ammessi solo gli algoritmi `EdDSA` e `Ed25519`, con chiave
+  Ed25519 (RFC 9864). Ogni chiave registrata ha il suo `iss`, configurato e verificato. `exp` è
+  obbligatorio e il motore impone una durata massima configurabile, con un valore predefinito
+  breve. Nella v1 non c'è revoca. Campi: `tenant`, `role`, `displayName` facoltativo,
+  `selectedTenant` (il tenant scelto dall'integratore) e `aud`, che vale `kit` o `sdk`, distingue
+  le due credenziali dell'integratore (FR-28) ed è verificato per risorsa (risorse del kit contro
+  risorse dell'SDK). `tenant` è un nome esterno che il motore traduce nell'identificativo interno
+  del tenant (AD-5); `default` è riservato al tenant predefinito. Il motore conosce solo le chiavi
+  pubbliche. La CLI crea token `sdk` brevi dalla chiave privata. Lo sviluppatore di un tenant che
+  carica un nodo (FR-15) usa un token `sdk` con `tenant` e `role`, firmato dalla piattaforma o dalla
+  CLI dell'integratore: topictoast non ha account per gli sviluppatori dei tenant né chiavi per
+  tenant.
 
 ## API
 

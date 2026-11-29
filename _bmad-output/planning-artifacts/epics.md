@@ -537,7 +537,7 @@ Premessa (prd.md:L1282-L1285): tutti misurati con il benchmark di FR-53 sulla ma
 - **AR-93** Ambito della verità sul bus (quali risorse, altri controlli sullo stato recente, lettura di I/O di esecuzione viva, stato solo in memoria): S-1, costo dentro NFR-4. (OQ L806)
 - **AR-94** Proiettore sotto RLS Postgres (gruppi multi-tenant senza `BYPASSRLS`, lettura operatore FR-46, `FORCE ROW LEVEL SECURITY`, tenant per transazione): S-1, dentro NFR-4. (OQ L807)
 - **AR-95** Versione del formato di messaggi bus, payload, checkpoint, export riletti dopo upgrade (FR-51): S-1, con upgrade a esecuzioni in corso. (OQ L808)
-- **AR-96** Primo avvio (chi firma `aud = sdk`, prima credenziale worker C-11, credenziale per caricare un nodo FR-15, riuso del nome di tenant eliminato, dove si scrivono le credenziali 0600 con impronta lenta, rinnovo certificati C-14): prima dello sprint 1. (OQ L809)
+- **AR-96** Primo avvio, chiusa il 2026-11-29 (Update della spine: C-11, C-14, C-15, AD-5; decisioni di Marco) (chi firma `aud = sdk`, prima credenziale worker C-11, credenziale per caricare un nodo FR-15, riuso del nome di tenant eliminato, dove si scrivono le credenziali 0600 con impronta lenta, rinnovo certificati C-14): prima dello sprint 1. (OQ L809)
 - **AR-97** Altri JSON dei tenant (letterali, input esecuzioni/pianificazioni, errori, righe stream, moduli compilati): proposta archivio payload + riferimento tipizzato + cifratura; prima della prima storia che li salva (FR-15, FR-24, FR-40, FR-57). (OQ L810)
 - **AR-98** Fase operativa del motore come risorsa/evento, API aperta prima della rilettura, "Esegui" in ripresa (T-60): prima della prima storia che la usa. (OQ L811)
 - **AR-99** Granularità eventi delle esecuzioni e battito del server: prima della prima storia del tempo reale (FR-41). (OQ L812)
@@ -987,7 +987,7 @@ Lo sprint 1 parte solo quando tutte le voci sono chiuse.
 | S-3 Pipeline stream (AR-17…AR-19) | DataFusion con stato, finestre, watermark, checkpoint sul caso UJ-3; chiusa il 2026-11-28 (ADR delle pipeline stream): validazione a secco del SQL in un ruolo ausiliario proprio, il controllo sull'albero porta la lista delle query ostili come test di regressione, il budget di CPU va riprovato nella storia dell'isolamento | architettura | 1, 10, 11, 13 |
 | S-4 Kit nel browser (AR-20, AR-21) | validatore `wasm32-wasip1` su Chromium, Firefox, Safari; soglie di peso e avvio (AR-107); chiusa il 2026-11-29: misurato su Chromium, Firefox e WebKitGTK (ADR del validatore nel browser), poi Marco ha scelto di validare sempre tramite il motore (ADR della validazione tramite il motore): niente wasm nella v1, risorsa a secco dei documenti, annotazioni del motore per l'editor, limiti di profondità prima del parser, dialetto SQL in `crates/stream-sql` | architettura, Marco | 1, 2, 5, 6, 7, 9, 11, 12 |
 | AR-86 | chiusa il 2026-11-23: AD-20; resto alla spec delle connessioni (AR-89) | architettura | 1, 7, 8, 10 |
-| AR-96 | primo avvio: credenziali, certificati, chi firma `aud = sdk` | architettura | 1, 3, 4 |
+| AR-96 | primo avvio: credenziali, certificati, chi firma `aud = sdk`; chiusa il 2026-11-29: chiave Ed25519 generata al primo avvio per i token `sdk` (sostituibile), credenziali per le persone in una pagina d'installazione locale mostrate una volta, prima credenziale di worker dalla CLI, token `sdk` del tenant per i nodi, nome del tenant riusabile dopo l'eliminazione completa e la durata massima dei token, autorità locale per i certificati | architettura | 1, 3, 4, 10 |
 | AR-102 | chiusa il 2026-11-23: C-19 | architettura | 1 |
 | AR-111 | chiusa il 2026-11-23: sqlx 0.9.1, SQLite 3.54 | architettura | 1 |
 | AR-92 | chiusa il 2026-11-23: log dei task nel perimetro (FR-59) | Marco | 2, 3, 4, 5, 6, 8, 10, 13 |
@@ -1140,7 +1140,7 @@ minuti con la guida rapida, e il benchmark pubblico dimostra gli obiettivi.
 | AR-91 | Epic 12 |
 | AR-92 | chiusa (FR-59): Epic 2, 3, 4, 5, 6, 8, 10, 13 |
 | AR-93, AR-94, AR-95 | non chiuse da S-1 (ADR del bus, 2026-11-26): AR-93 prima della prima storia di «Esegui», AR-94 nella prima storia Postgres, AR-95 nella prima storia di aggiornamento (FR-51); scadenze nelle Open Questions della spine |
-| AR-96 | Prima dello sprint 1 |
+| AR-96 | chiusa il 2026-11-29 (Update del primo avvio: C-11, C-14, C-15, AD-5) |
 | AR-97 | Epic 1, che decide per tutti i JSON dei tenant elencati |
 | AR-98 | Epic 1 |
 | AR-99, AR-100 | Epic 3 |
@@ -1226,8 +1226,8 @@ voglio avviare topictoast e il bus con SQLite senza configurare nulla,
 così che ho in pochi minuti un'installazione che funziona e non ha valori predefiniti noti.
 
 **Rispetta:** AD-1, AD-2 (lock esclusivo), AD-5 (identificativo interno), AD-7 (chiave principale e permessi); C-9, C-10, C-12, C-14
-**Requisiti:** FR-50, FR-26 (tenant predefinito), FR-52 (log), NFR-8, NFR-14; AR-96, AR-102, AR-103 (formato di distribuzione), AR-110 («localhost»)
-**Prova per l'utente:** avviare il bus e il motore con il comando della guida; il log dice dove sono le credenziali del primo avvio; un secondo motore sulla stessa installazione esce con un codice.
+**Requisiti:** FR-50, FR-26 (tenant predefinito), FR-45 (credenziale dell'operatore), FR-52 (log), NFR-8, NFR-14; AR-96 (chiusa: C-11, C-14, C-15), AR-102, AR-103 (formato di distribuzione), AR-110 («localhost»)
+**Prova per l'utente:** avviare il bus e il motore con il comando della guida; il log dice l'indirizzo della pagina d'installazione locale; aprirla da localhost mostra una volta la credenziale dell'operatore e la chiave privata per i token di SDK e CLI, e riaprirla non mostra più nulla; un secondo motore sulla stessa installazione esce con un codice.
 **Docs utente:** installazione e primo avvio.
 
 **Acceptance Criteria:**
@@ -1239,14 +1239,25 @@ così che ho in pochi minuti un'installazione che funziona e non ha valori prede
 
 **Dato** un indirizzo d'ascolto fuori da localhost nella configurazione
 **Quando** il motore parte
-**Allora** ascolta solo in TLS, con i certificati dell'integratore o con certificati generati al primo avvio di cui stampa l'impronta (C-14)
+**Allora** ascolta solo in TLS, con i certificati dell'integratore o con un'autorità locale creata al primo avvio (10 anni) che firma certificati del motore di 90 giorni, e stampa l'impronta dell'autorità (C-14)
+**E** un certificato vicino alla scadenza si rinnova da solo, e un client che si fida dell'autorità continua a collegarsi
 **E** senza certificati validi rifiuta l'avvio con un codice
 
 **Dato** un deposito vuoto
 **Quando** il motore parte per la prima volta
-**Allora** genera la chiave principale, le credenziali del primo avvio e la credenziale per il bus
-**E** le scrive in file con permessi 0600, fuori dalle directory dati di topictoast e del bus, senza stamparle su stdout né nei log
-**E** il log dice solo dove si trovano
+**Allora** genera la chiave principale e la credenziale per il bus e le scrive in file con permessi 0600, fuori dalle directory dati di topictoast e del bus, senza stamparle su stdout né nei log
+**E** il log dice solo l'indirizzo della pagina d'installazione locale
+
+**Dato** la pagina d'installazione locale
+**Quando** la apre per la prima volta un client su localhost
+**Allora** il motore genera la credenziale dell'operatore e la coppia di chiavi Ed25519 per i token `sdk`, mostra una volta la credenziale e la chiave privata, e ne conserva solo l'impronta lenta e la chiave pubblica (C-14, C-15)
+**E** da quel momento la pagina è spenta per sempre, anche dopo un riavvio
+**E** una richiesta alla pagina da un indirizzo che non è localhost è rifiutata
+**E** la documentazione dice che su una macchina condivisa un altro utente o processo locale può arrivare prima (rischio accettato da Marco)
+
+**Dato** la chiave privata del primo avvio
+**Quando** l'integratore crea con la CLI un token `sdk` breve e chiama l'API
+**Allora** la richiesta è accettata; un token con `aud = kit` firmato da quella chiave è rifiutato (C-15)
 
 **Dato** due installazioni nuove
 **Quando** si confrontano chiavi e credenziali generate
@@ -1281,7 +1292,7 @@ così che i miei workflow possano chiamarle.
 
 **Rispetta:** AD-6 (manifest controllato fuori dal motore), AD-10, AD-12 (protocollo dei worker), AD-16; C-6, C-11, C-14
 **Requisiti:** FR-12, FR-37 (Rust), FR-55, NFR-8, NFR-14; AR-104 (SDK Rust), AR-113 (M-06, M-07 per Rust), AR-114 (M-08)
-**Prova per l'utente:** avviare il worker di esempio del repository con la credenziale di worker del primo avvio; l'API elenca la funzione registrata con il suo manifest.
+**Prova per l'utente:** avviare il worker di esempio del repository con una credenziale di worker creata con la CLI (C-11); l'API elenca la funzione registrata con il suo manifest.
 **Docs utente:** scrivere un worker in Rust.
 
 **Acceptance Criteria:**
@@ -2088,7 +2099,7 @@ così che solo chi ha accesso all'installazione vede i dati.
 
 **Rispetta:** AD-12 (client API e tipi generati in `packages/core`), AD-16, AD-19 (le risorse dell'operatore non accettano origini del kit); C-7, C-14
 **Requisiti:** FR-45, NFR-7, NFR-9, NFR-16; UX-DR-35, UX-DR-46, UX-DR-62, UX-DR-75, UX-DR-111 (accesso); AR-100 (sessione, CSRF), AR-117 (M-44, pagina d'accesso e limite di tentativi)
-**Prova per l'utente:** aprire la dashboard senza sessione: compare la pagina d'accesso con la frase su dove è stata scritta la credenziale; incollarla e premere «Accedi»; alla scadenza della sessione si torna all'accesso senza dati.
+**Prova per l'utente:** aprire la dashboard senza sessione: compare la pagina d'accesso con la frase sulla pagina d'installazione locale dove la credenziale si è vista una volta; incollarla e premere «Accedi»; alla scadenza della sessione si torna all'accesso senza dati.
 **Docs utente:** accedere alla dashboard; credenziale smarrita.
 
 **Acceptance Criteria:**
@@ -2099,7 +2110,7 @@ così che solo chi ha accesso all'installazione vede i dati.
 
 **Dato** la pagina d'accesso
 **Quando** viene mostrata
-**Allora** dice dove è stata scritta la credenziale del primo avvio, senza mostrarla
+**Allora** dice che la credenziale del primo avvio si è vista una volta nella pagina d'installazione locale, senza mostrarla, e rimanda alle docs per una credenziale smarrita
 **E** il campo accetta l'incolla e usa `autocomplete="current-password"`
 
 **Dato** una credenziale non valida
@@ -2304,7 +2315,7 @@ voglio che ogni richiesta porti un JWT firmato dalla mia piattaforma con tenant,
 così che topictoast non gestisce utenti né password e si fida solo di quello che firmo io.
 
 **Rispetta:** AD-5, AD-19; C-15 (E-2)
-**Requisiti:** FR-27 (motore), NFR-7, NFR-8, NFR-14; AR-96 (chi firma `aud = sdk`)
+**Requisiti:** FR-27 (motore), NFR-7, NFR-8, NFR-14; AR-96 (chiusa: token `sdk` firmati dalla chiave della piattaforma o da quella generata al primo avvio, C-15)
 **Prova per l'utente:** generare una coppia di chiavi Ed25519 con il comando della guida, configurare nel motore la chiave pubblica, firmare un JWT per il tenant «acme» e chiamare l'API: risponde; con `exp` scaduto, un algoritmo diverso da EdDSA o un `aud` sbagliato risponde 401 con il codice.
 **Docs utente:** firmare la credenziale per topictoast (campi, durata, chiave pubblica).
 
@@ -2511,7 +2522,7 @@ voglio eliminare un tenant e avere la garanzia che i suoi dati diventino illeggi
 così che rispetto gli obblighi verso un cliente che se ne va.
 
 **Rispetta:** AD-5, AD-7; C-13
-**Requisiti:** FR-31 (eliminazione), FR-59 (log del tenant eliminato), FR-27 (nome visualizzato cancellato), NFR-8; AR-96 (riuso del nome esterno)
+**Requisiti:** FR-31 (eliminazione), FR-59 (log del tenant eliminato), FR-27 (nome visualizzato cancellato), NFR-8; AR-96 (chiusa: riuso del nome esterno, AD-5)
 **Prova per l'utente:** avviare per «acme» un'esecuzione con un valore sentinella, eliminare «acme» e, passato il tempo massimo documentato, cercare il valore nelle directory dati di topictoast e del bus: non si trova.
 **Docs utente:** eliminare un tenant (ordine, tempo massimo, residui documentati di Postgres).
 
@@ -2533,7 +2544,7 @@ così che rispetto gli obblighi verso un cliente che se ne va.
 
 **Dato** un tenant eliminato
 **Quando** si crea un tenant nuovo
-**Allora** l'identificativo interno eliminato non viene mai riusato, e il riuso del nome esterno segue la decisione di AR-96
+**Allora** l'identificativo interno eliminato non viene mai riusato, e il nome esterno torna libero solo a eliminazione completa e dopo la durata massima dei token, con un identificativo interno nuovo (AD-5)
 
 **Dato** un JWT con `selectedTenant` di un tenant eliminato
 **Quando** arriva
@@ -2547,7 +2558,7 @@ voglio creare una credenziale per ogni worker, limitarla a certe funzioni e tena
 così che un worker compromesso si spegne senza toccare gli altri.
 
 **Rispetta:** AD-5; C-11, C-14
-**Requisiti:** FR-12 (solo credenziali di worker valide), NFR-8; AR-96 (prima credenziale di worker)
+**Requisiti:** FR-12 (solo credenziali di worker valide), NFR-8; AR-96 (chiusa: la prima credenziale la crea l'integratore con la CLI, C-11)
 **Prova per l'utente:** creare dall'SDK una credenziale per un secondo worker limitata a `dns_lookup`: il worker registra `dns_lookup` ma non `censys_search`; revocata la credenziale, il worker viene scollegato e non riceve più attività, mentre l'altro continua.
 **Docs utente:** credenziali dei worker.
 
@@ -3445,7 +3456,7 @@ voglio caricare dalla CLI o dall'SDK un nodo già compilato in TypeScript o Rust
 così che i workflow del mio tenant usano codice nostro senza un worker sempre attivo.
 
 **Rispetta:** AD-6 (validazione e compilazione fuori dal motore), AD-16; C-5 (versione = SHA-256 del contenuto), C-7
-**Requisiti:** FR-15 (caricamento), FR-55 (manifest dei nodi), FR-16 (trattamento dei byte fuori dal processo della chiave), NFR-8, NFR-14; AR-96 (credenziale per caricare un nodo), AR-108 (impronta `sha256:`)
+**Requisiti:** FR-15 (caricamento), FR-55 (manifest dei nodi), FR-16 (trattamento dei byte fuori dal processo della chiave), NFR-8, NFR-14; AR-96 (chiusa: token `sdk` con `tenant` e `role` firmato dalla piattaforma o dalla CLI dell'integratore, C-15), AR-108 (impronta `sha256:`)
 **Prova per l'utente:** con la CLI e la credenziale di «acme», caricare il nodo TypeScript di esempio; l'elenco dei nodi di «acme» lo mostra con versione e impronta; «globex» non lo vede.
 **Docs utente:** scrivere e caricare un nodo personalizzato.
 
