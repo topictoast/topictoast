@@ -938,6 +938,7 @@ FR-41: Epic 6 - vista delle esecuzioni e lancio
 FR-42: Epic 12 - gestione dei segreti
 FR-43: Epic 12 - editor delle pipeline stream
 FR-44: Epic 6 - aspetto personalizzabile
+FR-45: Epic 1 - credenziale dell'operatore generata nella pagina d'installazione
 FR-45: Epic 3 - accesso alla dashboard
 FR-46: Epic 3 - esecuzioni nella dashboard
 FR-47: Epic 11 - pipeline stream nella dashboard
