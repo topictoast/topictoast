@@ -1,0 +1,187 @@
+riga: m2
+browser: chromium
+versione_browser: Chromium 158.0.8127.36 Arch Linux
+corsa: 1
+prova_di_fumo: si
+utc: 2026-11-29T19:22:29Z
+dist_servita: dist/64m
+lanci_nella_corsa: 10
+== validita della corsa ==
+alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
+carico_medio_1min: 1.52 (soglia < 2.0)
+processi_rustc_cargo_napi_vite: 966318 node-MainThread;966327 esbuild;
+governatore_cpu: powersave 
+cinque_processi_piu_pesanti_cpu:
+      PID %CPU COMMAND
+   961932  7.1 typesense-serve
+     6330  5.3 firefox
+  1629513  3.8 htop
+     6166  1.5 gnome-shell
+    10576  1.5 Isolated Web Co
+sha256_js_wasm_serviti:
+  c98434e6a9c66286c6b3fb2404e56438e3f89a3e88442c187d8982d2bd0306aa  dist/64m/assets/index-V1EqFuop.js
+  c018a27e30f911390db70b39f67398b5338ed9e9d628b9bfa99686d3c85e67fa  dist/64m/assets/validator.wasip1-browser-DlXfpdgP.js
+  76af5a393ad1a8a81ea359bdea304ab7fefee65265a8e49b5dea8cfbff6625dd  dist/64m/assets/validator.wasm32-wasip1-Cm6mXC1O.wasm
+kit-binari: risultati/kit-binari.txt assente (corsa di prova: nessun confronto)
+corsa_valida: no ( processi_vietati_in_corsa;)
+
+##### lancio 1 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:35995/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":23.299999952316284,"firstResultMs":29.799999952316284,"validateMs":6.5},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:35995/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 2 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:46169/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":24.600000023841858,"firstResultMs":30.90000009536743,"validateMs":6.300000071525574},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:46169/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 3 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:38065/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":21.600000023841858,"firstResultMs":28.300000071525574,"validateMs":6.700000047683716},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:38065/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 4 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:43863/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":23.200000047683716,"firstResultMs":29.800000071525574,"validateMs":6.600000023841858},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:43863/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 5 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:43645/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":22.699999928474426,"firstResultMs":29.199999928474426,"validateMs":6.5},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:43645/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 6 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:46851/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":23.399999976158142,"firstResultMs":30.100000023841858,"validateMs":6.700000047683716},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:46851/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 7 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:44591/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":22.199999928474426,"firstResultMs":28.799999952316284,"validateMs":6.600000023841858},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:44591/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 8 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:36227/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":24.799999952316284,"firstResultMs":31.199999928474426,"validateMs":6.399999976158142},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:36227/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 9 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:39715/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":21.90000009536743,"firstResultMs":28.40000009536743,"validateMs":6.5},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:39715/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+##### lancio 10 di 10 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-V1EqFuop.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-DlXfpdgP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:37585/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":23.90000009536743,"firstResultMs":30.40000009536743,"validateMs":6.5},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:37585/assets/validator.wasip1-browser-DlXfpdgP.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+=== riepilogo ===
+riepilogo_lanci_con_risultato: 10 di 10
+riepilogo_crossOriginIsolated: false,false,false,false,false,false,false,false,false,false
+riepilogo_typeof_SharedArrayBuffer: undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined
+riepilogo_coop_coep_inviati: no,no,no,no,no,no,no,no,no,no
+riepilogo_errori_pagina: nessuno
+riepilogo_risoluzione_timer_ms: 0.1000,0.1000,0.1000,0.1000,0.1000,0.1000,0.1000,0.1000,0.1000,0.1000
+riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-DlXfpdgP.js:5:104250 (emnapi) | script-src eval 5:104250 (in 10 lanci)
+riepilogo_m2_campioni_ms: 29.8 30.9 28.3 29.8 29.2 30.1 28.8 31.2 28.4 30.4
+riepilogo_m2: SUPERATA mediana(5-6)=29.80 ms (soglia 100) min=28.3 max=31.2 campioni=10/10

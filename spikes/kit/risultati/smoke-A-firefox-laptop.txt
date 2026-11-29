@@ -1,0 +1,36 @@
+caso: A
+browser: firefox
+versione: Mozilla Firefox 160.0.1
+csp (intestazione inviata): default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop/coep inviati: no
+
+richieste e intestazioni di risposta:
+GET / -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+GET /assets/index-w_8i8WpP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasip1-browser-C4tjy5G0.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasm32-wasip1-C6KYaI-C.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+
+risultato (JSON della pagina):
+{
+  "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "crossOriginIsolated": false,
+  "ok": true,
+  "error": null,
+  "violations": [
+    {
+      "directive": "script-src",
+      "blocked": "eval",
+      "sample": ""
+    }
+  ],
+  "timings": {
+    "importMs": 64,
+    "validateMs": 0,
+    "beforeImportAt": 184
+  },
+  "validate": {
+    "good": "{\"keys\":2,\"ok\":true}",
+    "bad": "{\"error\":\"EOF while parsing a value at line 1 column 5\",\"ok\":false}"
+  },
+  "errors": []
+}

@@ -1,0 +1,55 @@
+riga: k4
+browser: webkit
+versione_browser: WebKitGTK 2.54.3 (MiniBrowser, parente di Safari; non è Safari)
+corsa: 3
+prova_di_fumo: no
+utc: 2026-11-29T19:44:49Z
+dist_servita: dist/64m
+lanci_nella_corsa: 1
+== validita della corsa ==
+alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
+carico_medio_1min: 1.75 (soglia < 2.0)
+processi_rustc_cargo_napi_vite_dello_spike: nessuno
+altri_processi_rustc_cargo_napi_vite (registrati, non vietati): 966318 node-MainThread;966327 esbuild;
+governatore_cpu: powersave 
+cinque_processi_piu_pesanti_cpu:
+      PID %CPU COMMAND
+   961932  7.1 typesense-serve
+     6330  5.3 firefox
+  1629513  3.8 htop
+  4143433  2.2 Isolated Servic
+    10576  1.5 Isolated Web Co
+sha256_js_wasm_serviti:
+  4d83f41aaf9f1119a5321d5ac8ddc6976f331313deea5b0cd6f56bf98575943f  dist/64m/assets/index-T0-7bdWe.js
+  ab82d2151ac4bdacf8dcaea4bf58366b90b774f837491f6d27442ae5f5ed741d  dist/64m/assets/validator.wasip1-browser-CmiMZiVU.js
+  670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  dist/64m/assets/validator.wasm32-wasip1-CBoeSIfz.wasm
+kit-binari: confrontato con risultati/kit-binari.txt
+corsa_valida: si
+
+##### lancio 1 di 1 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET / -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-T0-7bdWe.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-CmiMZiVU.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-CBoeSIfz.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15","url":"http://127.0.0.1:45671/","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{},"ok":false,"importError":"CompileError: Refused to create a WebAssembly object because 'unsafe-eval' or 'wasm-unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".\n (evaluating 'A(e,t)')","m2":{"rejectedAfterMs":18},"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"img-src","effectiveDirective":"img-src","blocked":"http://127.0.0.1:45671/favicon.ico","sourceFile":"","line":0,"column":0,"sample":"","disposition":"enforce"},{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:45671/assets/validator.wasip1-browser-CmiMZiVU.js","line":5,"column":104258,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+=== riepilogo ===
+riepilogo_lanci_con_risultato: 1 di 1
+riepilogo_crossOriginIsolated: false
+riepilogo_typeof_SharedArrayBuffer: undefined
+riepilogo_coop_coep_inviati: no
+riepilogo_errori_pagina: nessuno
+riepilogo_risoluzione_timer_ms: 
+riepilogo_violazione: ammessa: img-src /favicon.ico | img-src http://127.0.0.1:<porta>/favicon.ico 0:0 (in 1 lanci)
+riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-CmiMZiVU.js:5:104258 (emnapi) | script-src eval 5:104258 (in 1 lanci)
+riepilogo_k4: SUPERATA (promessa rifiutata catturata: true; rifiuto non catturato: false; pagina ha inviato il risultato: si)
+riepilogo_k4_testo_errore: CompileError: Refused to create a WebAssembly object because 'unsafe-eval' or 'wasm-unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self'".
+ (evaluating 'A(e,t)')

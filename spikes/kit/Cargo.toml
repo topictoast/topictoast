@@ -1,0 +1,39 @@
+[package]
+name = "kitvalidator"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = ["jq", "cron"]
+# Espressioni jq compilate con jaq (candidato dello spike, non scelta del prodotto).
+jq = ["dep:jaq-core", "dep:jaq-std", "dep:jaq-json"]
+# Stringhe cron lette con croner.
+cron = ["dep:croner"]
+
+[dependencies]
+napi = { version = "=3.16.1", default-features = false, features = ["napi4"] }
+napi-derive = "=3.7.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["unbounded_depth"] }
+jaq-core = { version = "=3.1.2", optional = true }
+jaq-std = { version = "=3.0.4", optional = true }
+jaq-json = { version = "=2.0.3", optional = true }
+croner = { version = "=4.0.3", default-features = false, features = ["jiff"], optional = true }
+
+[build-dependencies]
+napi-build = "=2.6.0"
+
+# Profilo giudicato (PIANO sezione 1, punto 3). L'opt-level si cambia da ambiente
+# (CARGO_PROFILE_RELEASE_OPT_LEVEL) per le build 3 e "z" riportate accanto.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# Workspace proprio: lo spike sta fuori dai workspace del prodotto.
+[workspace]

@@ -1,0 +1,54 @@
+M1: peso gzip -9 dei file che la pagina ospite carica per validare (regole: risultati/kit-regola.txt)
+utc: 2026-11-29T19:22:23.532Z
+prova_di_fumo: si
+soglia_byte: 614400 (600 KB come 614.400 byte)
+fonte dell'elenco: richieste GET con risposta 200 registrate dal server nei file grezzi kit-m1-<variante>-chromium-1
+
+== w-s-base (opt-level s, base) ==
+file_grezzo: risultati/smoke-kit-m1-w-s-base-chromium-1-laptop.txt
+  /assets/index-ChGyL0C-.js: 5183 byte, gzip9 2395 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-BhMcGy_A.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-TtknUvEd.wasm: 229474 byte, gzip9 88432 byte
+somma_gzip9_byte: 148333
+somma_gzip9_senza_chunk_d_ingresso_byte: 145938
+
+== w-s-jq (opt-level s, +jq) ==
+file_grezzo: risultati/smoke-kit-m1-w-s-jq-chromium-1-laptop.txt
+  /assets/index-DPHUQSYG.js: 5183 byte, gzip9 2396 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-BwYcHIiA.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-BCs_uiuY.wasm: 1633887 byte, gzip9 595958 byte
+somma_gzip9_byte: 655860
+somma_gzip9_senza_chunk_d_ingresso_byte: 653464
+
+== w-s-cron (opt-level s, +cron) ==
+file_grezzo: risultati/smoke-kit-m1-w-s-cron-chromium-1-laptop.txt
+  /assets/index-Cj1NhuiO.js: 5183 byte, gzip9 2393 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-CJpui-us.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-SCwmeLEs.wasm: 258507 byte, gzip9 100503 byte
+somma_gzip9_byte: 160402
+somma_gzip9_senza_chunk_d_ingresso_byte: 158009
+
+== w-s-full (opt-level s, completo (giudicata)) ==
+file_grezzo: risultati/smoke-kit-m1-w-s-full-chromium-1-laptop.txt
+  /assets/index-V1EqFuop.js: 5183 byte, gzip9 2394 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-DlXfpdgP.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-Cm6mXC1O.wasm: 1662352 byte, gzip9 607435 byte
+somma_gzip9_byte: 667335
+somma_gzip9_senza_chunk_d_ingresso_byte: 664941
+m1: FALLITA (667335 contro 614400; senza chunk d'ingresso 664941)
+
+== w-o3-full (opt-level 3, completo) ==
+file_grezzo: risultati/smoke-kit-m1-w-o3-full-chromium-1-laptop.txt
+  /assets/index-CPGOMw8t.js: 5183 byte, gzip9 2395 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-B1xDoD1P.js: 245998 byte, gzip9 57505 byte
+  /assets/validator.wasm32-wasip1-DpGPknau.wasm: 2021574 byte, gzip9 700687 byte
+somma_gzip9_byte: 760587
+somma_gzip9_senza_chunk_d_ingresso_byte: 758192
+
+== w-z-full (opt-level z, completo) ==
+file_grezzo: risultati/smoke-kit-m1-w-z-full-chromium-1-laptop.txt
+  /assets/index-99UD-rMZ.js: 5183 byte, gzip9 2396 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-DN49uYCq.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-DkV1M620.wasm: 1482019 byte, gzip9 544178 byte
+somma_gzip9_byte: 604080
+somma_gzip9_senza_chunk_d_ingresso_byte: 601684

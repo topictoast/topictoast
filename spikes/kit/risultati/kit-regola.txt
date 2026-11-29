@@ -1,0 +1,80 @@
+Regole di lettura dello spike S-4 (kit nel browser), scritte il 2026-11-29 prima di ogni corsa misurata.
+Fonte: spikes/kit/PIANO.md, sezioni 3 e 5; soglie di Marco nel memlog dell'architettura, voce 203.
+Dopo la prima corsa misurata queste regole e le soglie non cambiano. Una modifica prima della prima
+corsa misurata si aggiunge in fondo con la data e il motivo.
+
+Browser: chromium (Chromium 158), chrome (Google Chrome 158), firefox (Firefox 160), webkit
+(MiniBrowser di WebKitGTK 2.54.3, parente di Safari, mai «Safari»). Safari macOS, Safari iOS e
+Chrome Android: non misurati.
+
+Validità di una corsa (tutte vere, scritte nel file grezzo, altrimenti la corsa non vale e si ripete;
+una corsa non valida non conta né come superata né come fallita):
+- portatile alimentato dalla rete (/sys/class/power_supply/*/online = 1 per l'alimentatore);
+- carico medio di 1 minuto < 2,0 all'inizio, nessun processo rustc, cargo, napi o vite in corsa;
+- registrati governatore della CPU e i cinque processi con più CPU;
+- sha256 del .wasm e dei chunk JS uguale a quello scritto in testa a risultati/kit-binari.txt;
+- intestazioni di risposta registrate per ogni richiesta, mai COOP né COEP;
+- versione del browser e ora UTC registrate.
+
+K1. Una corsa per browser supera se: crossOriginIsolated è false; 0 costruzioni di Worker e 0 di
+SharedArrayBuffer contate dall'involucro installato prima dell'import; il validatore restituisce un
+esito per ogni documento del corpus. Riga superata = 3 corse valide su 3 superate, per browser.
+
+K2. Per ogni documento del corpus, il JSON restituito nel browser è identico byte per byte al file
+atteso del modulo nativo in Node (risultati/kit-atteso/), committato prima delle corse. Un trap del
+wasm, un'eccezione o un esito mancante contano come differenza. Riga superata = 0 differenze in 3
+corse su 3, per browser e per variante di stack. La variante giudicata è quella della build
+giudicata (sezione 1, punto 3 del piano); le altre si riportano.
+
+K3. CSP inviata come intestazione: default-src 'none'; script-src 'self' 'wasm-unsafe-eval';
+connect-src 'self' http://127.0.0.1:<porta del motore>. Una corsa supera se: il validatore dà il
+primo esito; la fetch verso l'origine del motore riceve 200; le uniche violazioni registrate sono
+(a) script-src con blocked "eval" e sorgente in @emnapi/runtime, (b) img-src per /favicon.ico.
+Ogni altra violazione fa fallire la corsa. Riga superata = 3 su 3, per browser.
+
+K4. Stessa CSP senza 'wasm-unsafe-eval'. Una corsa supera se l'errore arriva come promessa
+rifiutata catturata dalla pagina, la pagina invia ancora il risultato al server e il testo esatto
+dell'errore è nel file grezzo. Riga superata = 3 su 3, per browser.
+
+K5. Build di produzione di Vite dell'app ospite con le impostazioni predefinite (nessuna mappa dei
+sorgenti). Si contano con grep -a -i -c, sui file e sui loro nomi in dist/: «topictoast», il nome
+utente del portatile, «/home/». Riga superata = 0 occorrenze di ciascuna. Con le mappe dei sorgenti
+accese le occorrenze si riportano, senza soglia.
+
+K6. Varianti: caricamento (asyncInit vero con Vite, istanza sincrona, bundle ESM preconfezionato
+senza bundler) e stack (64.000.000 byte, 8 MiB, 1 MiB). Per ogni coppia browser e variante si
+riporta se carica e se supera K2. Nessuna soglia.
+
+M1. Somma dei byte di gzip -9 di ogni chunk JS e del .wasm che la pagina dell'app ospite carica per
+validare (elenco dei file dalle richieste registrate dal server), sulla build giudicata con il
+prototipo completo. Supera se ≤ 600 KB = 614.400 byte. Base, + jq e + cron, e le build con
+opt-level 3 e "z", si riportano accanto. M1 non dipende dal browser: si misura una volta e si
+ripete su 3 build pulite, che devono dare lo stesso sha256; se no, vale la più grande.
+
+M2. Campione = un processo del browser nuovo con un profilo nuovo e cache disattivata
+(Cache-Control: no-store); tempo da performance.now() subito prima dell'import dinamico del
+caricatore al ritorno del primo esito di validazione del documento piccolo del corpus. 10 campioni
+per corsa. Una corsa supera se la mediana dei 10 campioni (media del 5° e del 6° in ordine) è
+≤ 100 ms. Riga superata = 3 corse su 3, per browser. Si riportano anche minimo e massimo e la
+risoluzione del timer osservata.
+
+M3. Dopo il primo esito, 10 validazioni di riscaldamento, poi 100 del documento piccolo e 100 di
+quello da 500 task. Si riportano mediana e p99 per campione e il tempo totale delle 100 diviso 100.
+Nessuna soglia.
+
+M4. buffer.byteLength della memoria del wasm dopo il primo esito e dopo il corpus, per variante di
+stack. Nessuna soglia.
+
+Etichette delle cause: «misurata», «ipotesi», «osservata senza file grezzo», «fuori dalle regole».
+
+Modifica del 2026-11-29, prima di ogni corsa misurata (decisioni di Marco in chat, memlog
+dell'architettura, voci 205-206):
+1. M1: la soglia passa da 600 KB a 800 KB = 819.200 byte. Marco l'ha decisa dopo aver visto la prova
+   di fumo (risultati/smoke-kit-m1-laptop.txt: 667.335 byte con la build giudicata e il prototipo
+   completo). È una soglia scelta guardando quel numero, e l'ADR lo dice.
+2. Validità, processi: contano solo i processi rustc, cargo, napi e vite dello spike, cioè con la
+   cartella di lavoro dentro lo spike. Gli altri (per esempio il server di sviluppo di un altro
+   progetto) si registrano per PID e nome e non rendono la corsa non valida; decide il carico medio
+   sotto 2,0.
+3. Validità, alimentazione: su questa macchina /sys/class/power_supply non ha voci (nessuna
+   batteria). Il campo si scrive «n/d» e non rende la corsa non valida.

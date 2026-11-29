@@ -1,0 +1,1 @@
+{"document":{"dsl":"1.0.0","namespace":"example","name":"corpus","version":"1.0.0"},"input":{"schema":{"format":"json","document":{"type":"object","properties":{"p":{"oneOf":[{"type":"string"}]},"q":{"anyOf":[]},"r":{"allOf":[]},"s":{"if":{},"then":{}}}}}},"do":[{"a":{"set":{}}}]}

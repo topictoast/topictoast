@@ -1,0 +1,34 @@
+caso: B
+browser: webkit
+versione: WebKitGTK 2.54.3 (MiniBrowser)
+csp (intestazione inviata): default-src 'none'; script-src 'self'; connect-src 'self'
+coop/coep inviati: no
+
+richieste e intestazioni di risposta:
+GET / -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+GET /assets/index-w_8i8WpP.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasip1-browser-C4tjy5G0.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+GET /assets/kitsmoke.wasm32-wasip1-C6KYaI-C.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+
+risultato (JSON della pagina):
+{
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+  "crossOriginIsolated": false,
+  "ok": false,
+  "error": "CompileError: Refused to create a WebAssembly object because 'unsafe-eval' or 'wasm-unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".\n (evaluating 'A(e,t)')",
+  "violations": [
+    {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:43087/favicon.ico",
+      "sample": ""
+    },
+    {
+      "directive": "script-src",
+      "blocked": "eval",
+      "sample": ""
+    }
+  ],
+  "timings": {},
+  "validate": null,
+  "errors": []
+}

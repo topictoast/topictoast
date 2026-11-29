@@ -1,0 +1,9 @@
+node_modules
+target
+dist
+build
+*.node
+*.wasm
+# Il pacchetto locale tiene in git solo il suo package.json: il resto lo copia build-host.sh.
+pkg/*
+!pkg/package.json

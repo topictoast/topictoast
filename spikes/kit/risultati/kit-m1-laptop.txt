@@ -1,0 +1,54 @@
+M1: peso gzip -9 dei file che la pagina ospite carica per validare (regole: risultati/kit-regola.txt)
+utc: 2026-11-29T19:40:30.742Z
+prova_di_fumo: no
+soglia_byte: 819200 (800 KB come 819.200 byte, soglia di Marco modificata il 2026-11-29)
+fonte dell'elenco: richieste GET con risposta 200 registrate dal server nei file grezzi kit-m1-<variante>-chromium-1
+
+== w-s-base (opt-level s, base) ==
+file_grezzo: risultati/kit-m1-w-s-base-chromium-1-laptop.txt
+  /assets/index-BqN4cakk.js: 5183 byte, gzip9 2395 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-tSz_ASzx.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-C67x0wS_.wasm: 229474 byte, gzip9 88436 byte
+somma_gzip9_byte: 148337
+somma_gzip9_senza_chunk_d_ingresso_byte: 145942
+
+== w-s-jq (opt-level s, +jq) ==
+file_grezzo: risultati/kit-m1-w-s-jq-chromium-1-laptop.txt
+  /assets/index-Dd6-7Moa.js: 5183 byte, gzip9 2394 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-Bi2rNvDt.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-CINxhauI.wasm: 1634718 byte, gzip9 596521 byte
+somma_gzip9_byte: 656421
+somma_gzip9_senza_chunk_d_ingresso_byte: 654027
+
+== w-s-cron (opt-level s, +cron) ==
+file_grezzo: risultati/kit-m1-w-s-cron-chromium-1-laptop.txt
+  /assets/index-C44coxnO.js: 5183 byte, gzip9 2394 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-Dtg922ku.js: 245998 byte, gzip9 57507 byte
+  /assets/validator.wasm32-wasip1-BqWZoNW4.wasm: 258716 byte, gzip9 100579 byte
+somma_gzip9_byte: 160480
+somma_gzip9_senza_chunk_d_ingresso_byte: 158086
+
+== w-s-full (opt-level s, completo (giudicata)) ==
+file_grezzo: risultati/kit-m1-w-s-full-chromium-1-laptop.txt
+  /assets/index-T0-7bdWe.js: 5183 byte, gzip9 2395 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-CmiMZiVU.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-CBoeSIfz.wasm: 1663199 byte, gzip9 607843 byte
+somma_gzip9_byte: 667744
+somma_gzip9_senza_chunk_d_ingresso_byte: 665349
+m1: SUPERATA (667744 contro 819200; senza chunk d'ingresso 665349)
+
+== w-o3-full (opt-level 3, completo) ==
+file_grezzo: risultati/kit-m1-w-o3-full-chromium-1-laptop.txt
+  /assets/index-BVbx2Niq.js: 5183 byte, gzip9 2394 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-BWgkjIo0.js: 245998 byte, gzip9 57507 byte
+  /assets/validator.wasm32-wasip1-Ck7KcKuB.wasm: 2021638 byte, gzip9 700723 byte
+somma_gzip9_byte: 760624
+somma_gzip9_senza_chunk_d_ingresso_byte: 758230
+
+== w-z-full (opt-level z, completo) ==
+file_grezzo: risultati/kit-m1-w-z-full-chromium-1-laptop.txt
+  /assets/index-9lh1HcaQ.js: 5183 byte, gzip9 2395 byte (chunk d'ingresso: pagina ospite e prova)
+  /assets/validator.wasip1-browser-EjMCVArd.js: 245998 byte, gzip9 57506 byte
+  /assets/validator.wasm32-wasip1-m0pkA7IK.wasm: 1481210 byte, gzip9 544386 byte
+somma_gzip9_byte: 604287
+somma_gzip9_senza_chunk_d_ingresso_byte: 601892

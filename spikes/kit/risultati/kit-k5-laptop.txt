@@ -1,0 +1,35 @@
+K5: nome nel bundle dell'ospite (regole: risultati/kit-regola.txt)
+utc: 2026-11-29T19:38:12Z
+prova_di_fumo: no
+nome_utente_cercato: white_sheep
+vite: vite/8.3.8 linux-x64 node-v26.13.1
+sha256_wasm: 670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8
+
+== impostazioni predefinite (senza mappe dei sorgenti): vale la soglia, 0 occorrenze ==
+cartella: dist/64m
+file (conteggio righe con corrispondenza, grep -a -i -c): topictoast | white_sheep | /home/
+  dist/64m/assets/index-T0-7bdWe.js: 0 | 0 | 0
+  dist/64m/assets/validator.wasip1-browser-CmiMZiVU.js: 0 | 0 | 0
+  dist/64m/assets/validator.wasm32-wasip1-CBoeSIfz.wasm: 0 | 0 | 0
+  dist/64m/index.html: 0 | 0 | 0
+  nomi dei file e delle cartelle: 0 | 0 | 0
+totale_nei_file: topictoast=0 white_sheep=0 /home/=0
+totale_nei_nomi: topictoast=0 white_sheep=0 /home/=0
+totale_generale: topictoast=0 white_sheep=0 /home/=0
+
+== con le mappe dei sorgenti accese (solo riportato, nessuna soglia) ==
+cartella: dist/64m-maps
+file (conteggio righe con corrispondenza, grep -a -i -c): topictoast | white_sheep | /home/
+  dist/64m-maps/assets/index-T0-7bdWe.js: 0 | 0 | 0
+  dist/64m-maps/assets/index-T0-7bdWe.js.map: 1 | 0 | 0
+  dist/64m-maps/assets/validator.wasip1-browser-CmiMZiVU.js: 0 | 0 | 0
+  dist/64m-maps/assets/validator.wasip1-browser-CmiMZiVU.js.map: 0 | 0 | 0
+  dist/64m-maps/assets/validator.wasm32-wasip1-CBoeSIfz.wasm: 0 | 0 | 0
+  dist/64m-maps/index.html: 0 | 0 | 0
+  nomi dei file e delle cartelle: 0 | 0 | 0
+totale_nei_file: topictoast=1 white_sheep=0 /home/=0
+totale_nei_nomi: topictoast=0 white_sheep=0 /home/=0
+totale_generale: topictoast=1 white_sheep=0 /home/=0
+
+== dove stanno le occorrenze (primi 5 contesti per file, con le mappe) ==
+  dist/64m-maps/assets/index-T0-7bdWe.js.map: m './harness.js';\n\nrun(() => import('@topictoast/validator'));\n"],"file":"index-T0-7bdW

@@ -1,0 +1,28 @@
+{
+  "name": "kit-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "napi": {
+    "binaryName": "validator",
+    "targets": [
+      "x86_64-unknown-linux-gnu",
+      "wasm32-wasip1"
+    ],
+    "wasm": {
+      "threadlessInitialMemory": 1024,
+      "browser": {
+        "asyncInit": true
+      }
+    }
+  },
+  "dependencies": {
+    "@emnapi/core": "2.0.0-beta.3",
+    "@emnapi/runtime": "2.0.0-beta.3",
+    "@napi-rs/cli": "3.10.12",
+    "@napi-rs/wasm-runtime": "1.2.7",
+    "@topictoast/validator": "file:pkg",
+    "emnapi": "2.0.0-beta.3",
+    "vite": "8.3.8"
+  }
+}

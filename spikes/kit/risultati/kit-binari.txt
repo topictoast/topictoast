@@ -1,0 +1,52 @@
+# binari congelati per le corse misurate dello spike S-4 (sha256sum, percorsi relativi a spikes/kit)
+# utc: 2026-11-29T19:38:04Z
+# rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+# vite: vite/8.3.8 linux-x64 node-v26.13.1
+1603e714a952542afb249f64d493caca41be4a9203922d4f5efc5b6933846194  dist/1m/assets/index-Cvk5Phv0.js
+ea029197d4b7f7a0b0b0833ba93cd20fb02c2ee597fc8791f36aca2f2af990ea  dist/1m/assets/validator.wasip1-browser-D1g6LLfw.js
+4e878277b947a8b2ee86a95671f09861feb055131d47f182a7a6bfa8bb8e0604  dist/1m/assets/validator.wasm32-wasip1-DeUGmiqW.wasm
+4e878277b947a8b2ee86a95671f09861feb055131d47f182a7a6bfa8bb8e0604  dist/1m-plain/assets/validator.wasm32-wasip1-DeUGmiqW.wasm
+f075234ace826eb330cb1abebc74cb99caf6d8644df3ca79abe5152423f54fdc  dist/1m-plain/harness.js
+4acfcb54e2f5d878b272e77807628c2d554f6ec177670c33494668e63d1b5229  dist/1m-plain/main-plain.js
+efc256b9bda21e19c8710e288755fbaf6fefa7c842cc269e1d6994923c0d991e  dist/1m-plain/validator.bundle.js
+d594c93bdd0b97a906bb3e389db1fac39aa1a6abac8b9891b8ebda9739d8b600  dist/1m-sync/assets/index-CZio8Z3h.js
+5ae793ff80626890bbd55d7e15ccdb5c641723f6c38b4abc912092bc1452de5f  dist/1m-sync/assets/validator.wasip1-browser-UWCcD9kN.js
+4e878277b947a8b2ee86a95671f09861feb055131d47f182a7a6bfa8bb8e0604  dist/1m-sync/assets/validator.wasm32-wasip1-DeUGmiqW.wasm
+4d83f41aaf9f1119a5321d5ac8ddc6976f331313deea5b0cd6f56bf98575943f  dist/64m/assets/index-T0-7bdWe.js
+ab82d2151ac4bdacf8dcaea4bf58366b90b774f837491f6d27442ae5f5ed741d  dist/64m/assets/validator.wasip1-browser-CmiMZiVU.js
+670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  dist/64m/assets/validator.wasm32-wasip1-CBoeSIfz.wasm
+670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  dist/64m-plain/assets/validator.wasm32-wasip1-CBoeSIfz.wasm
+f075234ace826eb330cb1abebc74cb99caf6d8644df3ca79abe5152423f54fdc  dist/64m-plain/harness.js
+4acfcb54e2f5d878b272e77807628c2d554f6ec177670c33494668e63d1b5229  dist/64m-plain/main-plain.js
+d93352e4446e3d6f2c10b9ac27fb667958795885886611c0d6d4eb90717432b1  dist/64m-plain/validator.bundle.js
+8f3ea0bcdacea0b43623ae3053af801fabc31304ddaab8129b3a6eae04666fb3  dist/64m-sync/assets/index-IZMzpeLW.js
+5845a2f9fb81b5d2bd6018e6a6ac9c076858971f5a48a4731a3f36911e82742e  dist/64m-sync/assets/validator.wasip1-browser-CAeL_PAn.js
+670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  dist/64m-sync/assets/validator.wasm32-wasip1-CBoeSIfz.wasm
+dc93cc40a0905d571550ae249e9c6550a12351667a09b94f6fc7f3e8f9a774d2  dist/8m/assets/index-CjmkMo2R.js
+5c4866295efdf7c74c596488a4a6c8133a278b602e68ab943bc8d59ba114b685  dist/8m/assets/validator.wasip1-browser-DDqnY7Qy.js
+40596cbe92e13ba06b4b4f0c79d68fa98261fdc0d684c8ffa73b3c7cd1e5675a  dist/8m/assets/validator.wasm32-wasip1-Dg4TnK6W.wasm
+40596cbe92e13ba06b4b4f0c79d68fa98261fdc0d684c8ffa73b3c7cd1e5675a  dist/8m-plain/assets/validator.wasm32-wasip1-Dg4TnK6W.wasm
+f075234ace826eb330cb1abebc74cb99caf6d8644df3ca79abe5152423f54fdc  dist/8m-plain/harness.js
+4acfcb54e2f5d878b272e77807628c2d554f6ec177670c33494668e63d1b5229  dist/8m-plain/main-plain.js
+6c015c64c4afc8d01981b56eba35cc453af17eed083e0c5632abd620a3f19d7c  dist/8m-plain/validator.bundle.js
+f35cbf9c238ad773da9497338796ec9b9bff9700c719a23c141112470694c6be  dist/8m-sync/assets/index-biRg-_Hw.js
+ab3b24621297e1343325374f62090a139eaae6dba1203d09b21b42215e484dce  dist/8m-sync/assets/validator.wasip1-browser-k5KFRRwn.js
+40596cbe92e13ba06b4b4f0c79d68fa98261fdc0d684c8ffa73b3c7cd1e5675a  dist/8m-sync/assets/validator.wasm32-wasip1-Dg4TnK6W.wasm
+3e8337f72db2dc07f6f1a83100da024f063954c600701aaa063e22d8c10acdda  dist/w-o3-full/assets/index-BVbx2Niq.js
+e5fa7ea879392a85f14e5c61d806268f23a40be8e4432352dc0adfbdf40e00ba  dist/w-o3-full/assets/validator.wasip1-browser-BWgkjIo0.js
+50a262c9d98e9bbbef2f937e37404c7e145c2c1087f55089e48040520c9ea155  dist/w-o3-full/assets/validator.wasm32-wasip1-Ck7KcKuB.wasm
+7ea22e6e8f6f911ff7369f808f60d8f834f5f665b25b82b72ffc20313a78452b  dist/w-s-base/assets/index-BqN4cakk.js
+760a36b7125aaf4323ff96cd1ea038a3131e774167854c37de52976cc7b6c6ed  dist/w-s-base/assets/validator.wasip1-browser-tSz_ASzx.js
+3a13b93e48b026a50c5e37143a29ce5a73327cb48e26ffaea5a6442677717c45  dist/w-s-base/assets/validator.wasm32-wasip1-C67x0wS_.wasm
+bbd3ab937b16493f094ff2b3383035969ec0424c86690bef65f9658862ac49dd  dist/w-s-cron/assets/index-C44coxnO.js
+ac9546d6ac6e1222165edff021bd0a60ca268dbaa9de5d44758b515a5b1ac4c1  dist/w-s-cron/assets/validator.wasip1-browser-Dtg922ku.js
+c88c6511966435d94f3248a937de61f1901af1c44c5cffce33cf43c3f2d81222  dist/w-s-cron/assets/validator.wasm32-wasip1-BqWZoNW4.wasm
+4d83f41aaf9f1119a5321d5ac8ddc6976f331313deea5b0cd6f56bf98575943f  dist/w-s-full/assets/index-T0-7bdWe.js
+ab82d2151ac4bdacf8dcaea4bf58366b90b774f837491f6d27442ae5f5ed741d  dist/w-s-full/assets/validator.wasip1-browser-CmiMZiVU.js
+670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8  dist/w-s-full/assets/validator.wasm32-wasip1-CBoeSIfz.wasm
+464ea67d594786fd0dae2a75a2677273f4fc5217ae7937505ee273f9ca65403d  dist/w-s-jq/assets/index-Dd6-7Moa.js
+2f2064ce4789bf835669e42787fb8639aadd69967ac8a91e3be515e572fbcbef  dist/w-s-jq/assets/validator.wasip1-browser-Bi2rNvDt.js
+c33fb88d0d7a002a3ded408a3431c9d6373d29119e5bcd0aa5b46835484a4a5d  dist/w-s-jq/assets/validator.wasm32-wasip1-CINxhauI.wasm
+e73c73920a1468086f65756e2b1374471a55bf27a5174095916a13847fb2cd38  dist/w-z-full/assets/index-9lh1HcaQ.js
+534b7c6660d2ed6709b2c092496d47bd660bb55609752db33965af8ab9e07bc9  dist/w-z-full/assets/validator.wasip1-browser-EjMCVArd.js
+723836e6d1e0a9b59e756f9b34430cb476e3c66c6e082c694f46e8ee39a5f40a  dist/w-z-full/assets/validator.wasm32-wasip1-m0pkA7IK.wasm

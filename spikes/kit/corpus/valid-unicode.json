@@ -1,0 +1,1 @@
+{"document":{"dsl":"1.0.0","namespace":"example","name":"corpus","version":"1.0.0"},"do":[{"caffè☕":{"set":{"saluto":"${ \"perché 世界 🌍\" }","testo":"àèéìòù — «virgolette» — 日本語 — ñ"}}},{"cittá-ß":{"set":{"x":"${ \"naïve\" | ascii_downcase }"}}}]}

@@ -1,0 +1,184 @@
+layout wasm delle varianti (PIANO sezione 1, punto 6); letto con wasm-layout.mjs
+utc: 2026-11-29T20:09:59Z
+prova_di_fumo: no
+nota: stack del .wasm = valore iniziale del primo global definito (puntatore dello stack, i32.const); memoria = import env.memory
+
+== variante 64m ==
+nome: 64m
+opt_level: s
+feature: full
+stack_richiesto: default (KIT_STACK_SIZE=non impostata)
+memoria_iniziale_nel_caricatore_pagine: 983
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/64m/validator.wasm32-wasip1.wasm
+dimensione_byte: 1663199
+sha256: 670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 64000000
+memoria_importata: env.memory
+memoria_minimo_pagine: 983 (64421888 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 607872
+
+== variante 8m ==
+nome: 8m
+opt_level: s
+feature: full
+stack_richiesto: 8m (KIT_STACK_SIZE=8388608)
+memoria_iniziale_nel_caricatore_pagine: 135
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/8m/validator.wasm32-wasip1.wasm
+dimensione_byte: 1663199
+sha256: 40596cbe92e13ba06b4b4f0c79d68fa98261fdc0d684c8ffa73b3c7cd1e5675a
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 8388608
+memoria_importata: env.memory
+memoria_minimo_pagine: 135 (8847360 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 607258
+
+== variante 1m ==
+nome: 1m
+opt_level: s
+feature: full
+stack_richiesto: 1m (KIT_STACK_SIZE=1048576)
+memoria_iniziale_nel_caricatore_pagine: 23
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/1m/validator.wasm32-wasip1.wasm
+dimensione_byte: 1661638
+sha256: 4e878277b947a8b2ee86a95671f09861feb055131d47f182a7a6bfa8bb8e0604
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 1048576
+memoria_importata: env.memory
+memoria_minimo_pagine: 23 (1507328 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 607336
+
+== variante w-s-base ==
+nome: w-s-base
+opt_level: s
+feature: base
+stack_richiesto: default (KIT_STACK_SIZE=non impostata)
+memoria_iniziale_nel_caricatore_pagine: 977
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/w-s-base/validator.wasm32-wasip1.wasm
+dimensione_byte: 229474
+sha256: 3a13b93e48b026a50c5e37143a29ce5a73327cb48e26ffaea5a6442677717c45
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 64000000
+memoria_importata: env.memory
+memoria_minimo_pagine: 977 (64028672 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 88465
+
+== variante w-s-jq ==
+nome: w-s-jq
+opt_level: s
+feature: jq
+stack_richiesto: default (KIT_STACK_SIZE=non impostata)
+memoria_iniziale_nel_caricatore_pagine: 983
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/w-s-jq/validator.wasm32-wasip1.wasm
+dimensione_byte: 1634718
+sha256: c33fb88d0d7a002a3ded408a3431c9d6373d29119e5bcd0aa5b46835484a4a5d
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 64000000
+memoria_importata: env.memory
+memoria_minimo_pagine: 983 (64421888 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 596550
+
+== variante w-s-cron ==
+nome: w-s-cron
+opt_level: s
+feature: cron
+stack_richiesto: default (KIT_STACK_SIZE=non impostata)
+memoria_iniziale_nel_caricatore_pagine: 978
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/w-s-cron/validator.wasm32-wasip1.wasm
+dimensione_byte: 258716
+sha256: c88c6511966435d94f3248a937de61f1901af1c44c5cffce33cf43c3f2d81222
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 64000000
+memoria_importata: env.memory
+memoria_minimo_pagine: 978 (64094208 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 100608
+
+== variante w-s-full ==
+nome: w-s-full
+opt_level: s
+feature: full
+stack_richiesto: default (KIT_STACK_SIZE=non impostata)
+memoria_iniziale_nel_caricatore_pagine: 983
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/w-s-full/validator.wasm32-wasip1.wasm
+dimensione_byte: 1663199
+sha256: 670ced55257d0cd16837f5b8ee461538e2c97036fa7b992ae88af38e9febc6b8
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 64000000
+memoria_importata: env.memory
+memoria_minimo_pagine: 983 (64421888 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 607872
+
+== variante w-o3-full ==
+nome: w-o3-full
+opt_level: 3
+feature: full
+stack_richiesto: default (KIT_STACK_SIZE=non impostata)
+memoria_iniziale_nel_caricatore_pagine: 984
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/w-o3-full/validator.wasm32-wasip1.wasm
+dimensione_byte: 2021638
+sha256: 50a262c9d98e9bbbef2f937e37404c7e145c2c1087f55089e48040520c9ea155
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 64000000
+memoria_importata: env.memory
+memoria_minimo_pagine: 984 (64487424 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 700752
+
+== variante w-z-full ==
+nome: w-z-full
+opt_level: z
+feature: full
+stack_richiesto: default (KIT_STACK_SIZE=non impostata)
+memoria_iniziale_nel_caricatore_pagine: 983
+caricatore: asincrono
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustflags: --remap-path-prefix=/home/white_sheep=/h --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast=/r --remap-path-prefix=/home/white_sheep/Progetti/topictoast/topictoast/.claude/worktrees/agent-a383c2aa700644c59=/r --remap-path-prefix=/home/white_sheep/.cargo/registry/src=/c --remap-path-prefix=/home/white_sheep/.rustup=/u --remap-path-prefix=/home/white_sheep/.cache/cargo-target=/t
+file: build/w-z-full/validator.wasm32-wasip1.wasm
+dimensione_byte: 1481210
+sha256: 723836e6d1e0a9b59e756f9b34430cb476e3c66c6e082c694f46e8ee39a5f40a
+global_importati: 0
+primo_global_definito_stack_pointer_iniziale: 64000000
+memoria_importata: env.memory
+memoria_minimo_pagine: 983 (64421888 byte)
+memoria_massimo_pagine: 65536 (4294967296 byte)
+memoria_condivisa: false
+gzip9_wasm_byte: 544415

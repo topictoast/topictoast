@@ -1,0 +1,50 @@
+riga: m1-w-s-cron
+browser: chromium
+versione_browser: Chromium 158.0.8127.36 Arch Linux
+corsa: 1
+prova_di_fumo: si
+utc: 2026-11-29T19:22:17Z
+dist_servita: dist/w-s-cron
+lanci_nella_corsa: 1
+== validita della corsa ==
+alimentazione_rete: n/d (nessuna voce con «online» in /sys/class/power_supply: l'alimentazione non si può verificare qui)
+carico_medio_1min: 1.57 (soglia < 2.0)
+processi_rustc_cargo_napi_vite: 966318 node-MainThread;966327 esbuild;
+governatore_cpu: powersave 
+cinque_processi_piu_pesanti_cpu:
+      PID %CPU COMMAND
+   961932  7.1 typesense-serve
+     6330  5.3 firefox
+  1629513  3.8 htop
+     6166  1.5 gnome-shell
+    10576  1.5 Isolated Web Co
+sha256_js_wasm_serviti:
+  2d5c0d9f8669411c812a9ad4677355ec95464026b7fd3afdc49924730c147f24  dist/w-s-cron/assets/index-Cj1NhuiO.js
+  e69b5af1fe6b5de9f5d3efe23249555fcc38ddd566a011e6d998bd93bd684d04  dist/w-s-cron/assets/validator.wasip1-browser-CJpui-us.js
+  1f0c4a8298c2c800a9b1ae3494274ecc6f4bb1df1bf0ccf7e847684cb72ecfe6  dist/w-s-cron/assets/validator.wasm32-wasip1-SCwmeLEs.wasm
+kit-binari: risultati/kit-binari.txt assente (corsa di prova: nessun confronto)
+corsa_valida: no ( processi_vietati_in_corsa;)
+
+##### lancio 1 di 1 #####
+
+=== server ===
+csp_inviata: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+coop_coep_inviati: no
+richieste e intestazioni di risposta:
+PAGINA GET /?m2=1 -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/html; charset=utf-8"}
+PAGINA GET /assets/index-Cj1NhuiO.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /corpus/context.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /corpus/valid-small.json -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/json"}
+PAGINA GET /assets/validator.wasip1-browser-CJpui-us.js -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"text/javascript; charset=utf-8"}
+PAGINA GET /assets/validator.wasm32-wasip1-SCwmeLEs.wasm -> 200 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store","Content-Type":"application/wasm"}
+PAGINA POST /result -> 204 {"Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'","Cache-Control":"no-store"}
+risultato-json: {"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","url":"http://127.0.0.1:45677/?m2=1","crossOriginIsolated":false,"typeofSharedArrayBuffer":"undefined","typeofWorker":"function","params":{"m2":"1"},"firstOut":"{\"errors\":[]}","m2":{"importMs":18.800000071525574,"firstResultMs":21.200000047683716,"validateMs":2.399999976158142},"ok":true,"timerResolutionMs":0.09999990463256836,"counts":{"worker":0,"sharedArrayBuffer":0},"violations":[{"directive":"script-src","effectiveDirective":"script-src","blocked":"eval","sourceFile":"http://127.0.0.1:45677/assets/validator.wasip1-browser-CJpui-us.js","line":5,"column":104250,"sample":"","disposition":"enforce"}],"pageErrors":[]}
+
+=== riepilogo ===
+riepilogo_lanci_con_risultato: 1 di 1
+riepilogo_crossOriginIsolated: false
+riepilogo_typeof_SharedArrayBuffer: undefined
+riepilogo_coop_coep_inviati: no
+riepilogo_errori_pagina: nessuno
+riepilogo_risoluzione_timer_ms: 0.1000
+riepilogo_violazione: ammessa: script-src eval, new Function in validator.wasip1-browser-CJpui-us.js:5:104250 (emnapi) | script-src eval 5:104250 (in 1 lanci)
