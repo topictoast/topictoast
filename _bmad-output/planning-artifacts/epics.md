@@ -1057,7 +1057,7 @@ reale; colori, testi e lingua si adattano alla piattaforma ospite.
 
 **FRs covered:** FR-27 (kit), FR-28 (kit), FR-39, FR-41, FR-44, FR-58, FR-59 (tab Log)
 **NFR:** NFR-7, NFR-9, NFR-16
-**Bloccata da:** ADR della validazione tramite il motore (S-4, accettata il 2026-11-29); browser supportati dal kit (domanda aperta della spine); skill del kit (AD-15); contratto pubblico del kit (AR-117); AR-104 (npm).
+**Bloccata da:** ADR della validazione tramite il motore (S-4, accettata il 2026-11-29); skill del kit (AD-15); contratto pubblico del kit (AR-117); AR-104 (npm).
 **Note:** chiude UJ-1 (incorporare i componenti React).
 
 ### Epic 7: Linguaggio OWS completo e chiamate HTTP
@@ -2707,8 +2707,8 @@ workflow, li lancia con un modulo generato dallo schema di input e segue le esec
 reale; colori, testi e lingua si adattano alla piattaforma ospite.
 
 Prima della storia 6.1: ADR della validazione tramite il motore (sostituisce quella del validatore
-nel browser), browser supportati dal kit (domanda aperta della spine: flussi Playwright su WebKit e
-una prova su un dispositivo vero), skill del kit scritta (AD-15), contratto pubblico del kit
+nel browser), flussi Playwright su WebKit e su Chromium in versione mobile pronti (Marco: bastano,
+senza un dispositivo vero), skill del kit scritta (AD-15), contratto pubblico del kit
 (AR-117: credenziale scaduta, eventi verso l'ospite, idempotenza dei lanci, dizionario dei codici,
 cambio di tenant, nomi neutri, `peerDependencies` di React), distribuzione npm (AR-104). I
 componenti condivisi con la dashboard stanno già in `packages/ui` (Epic 3).
