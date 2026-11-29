@@ -1,7 +1,8 @@
 # ADR: il validatore del kit nel browser (spike S-4)
 
 - Data: 2026-11-29
-- Stato: proposta
+- Approvata: da Marco in chat il 2026-11-29 (memlog dell'architettura, voce 209)
+- Stato: accettata
 - Registra: l'esito di S-4; aggiorna AD-11 e AD-19 della
   [spine](../architecture/architecture-topictoast-2026-11-20/ARCHITECTURE-SPINE.md) (Update a parte,
   id stabili); chiude le domande aperte della spine sulle soglie di peso e di avvio del kit e sul
