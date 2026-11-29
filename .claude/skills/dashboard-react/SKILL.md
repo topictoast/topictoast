@@ -92,13 +92,13 @@ disappears.
 - The flows are Gherkin scenarios in Italian in `dashboard/features/` (playwright-bdd), seen red
   first.
 - Closing: `npm run gate`, browser tests and screenshots green; the screenshots are compared with
-  the Penpot boards at 1280, 1440, 1920 px and 390/360 on phone.
+  the Figma frames at 1280, 1440, 1920 px and 390/360 on phone.
 
 ## 9. Design and dependencies
 
-- A new page is first drawn in Penpot (file "topictoast"), reusing the components and tokens
+- A new page is first drawn in Figma (file "topictoast"; Penpot is no longer used), reusing the components and tokens
   already built there; the user approves, then the code is written. Before creating or moving a
-  board, compute the bounding boxes of all the boards on the page and use a free spot.
+  frame, compute the bounding boxes of all the frames on the page and use a free spot.
 - Dependencies pinned to an exact version, published at least two weeks earlier; a new dependency
   only if the platform or a library already present is not enough, and if the spine does not say
   otherwise. Exception: a version that fixes a published vulnerability (RustSec, GHSA or CVE
