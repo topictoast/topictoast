@@ -9,7 +9,7 @@
 - Fonti: spine, sezione «S-4 — Kit nel browser»; `spikes/kit/PIANO.md`, `spikes/kit/risultati.md`,
   le regole di lettura `spikes/kit/risultati/kit-regola.txt` (con la modifica del 2026-11-29) e i
   file grezzi in `spikes/kit/risultati/`;
-  [memlog](../architecture/architecture-topictoast-2026-11-20/.memlog.md), voci 200-206
+  [memlog](../architecture/architecture-topictoast-2026-11-20/.memlog.md), voci 200-208
 
 ## Contesto
 
@@ -48,9 +48,13 @@ ogni corsa misurata.
    motore: niente `'unsafe-eval'`, niente `blob:`, niente `worker-src`. Una violazione di
    `script-src` per `eval` arriva comunque a ogni caricamento, dal rilevamento di `new Function` in
    `@emnapi/runtime`, catturato: la documentazione per l'integratore la nomina come attesa.
-4. **`'wasm-unsafe-eval'` negato.** Ogni browser rifiuta con un `CompileError` catturabile, con un
-   testo diverso per browser. Il nucleo JS lo riconosce per tipo, mai per testo, e
-   **[DA DECIDERE CON MARCO]** (vedi «Punti aperti»).
+4. **`'wasm-unsafe-eval'` negato: validazione tramite l'API (Marco, 2026-11-29).** Ogni browser
+   rifiuta con un `CompileError` catturabile, con un testo diverso per browser. Il nucleo JS lo
+   riconosce per tipo, mai per testo, e da quel momento valida tramite una **risorsa nuova di
+   validazione a secco dei documenti dei workflow**: valida senza salvare, è limitata al tenant
+   della credenziale, usa lo stesso validatore e dà gli stessi esiti, codici e percorsi compresi,
+   della validazione all'invio (FR-4). Ogni validazione costa un giro di rete; quanto spesso il
+   nucleo la chiama e con quale limite lo fissa la spec della storia.
 5. **Limiti di profondità prima del parser.** Il validatore controlla la profondità prima di
    passare il testo a `serde_json` o all'interprete jq e, oltre il limite, risponde con un codice
    di errore, mai con un crash. Il limite jq copre **ogni costrutto annidabile** (parentesi,
@@ -58,9 +62,10 @@ ogni corsa misurata.
    contava solo le parentesi, e a 10.000 livelli senza parentesi il nativo manda in crash Node
    (fuori dalle regole, misurata). I valori del prototipo (JSON 128, task 32, jq 64) sono un punto
    di partenza; li fissa la spec della prima storia del validatore.
-6. **Stack del wasm.** **[DA DECIDERE CON MARCO]**: lo stack fisso di napi-build 2.6.0
-   (64.000.000 byte, 64,5 MB di memoria lineare dopo il primo esito) si può ridurre con un
-   `-zstack-size` aggiunto da `build.rs` dopo quello di napi-build (`RUSTFLAGS` perde).
+6. **Stack del wasm: quello di napi-build (Marco, 2026-11-29).** Si tiene lo stack fisso di
+   napi-build 2.6.0, 64.000.000 byte: 64,5 MB di memoria lineare dopo il primo esito, nessuna
+   modifica alla build. Ridurlo resta possibile con un `-zstack-size` aggiunto da `build.rs` dopo
+   quello di napi-build (`RUSTFLAGS` perde): 9,0 MB con 8 MiB, 1,6 MB con 1 MiB, misurati.
 7. **Nessun nome nel bundle (FR-44).** La build del `.wasm` usa `--remap-path-prefix` per la home,
    il registro di Cargo e il repository, e `strip`; il nome del binario napi-rs non contiene
    «topictoast». Con queste regole la build di Vite dell'ospite non contiene «topictoast» né
@@ -81,7 +86,7 @@ ogni corsa misurata.
 | --- | --- | --- |
 | Gira sui browser elencati senza COOP/COEP | superato su Chromium, Chrome, Firefox, WebKitGTK; **non misurato** su Safari macOS, Safari iOS, Chrome Android | K1, `kit-k1k2-…` |
 | Regge una CSP restrittiva con `connect-src` verso il motore e `'wasm-unsafe-eval'` | superato, con una violazione innocua nota | K3 |
-| Comportamento con `'wasm-unsafe-eval'` negato | errore catturabile ovunque; comportamento del kit al punto 4 | K4 |
+| Comportamento con `'wasm-unsafe-eval'` negato | errore catturabile ovunque; il nucleo JS valida tramite l'API (punto 4) | K4 |
 | Esiti identici al nativo (FR-39) | superato: 0 differenze su 39 documenti in ogni corsa | K2 |
 | Bundle dell'ospite senza «topictoast» (FR-44) | superato | K5 |
 | Peso gzip con jq | 667.744 byte: oltre i 600 KB iniziali, sotto gli 800 KB di Marco | M1 |
@@ -101,9 +106,10 @@ di due settimane portati alla versione precedente.
 - **Funzionalità.** Una sola implementazione del validatore per motore, SDK, editor e nucleo JS,
   con esiti identici misurati; nessun requisito di isolamento cross-origin per l'ospite; avvio di
   poche decine di millisecondi su un computer.
-- **Costi.** Circa 650 KB gzip scaricati alla prima validazione, quasi tutti per jq; una dipendenza
-  pre-release (emnapi 2.0.0-beta.3); una CSP che l'ospite deve aprire a `'wasm-unsafe-eval'`; una
-  violazione CSP innocua a ogni caricamento.
+- **Costi.** Circa 650 KB gzip scaricati alla prima validazione, quasi tutti per jq; 64,5 MB di
+  memoria lineare per pagina con lo stack di napi-build; una dipendenza pre-release (emnapi
+  2.0.0-beta.3); una CSP che l'ospite deve aprire a `'wasm-unsafe-eval'`, altrimenti un giro di rete
+  per validazione; una risorsa in più nell'API; una violazione CSP innocua a ogni caricamento.
 - **Manutenzione.** Nessun `wasm-bindgen` e nessun secondo validatore in TypeScript; lo stack si
   regola in `build.rs` finché napi-build lo tiene fisso; i limiti di profondità vanno tenuti
   completi a ogni costrutto nuovo di jq.
@@ -115,19 +121,24 @@ di due settimane portati alla versione precedente.
 - **Validatore in TypeScript per il browser:** due implementazioni ed esiti che divergono, contro
   FR-39.
 - **Validazione solo tramite l'API:** un giro di rete per ogni modifica nell'editor e nessuna
-  validazione senza connessione; resta al più un ripiego (punto 4).
+  validazione senza connessione; resta il ripiego quando il wasm è vietato (punto 4).
+- **Con il wasm vietato, solo un codice di C-7 e la validazione all'invio:** nessuna API nuova, ma
+  l'editor resterebbe senza validazione dal vivo sulle pagine con una CSP che vieta il wasm. Era
+  la proposta; Marco ha scelto il ripiego sull'API.
+- **Stack ridotto a 8 MiB o 1 MiB:** meno memoria iniziale (9,0 o 1,6 MB contro 64,5), una riga in
+  `build.rs`; con 1 MiB, 1.000 `if` annidati vanno in crash. Era la proposta (8 MiB); Marco ha
+  scelto lo stack di napi-build.
 - **Soglia di peso ferma a 600 KB:** avrebbe registrato il peso come fallito; Marco ha scelto di
   alzarla dopo la prova di fumo.
 
 ## Punti aperti e limiti
 
-- **Punto 4, `'wasm-unsafe-eval'` negato, da decidere:** (a) il nucleo JS segnala un codice di C-7
-  («validatore non disponibile») e la validazione avviene solo all'invio (FR-4), senza API nuova;
-  (b) il nucleo JS ripiega su una risorsa di validazione a secco dei documenti dei workflow, che
-  oggi non esiste: aggiunge una risorsa all'API e un giro di rete per validazione.
-- **Punto 6, stack, da decidere:** 64.000.000 byte di napi-build (64,5 MB di memoria), 8 MiB
-  (9,0 MB) o 1 MiB (1,6 MB). Con 1 MiB, 1.000 `if` annidati vanno in crash (fuori dalle regole);
-  con 8 MiB e 64 MB no. Ogni scelta vale solo con il limite jq completo del punto 5.
+- **Risorsa di validazione a secco:** nome, forma e limite di frequenza, e quanto spesso il nucleo
+  JS la chiama dall'editor (a ogni modifica o dopo una pausa), li fissa la spec della storia del
+  nucleo JS che valida.
+- **Stack di napi-build:** 64,5 MB di memoria iniziale per pagina; vale solo con il limite jq
+  completo del punto 5 (a 10.000 livelli anche lo stack da 64 MB finisce lo stack nativo del motore
+  JS, fuori dalle regole).
 - **Browser non misurati:** Safari macOS, Safari iOS e Chrome Android. Il caso più stretto è iOS
   con la memoria iniziale di 64,5 MB (ipotesi). Si misurano su dispositivi veri prima della prima
   storia del kit che arriva all'utente.
@@ -143,10 +154,13 @@ di due settimane portati alla versione precedente.
 ## Conseguenze
 
 - Update della spine: AD-11 (bersaglio confermato, caricamento, limiti di profondità, stack, nome
-  nel bundle) e AD-19 (CSP, violazione attesa, `'wasm-unsafe-eval'` negato); dialetto SQL in un crate
-  puro a parte (AD-13, albero dei crate, CLAUDE.md); S-4 chiuso, con i mancati; domande aperte chiuse
-  (soglie del kit, luogo del dialetto) e nuove (browser non misurati, elenco delle funzioni jq e
-  peso, ed eventualmente lo stack).
+  nel bundle, risorsa di validazione a secco), AD-12 (la risorsa nuova) e AD-19 (CSP, violazione
+  attesa, `'wasm-unsafe-eval'` negato); dialetto SQL in un crate puro a parte (AD-13, albero dei
+  crate, CLAUDE.md); S-4 chiuso, con i mancati; domande aperte chiuse (soglie del kit, luogo del
+  dialetto) e nuove (browser non misurati, elenco delle funzioni jq e peso, forma e frequenza della
+  validazione a secco).
+- PRD: FR-39 aggiunge il ripiego sull'API quando il wasm è vietato. Epiche: la storia del nucleo JS
+  che valida porta la risorsa di validazione a secco e il ripiego.
 - La spec della prima storia del validatore fissa i limiti di profondità completi; quella della
   prima storia che usa jq sceglie interprete ed elenco chiuso delle funzioni, anche sul peso.
 - La documentazione per l'integratore elenca la CSP necessaria e la violazione attesa.
