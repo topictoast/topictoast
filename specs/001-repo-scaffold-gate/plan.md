@@ -133,8 +133,15 @@ di `crates/engine`, perché solo lì Cargo dà il percorso del binario già cost
    fa fallire lo scenario: commit rosso. Poi `main`: commit verde.
 5. **Ambiente di sviluppo.** `compose.yaml` e `.env.example`; prova con le immagini (RustFS dopo il
    permesso di Marco).
-6. **Pre-push e documenti.** `cargo deny` nel pre-push; comando del lockfile in CLAUDE.md; glossario;
-   riga Stack e domanda aperta nella spine (con una riga nel memlog dell'architettura).
+6. **Pre-push e documenti.** `cargo deny` nel pre-push; glossario. In CLAUDE.md:
+   - la regola delle dipendenze dice che dopo ogni modifica alle dipendenze (anche un `cargo add`,
+     che risolve senza data limite) il lockfile si rigenera con il comando della data limite;
+   - l'elenco dei controlli del pre-push aggiunge avvisi e licenze, saltabili con `SKIP_AUDIT=1`;
+   - il prompt del subagente Sonnet aggiunge la stessa regola del lockfile.
+
+   Nella spine, fatto dalla sessione principale (non dal subagente) con `memlog.py` e poi
+   `lint_spine.py`: riga Stack di cargo-deny 0.21.0 e domanda aperta su seccomp per Iggy
+   nell'installazione vera, con scadenza la spec della storia del primo avvio.
 7. **Chiusura.** ponytail-review sul diff, gate, prove del quickstart, PR.
 
 ## Limiti noti (ponytail)

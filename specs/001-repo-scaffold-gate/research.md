@@ -21,7 +21,8 @@ fissata), «ipotesi» (da provare nel compito indicato).
   strumento); `cargo-deny` 0.20.2 (più vecchia; la 0.21.0 passa la regola delle due settimane dal
   2026-11-30 alle 14:28 UTC).
 - **Fonte:** letta (documentazione di cargo-deny al tag 0.21.0). Il comportamento si misura nel
-  compito 1.
+  compito 1, insieme al flag `--locked` (non nella parte di documentazione letta: si conferma con
+  `cargo deny --help`).
 - **Download:** il database degli avvisi viene da GitHub (`RustSec/advisory-db`, scaricato con git):
   circa 48 MB la prima volta (dimensione del repository), poi solo le novità a ogni push. Serve il
   permesso di Marco.
@@ -57,14 +58,20 @@ fissata), «ipotesi» (da provare nel compito indicato).
 ## R5. Test di purezza con `cargo tree`
 
 - **Decisione:** il test lancia, per ogni crate puro,
-  `cargo tree --locked --offline -p <crate> -e normal,build,dev --target all --prefix depth --format {p}`
+  `cargo tree --locked --offline -p <crate> -e normal,build,dev --prefix depth --format {p}`
   e passa l'output a una funzione pura che restituisce le violazioni. Profondità 1 = diretta, oltre =
   transitiva; una riga con il percorso tra parentesi è un crate del workspace. Regole: lista dei crate
   vietati per categoria (runtime async, client HTTP, driver di database); crate del workspace ammessi:
   `ows`, `protocol`, `stream-sql` nessuno, `domain` solo `ows`. `stream-sql` entra nel controllo quando
-  la sua cartella esiste.
+  la sua cartella esiste. Se `cargo tree` stesso fallisce, il test fallisce mostrando il suo errore.
 - **Misurata:** `cargo tree` lanciato da dentro `cargo test` funziona (0,07 s, nessun blocco su
-  lock); formato delle righe: `0engine v0.1.0 (/percorso)`, `1cucumber v0.23.0`.
+  lock); formato delle righe: `0engine v0.1.0 (/percorso)`, `1cucumber v0.23.0`. Con una cache di
+  Cargo riempita solo per la piattaforma dell'host (come dopo un `cargo test` da clone pulito),
+  `--offline --target all` fallisce («attempting to make an HTTP request, but --offline was
+  specified»), mentre senza `--target all` legge tutto il grafo dell'host. Quindi il controllo vale
+  per la piattaforma dell'host. Limite (ponytail): una dipendenza vietata presente solo su un'altra
+  piattaforma non si vede; i crate puri non hanno dipendenze per piattaforma, e la via d'uscita è
+  `--target all` senza `--offline` se un giorno ne avranno.
 - **Alternative scartate:** il crate `cargo_metadata` (una dipendenza e il JSON per lo stesso
   risultato); leggere `Cargo.lock` a mano (unione su tutte le feature: falsi positivi).
 

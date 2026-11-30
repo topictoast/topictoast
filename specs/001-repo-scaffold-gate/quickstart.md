@@ -61,16 +61,21 @@ storia dei commit mostra il commit con lo scenario rosso prima di quello che lo 
 cd <cartella di lavoro della storia>
 docker compose config >/dev/null; echo "senza .env, codice: $?"
 cp .env.example .env    # poi scrivere nel .env utenti e password scelti da chi sviluppa
-time docker compose up -d
-docker compose logs iggy | grep "server client listeners started"
-docker compose exec postgres pg_isready -h 127.0.0.1
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:19000/
+docker compose up -d
+start=$(date +%s)
+until docker compose logs iggy | grep -q "server client listeners started" \
+  && docker compose exec -T postgres pg_isready -q -h 127.0.0.1 \
+  && curl -s -o /dev/null http://127.0.0.1:19000/; do
+  [ $(( $(date +%s) - start )) -ge 120 ] && { echo "non pronti in 120 s"; break; }
+  sleep 2
+done
+echo "pronti in $(( $(date +%s) - start )) s"
 docker compose down
 ```
 
-Atteso: senza `.env` il comando si ferma nominando la prima variabile mancante; con il `.env` i tre
-servizi rispondono entro 2 minuti (Iggy scrive la riga di pronto, Postgres risponde
-`accepting connections`, RustFS risponde con un codice HTTP); `down` li ferma tutti. Contratto:
+Atteso: senza `.env` il comando si ferma nominando la prima variabile mancante; con il `.env` il
+ciclo stampa «pronti in N s» con N al massimo 120 (Iggy scrive la riga di pronto, Postgres accetta
+connessioni via TCP, RustFS risponde in HTTP); `down` li ferma tutti. Contratto:
 `contracts/dev-environment.md`.
 
 ## 6. Pre-push con avvisi e licenze (storia utente 5)
