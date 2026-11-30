@@ -1189,7 +1189,7 @@ così che ogni storia successiva parta da un gate verde con le regole di dipende
 
 **Rispetta:** AD-14, AD-15, AD-16; costituzione III e VIII
 **Requisiti:** AR-1…AR-6, AR-78, AR-80, AR-82; AR-110 (controlli nel pre-push)
-**Prova per l'utente:** da un clone pulito, `git config core.hooksPath .githooks`, poi il gate di CLAUDE.md passa e `docker compose up` avvia bus, Postgres e RustFS.
+**Prova per l'utente:** da un clone pulito, `git config core.hooksPath .githooks`, poi il gate di CLAUDE.md passa e, dopo aver creato il `.env` dall'esempio (chiarimenti del 2026-11-30), `docker compose up` avvia bus, Postgres e RustFS.
 **Docs utente:** nessuna (non è una funzione per chi usa topictoast).
 
 **Acceptance Criteria:**

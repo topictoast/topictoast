@@ -94,8 +94,8 @@ l'ambiente di sviluppo; i tre servizi partono e rispondono; fermarlo li ferma tu
    nelle versioni della spine, raggiungibili solo da `127.0.0.1`.
 2. **Dato** il file dell'ambiente di sviluppo, **Quando** lo si legge, **Allora** non contiene
    profili, politiche di riavvio né password.
-3. **Dato** un `.env` mancante o senza una variabile, **Quando** lo sviluppatore avvia l'ambiente,
-   **Allora** non parte nessun servizio e il messaggio nomina la variabile mancante.
+3. **Dato** un `.env` mancante o senza una credenziale, **Quando** lo sviluppatore avvia
+   l'ambiente, **Allora** non parte nessun servizio e il messaggio nomina la variabile mancante.
 
 ---
 
@@ -191,10 +191,11 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 - **FR-005**: Il gate di CLAUDE.md DEVE passare da un clone pulito con gli hook attivi.
 - **FR-006**: Il repository DEVE avere un solo file dell'ambiente di sviluppo che avvia insieme bus
   (Apache Iggy server-0.10.0, ADR del bus), Postgres 18.7 e RustFS 1.0.4 (versioni dello Stack
-  della spine), senza profili né politiche di riavvio. Utenti, password e porte vengono da un file
-  `.env` non committato (in `.gitignore`); il repository ha solo un esempio con i nomi delle
-  variabili e nessun valore usabile; una variabile mancante ferma l'avvio nominandola. I servizi
-  ascoltano solo su `127.0.0.1` (Marco, 2026-11-30).
+  della spine), senza profili né politiche di riavvio. Utenti e password vengono da un file `.env`
+  non committato (in `.gitignore`); il repository ha solo un esempio con i nomi delle variabili e
+  nessun valore usabile; una credenziale mancante ferma l'avvio nominandola (Marco, 2026-11-30).
+  I servizi ascoltano solo su `127.0.0.1`, su porte non predefinite scritte nel file
+  dell'ambiente, che il `.env` può cambiare.
 - **FR-007**: Il pre-push DEVE eseguire anche l'audit delle dipendenze Rust (AR-110) e fallire con
   una dipendenza che ha un avviso pubblicato di qualsiasi tipo: vulnerabilità, crate non più
   mantenuto, «unsound», versione ritirata (Marco, 2026-11-30).
