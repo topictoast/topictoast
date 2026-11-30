@@ -24,8 +24,8 @@ fissata), «ipotesi» (da provare nel compito indicato).
   compito 1, insieme al flag `--locked` (non nella parte di documentazione letta: si conferma con
   `cargo deny --help`).
 - **Download:** il database degli avvisi viene da GitHub (`RustSec/advisory-db`, scaricato con git):
-  circa 48 MB la prima volta (dimensione del repository), poi solo le novità a ogni push. Serve il
-  permesso di Marco.
+  circa 48 MB la prima volta (dimensione del repository), poi solo le novità a ogni push. Permesso
+  dato da Marco il 2026-11-30, anche per i push successivi.
 
 ## R2. Lockfile con la data limite
 
@@ -127,5 +127,5 @@ fissata), «ipotesi» (da provare nel compito indicato).
   qualsiasi servizio. Niente healthcheck né volumi dichiarati: non servono a questa storia.
 - **Misurata:** 18090, 15432 e 19000 sono libere su questa macchina; 3000, 3001, 8080 e 9000 sono
   occupate da altri progetti.
-- **Download:** `rustfs/rustfs:1.0.4` da Docker Hub, 109 MB compressi (amd64). Serve il permesso di
-  Marco.
+- **Download:** `rustfs/rustfs:1.0.4` da Docker Hub, 109 MB compressi (amd64). Permesso dato
+  da Marco il 2026-11-30.
