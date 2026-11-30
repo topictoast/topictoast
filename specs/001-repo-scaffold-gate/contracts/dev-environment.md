@@ -10,6 +10,8 @@ Lettore: chi sviluppa topictoast.
 | `postgres` | `postgres:18.7` | `POSTGRES_PORT` (15432) → 5432 | l'utente del `.env` è l'amministratore del contenitore |
 | `rustfs` | `rustfs/rustfs:1.0.4` | `RUSTFS_PORT` (19000) → 9000 | solo l'API S3; la console non si pubblica |
 
+- Nome del progetto fisso, `name: topictoast-dev`: cartella principale e worktree avviano lo stesso
+  progetto, non due sulle stesse porte.
 - Nessun profilo, nessuna politica di riavvio, nessuna password nel file.
 - Utenti e password vengono dal `.env` (variabili in `data-model.md`); se ne manca una, `docker
   compose` si ferma prima di avviare qualsiasi servizio e il messaggio nomina la variabile.

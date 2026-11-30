@@ -97,8 +97,8 @@ fissata), «ipotesi» (da provare nel compito indicato).
   `postgres:18.7` (pronto con un healthcheck `pg_isready -h 127.0.0.1`); password casuali da
   `/dev/urandom` a ogni esecuzione; porte dell'host casuali (due esecuzioni in parallelo non si
   scontrano); etichetta `topictoast.test=bdd`; contenitori rimossi in un hook `after` dello scenario.
-  Si prova `default-features = false` (nessun TLS verso il demone Docker su socket Unix); se non
-  compila, le feature predefinite.
+  Feature predefinite di testcontainers: sono l'insieme di pacchetti già controllato per le licenze;
+  toglierle dopo l'audit cambierebbe il grafo approvato (il TLS verso Docker resta inutilizzato).
 - **Ipotesi:** il server temporaneo dell'inizializzazione di Postgres ascolta solo sul socket, quindi
   il controllo via TCP non dà un falso pronto. Si prova nel compito degli scenari.
 
