@@ -23,6 +23,11 @@ AD-15 e AD-16 della spine e i principi III e VIII della costituzione.
 - D: Restano le tre regole proposte in conseguenza (password dei contenitori di prova generate a
   ogni esecuzione; avviso senza correzione ignorato solo con una voce committata approvata da
   Marco; test di purezza anche sulle dipendenze di sviluppo)? → R: sì, tutte e tre.
+- D (piano): Il bus nel contenitore richiede seccomp disattivato e memoria bloccabile senza limite:
+  cosa si usa in sviluppo e nei test? → R: seccomp disattivato solo per Iggy, solo sviluppo e test;
+  l'installazione vera è una domanda aperta.
+- D (piano): La regola delle due settimane vale anche per le dipendenze transitive? → R: sì, con il
+  lockfile risolto con una data limite.
 
 ## Scenari utente e prove *(obbligatorio)*
 
@@ -140,7 +145,8 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 
 1. **Dato** un push verso l'origine, **Quando** gira il pre-push, **Allora** esegue anche l'audit
    delle dipendenze Rust e fallisce se una dipendenza ha un avviso pubblicato di qualsiasi tipo
-   (vulnerabilità, crate non più mantenuto, «unsound», versione ritirata), nominandolo.
+   (vulnerabilità, crate non più mantenuto, «unsound», versione ritirata) o una licenza fuori dalla
+   lista della spine, nominandoli.
 2. **Dato** il repository dopo questa storia, **Quando** lo si ispeziona, **Allora** le cartelle
    create sono solo quelle decise per questa storia (vedi FR-010).
 
@@ -198,10 +204,16 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
   non committato (in `.gitignore`); il repository ha solo un esempio con i nomi delle variabili e
   nessun valore usabile; una credenziale mancante ferma l'avvio nominandola (Marco, 2026-11-30).
   I servizi ascoltano solo su `127.0.0.1`, su porte non predefinite scritte nel file
-  dell'ambiente, che il `.env` può cambiare.
+  dell'ambiente, che il `.env` può cambiare. Il contenitore del bus, e solo lui, gira con seccomp
+  disattivato e memoria bloccabile senza limite: Iggy 0.10 senza seccomp disattivato esce subito
+  («io_uring Permission Denied», misurato il 2026-11-30); vale per sviluppo e test (Marco,
+  2026-11-30), l'installazione vera si decide in una domanda aperta della spine.
 - **FR-007**: Il pre-push DEVE eseguire anche l'audit delle dipendenze Rust (AR-110) e fallire con
   una dipendenza che ha un avviso pubblicato di qualsiasi tipo: vulnerabilità, crate non più
-  mantenuto, «unsound», versione ritirata (Marco, 2026-11-30).
+  mantenuto, «unsound», versione ritirata (Marco, 2026-11-30). Lo stesso controllo verifica le
+  licenze di tutto il lockfile, dipendenze di sviluppo comprese, contro la lista della sezione Stack
+  della spine, che chiede licenze e avvisi in automatico nel pre-push con lo strumento fissato da
+  questa storia.
 - **FR-008**: Il repository DEVE avere l'impalcatura degli scenari BDD con cucumber-rs e uno scenario
   d'esempio in italiano (`# language: it`) che avvia bus e database reali con contenitori di prova e
   il binario del motore già costruito come processo, mai il motore dentro il test (AD-14). Le
@@ -215,7 +227,9 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 - **FR-011**: Ogni identificatore nuovo è in inglese e segue `docs/glossary.md`; commenti e
   rustdoc sono in italiano (costituzione VIII).
 - **FR-012**: Le dipendenze nuove sono fissate a una versione esatta pubblicata da almeno due
-  settimane, con licenze ammesse dalla sezione Stack della spine.
+  settimane, con licenze ammesse dalla sezione Stack della spine. La regola delle due settimane vale
+  anche per le dipendenze transitive: il lockfile si risolve con una data limite di oggi meno 14
+  giorni (Marco, 2026-11-30).
 
 ### Entità chiave
 
@@ -253,8 +267,9 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
   arriva con la storia dell'adattatore Postgres.
 - RustFS 1.0.4 non è presente sulla macchina (c'è solo una beta, che non lo sostituisce): il
   download chiede il permesso a Marco prima della prova dell'ambiente di sviluppo.
-- L'audit delle dipendenze usa uno strumento installato da crates.io a una versione fissata; il
-  suo database degli avvisi si aggiorna dalla rete al momento del pre-push.
+- L'audit delle dipendenze usa uno strumento installato da crates.io a una versione fissata
+  (cargo-deny, scelto nel piano perché copre avvisi e licenze); il suo database degli avvisi si
+  aggiorna da GitHub al momento del pre-push, con il permesso di Marco per il download.
 - Lo scenario d'esempio prova solo l'impalcatura: avvia i servizi e il binario, e controlla la
   versione stampata; i contratti veri dell'API arrivano con le storie successive.
 - Le immagini dei contenitori (bus, Postgres, RustFS) si scaricano con il permesso di Marco quando

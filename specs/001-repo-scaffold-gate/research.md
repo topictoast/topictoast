@@ -1,0 +1,124 @@
+# Ricerca: repository pronto con il gate verde
+
+Ogni voce dice da dove viene: «misurata» (provata il 2026-11-30 su questa macchina, con un
+workspace candidato fuori dal repository), «letta» (sorgente o documentazione alla versione
+fissata), «ipotesi» (da provare nel compito indicato).
+
+## R1. Strumento per avvisi e licenze: cargo-deny 0.21.0
+
+- **Decisione:** `cargo-deny =0.21.0`, installato da crates.io, eseguito dal pre-push come
+  `cargo deny --locked check advisories licenses`. Configurazione in `deny.toml`:
+  - `[advisories]`: `yanked = "deny"`, `unmaintained = "all"`, `unsound = "all"`; vulnerabilità e
+    notice sono sempre errori. Un'eccezione è una voce di `ignore` con `id` e `reason`, approvata da
+    Marco (spec, chiarimenti del 2026-11-30).
+  - `[licenses]`: `allow` = la lista della sezione Stack della spine; `include-dev = true`, perché il
+    perimetro della spine è tutto il lockfile; CC-BY-4.0 e PSF-2.0 fuori dalla lista globale: entrano
+    come eccezione per un singolo crate di sviluppo solo quando serve.
+- **Perché:** la sezione Stack della spine chiede licenze e avvisi controllati in automatico nel
+  pre-push, con lo strumento fissato dalla prima storia che aggiunge una dipendenza (questa). Uno
+  strumento copre entrambe le cose; l'eccezione ha un campo `reason`.
+- **Alternative scartate:** `cargo-audit` 0.23.0 (solo avvisi: per le licenze servirebbe un secondo
+  strumento); `cargo-deny` 0.20.2 (più vecchia; la 0.21.0 passa la regola delle due settimane dal
+  2026-11-30 alle 14:28 UTC).
+- **Fonte:** letta (documentazione di cargo-deny al tag 0.21.0). Il comportamento si misura nel
+  compito 1.
+- **Download:** il database degli avvisi viene da GitHub (`RustSec/advisory-db`, scaricato con git):
+  circa 48 MB la prima volta (dimensione del repository), poi solo le novità a ogni push. Serve il
+  permesso di Marco.
+
+## R2. Lockfile con la data limite
+
+- **Decisione:** `cargo +nightly -Z unstable-options generate-lockfile --publish-time <oggi meno 14
+  giorni, UTC>`; build e test con 1.99.1. Per una correzione di sicurezza più giovane di due
+  settimane: dopo la generazione, `cargo update -p <crate> --precise <versione>`, citando l'avviso nel
+  commit.
+- **Perché:** Marco ha esteso la regola delle due settimane alle dipendenze transitive (2026-11-30).
+- **Misurata:** lockfile candidato con 296 pacchetti del registro; `cargo +1.99.1 tree --locked` lo
+  legge. `cargo update` della nightly installata (2026-09-16) non ha `--publish-time`: a ogni
+  aggiornamento si rigenera tutto il lockfile.
+- **Alternativa scartata:** solo le dipendenze dirette (le transitive prenderebbero l'ultima versione
+  compatibile, vista solo dall'audit).
+
+## R3. Licenze del lockfile candidato
+
+- **Misurata:** 296 pacchetti su 296 hanno una licenza ammessa dalla Stack; le espressioni con `OR`
+  ne hanno sempre almeno una (per esempio `MIT OR Apache-2.0 OR LGPL-2.1-or-later`), quelle con `AND`
+  le hanno tutte (`Apache-2.0 AND ISC`, `MIT AND BSD-3-Clause`).
+
+## R4. Avvisi attesi al primo audit
+
+- **Ipotesi (dalla riga Stack di DataFusion):** `humantime 2.4.0` «non più mantenuto»
+  (RUSTSEC-2026-0542), portato da `cucumber 0.23.0`, dipendenza di sviluppo; con «tutti gli avvisi»
+  blocca il push finché Marco non approva l'eccezione.
+- **Misurata:** `chrono 0.4.45` è nel lockfile solo come dipendenza facoltativa di `serde_with`,
+  non attiva (`cargo tree -i chrono --target all -e all` non stampa nulla). Ipotesi: cargo-deny non lo
+  segnala. Si verifica nel compito 1.
+
+## R5. Test di purezza con `cargo tree`
+
+- **Decisione:** il test lancia, per ogni crate puro,
+  `cargo tree --locked --offline -p <crate> -e normal,build,dev --target all --prefix depth --format {p}`
+  e passa l'output a una funzione pura che restituisce le violazioni. Profondità 1 = diretta, oltre =
+  transitiva; una riga con il percorso tra parentesi è un crate del workspace. Regole: lista dei crate
+  vietati per categoria (runtime async, client HTTP, driver di database); crate del workspace ammessi:
+  `ows`, `protocol`, `stream-sql` nessuno, `domain` solo `ows`. `stream-sql` entra nel controllo quando
+  la sua cartella esiste.
+- **Misurata:** `cargo tree` lanciato da dentro `cargo test` funziona (0,07 s, nessun blocco su
+  lock); formato delle righe: `0engine v0.1.0 (/percorso)`, `1cucumber v0.23.0`.
+- **Alternative scartate:** il crate `cargo_metadata` (una dipendenza e il JSON per lo stesso
+  risultato); leggere `Cargo.lock` a mano (unione su tutte le feature: falsi positivi).
+
+## R6. Iggy nel contenitore
+
+- **Misurata:** con il seccomp predefinito di Docker il server esce subito (codice 101,
+  «io_uring Permission Denied»). Con `seccomp=unconfined`, `memlock` senza limite,
+  `IGGY_TCP_ADDRESS=0.0.0.0:8090`, `IGGY_NODE_ADVERTISED_ADDRESS=localhost` e HTTP, QUIC e WebSocket
+  spenti, resta in esecuzione e scrive su stdout la riga di pronto
+  «server client listeners started … tcp=0.0.0.0:8090». Senza l'indirizzo TCP esplicito ascolta solo
+  su loopback dentro il contenitore.
+- **Decisione (Marco, 2026-11-30):** seccomp disattivato solo per Iggy, in sviluppo e nei test.
+  L'installazione vera è una domanda aperta della spine con scadenza la spec della storia del primo
+  avvio.
+- **Alternativa scartata:** profilo seccomp su misura (il predefinito di Docker più le tre chiamate
+  di io_uring): un file JSON di circa 800 righe da tenere allineato a Docker.
+
+## R7. Contenitori di prova con testcontainers 0.28.0
+
+- **Letta (sorgente 0.28.0):** esistono `with_security_opt`, `with_ulimit`, `with_health_check`,
+  `with_label`, `WaitFor::healthcheck()` e `WaitFor::message_on_stdout`.
+- **Decisione:** `GenericImage` per `apache/iggy:0.10.0` (pronto sulla riga di stdout di R6) e
+  `postgres:18.7` (pronto con un healthcheck `pg_isready -h 127.0.0.1`); password casuali da
+  `/dev/urandom` a ogni esecuzione; porte dell'host casuali (due esecuzioni in parallelo non si
+  scontrano); etichetta `topictoast.test=bdd`; contenitori rimossi in un hook `after` dello scenario.
+  Si prova `default-features = false` (nessun TLS verso il demone Docker su socket Unix); se non
+  compila, le feature predefinite.
+- **Ipotesi:** il server temporaneo dell'inizializzazione di Postgres ascolta solo sul socket, quindi
+  il controllo via TCP non dà un falso pronto. Si prova nel compito degli scenari.
+
+## R8. Documentazione mancante
+
+- **Misurata con 1.99.1:** con `missing_docs = "warn"`, sia `cargo clippy -- -D warnings` sia
+  `RUSTDOCFLAGS="-D warnings" cargo doc` falliscono su un item pubblico senza documentazione, anche
+  in un crate solo binario.
+- **Decisione:** `[workspace.lints.rust] missing_docs = "warn"`, e ogni crate eredita i lint del
+  workspace. `warn` e non `deny`: durante il TDD build e test non si bloccano, il gate sì.
+
+## R9. Il binario `topictoast`
+
+- **Decisione:** libreria standard, argomenti letti con `args_os`; solo `--version`, che stampa
+  `topictoast 0.1.0` (la versione viene dal workspace) ed esce con 0; ogni altro caso stampa l'uso su
+  stderr ed esce con 2. Il formato è quello predefinito di `clap`, quindi passare a `clap` quando
+  arrivano i sottocomandi non rompe il contratto.
+- **Alternativa scartata:** `clap` ora (una dipendenza per un flag).
+
+## R10. Ambiente di sviluppo
+
+- **Decisione:** `compose.yaml` alla radice; immagini `apache/iggy:0.10.0` e `postgres:18.7`
+  (presenti), `rustfs/rustfs:1.0.4` (da scaricare). Porte predefinite su `127.0.0.1`: 18090 Iggy
+  (solo TCP), 15432 Postgres, 19000 RustFS (S3; la console non si pubblica); cambiabili dal `.env`.
+  Utenti e password con `${VARIABILE:?messaggio}`: una variabile mancante ferma l'avvio prima di
+  qualsiasi servizio. Niente healthcheck né volumi dichiarati: non servono a questa storia.
+- **Misurata:** 18090, 15432 e 19000 sono libere su questa macchina; 3000, 3001, 8080 e 9000 sono
+  occupate da altri progetti.
+- **Download:** `rustfs/rustfs:1.0.4` da Docker Hub, 109 MB compressi (amd64). Serve il permesso di
+  Marco.
