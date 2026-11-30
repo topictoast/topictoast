@@ -20,6 +20,9 @@ AD-15 e AD-16 della spine e i principi III e VIII della costituzione.
   non committato; nel repository solo un esempio con i nomi delle variabili, senza valori usabili.
 - D: Quali avvisi dell'audit delle dipendenze Rust bloccano il push? → R: tutti: vulnerabilità,
   crate non più mantenuti, codice segnalato come non sicuro («unsound») e versioni ritirate.
+- D: Restano le tre regole proposte in conseguenza (password dei contenitori di prova generate a
+  ogni esecuzione; avviso senza correzione ignorato solo con una voce committata approvata da
+  Marco; test di purezza anche sulle dipendenze di sviluppo)? → R: sì, tutte e tre.
 
 ## Scenari utente e prove *(obbligatorio)*
 
