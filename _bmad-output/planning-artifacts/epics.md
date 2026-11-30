@@ -1295,6 +1295,7 @@ così che dopo il primo avvio collego SDK e worker senza altri strumenti.
 **Requisiti:** FR-12 (solo credenziali di worker valide), FR-38 (amministrazione dalla CLI), FR-52 (log), NFR-8; AR-96 (chiusa: C-11, C-15)
 **Prova per l'utente:** dopo il primo avvio salvare la chiave privata mostrata dalla pagina d'installazione in un file con permessi 0600; con la CLI creare un token e poi una credenziale di worker limitata a una funzione e al tenant `default`; la CLI la mostra una volta, e il worker della storia 1.4 si collega con quella.
 **Docs utente:** token e credenziali dei worker dalla CLI.
+**Nome del binario:** proposta di Marco `tcli` (2026-11-30, chiarimenti della storia 1.1; il motore è `topictoast`), da confermare nella spec di questa storia.
 
 **Acceptance Criteria:**
 

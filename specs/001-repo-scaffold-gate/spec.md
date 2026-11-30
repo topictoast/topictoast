@@ -10,6 +10,17 @@
 architettura AR-1…AR-6, AR-78, AR-80, AR-82, AR-110 (controlli del pre-push), le regole AD-14,
 AD-15 e AD-16 della spine e i principi III e VIII della costituzione.
 
+## Chiarimenti
+
+### Sessione 2026-11-30
+
+- D: Quale dei due binari (motore e CLI) si chiama `topictoast`? → R: il motore si chiama
+  `topictoast`; per la CLI Marco propone `tcli`, deciso nella storia della CLI.
+- D: Dove stanno utente e password dei servizi dell'ambiente di sviluppo? → R: in un file `.env`
+  non committato; nel repository solo un esempio con i nomi delle variabili, senza valori usabili.
+- D: Quali avvisi dell'audit delle dipendenze Rust bloccano il push? → R: tutti: vulnerabilità,
+  crate non più mantenuti, codice segnalato come non sicuro («unsound») e versioni ritirate.
+
 ## Scenari utente e prove *(obbligatorio)*
 
 L'utente di questa storia è chi sviluppa topictoast (Marco e gli agenti che scrivono il codice),
@@ -34,8 +45,9 @@ CLAUDE.md; passano tutti e il binario del motore stampa la sua versione.
    avvisi.
 2. **Dato** il workspace costruito, **Quando** si chiede al binario del motore la sua versione,
    **Allora** stampa la versione del workspace ed esce con codice 0.
-3. **Dato** un item pubblico senza documentazione in italiano, **Quando** si genera la
-   documentazione, **Allora** il gate fallisce nominando l'item.
+3. **Dato** un item pubblico senza documentazione, **Quando** si esegue il gate, **Allora** il
+   gate fallisce nominando l'item. (Il gate vede la documentazione mancante, non la lingua: che sia
+   in italiano lo controlla la revisione.)
 
 ---
 
@@ -72,15 +84,18 @@ riavvio, come chiede il progetto.
 **Perché questa priorità**: serve dalla storia del primo avvio in poi; questa storia lo prepara e
 lo prova.
 
-**Prova indipendente**: avviare l'ambiente di sviluppo dal file del repository; i tre servizi
-partono e rispondono; fermarlo li ferma tutti.
+**Prova indipendente**: creare una volta il file `.env` dall'esempio del repository, poi avviare
+l'ambiente di sviluppo; i tre servizi partono e rispondono; fermarlo li ferma tutti.
 
 **Scenari di accettazione**:
 
-1. **Dato** il file dell'ambiente di sviluppo del repository, **Quando** lo sviluppatore lo avvia,
-   **Allora** partono il bus scelto dall'ADR del bus, Postgres e RustFS, nelle versioni della spine.
+1. **Dato** il file dell'ambiente di sviluppo del repository e un `.env` completo, **Quando** lo
+   sviluppatore lo avvia, **Allora** partono il bus scelto dall'ADR del bus, Postgres e RustFS,
+   nelle versioni della spine, raggiungibili solo da `127.0.0.1`.
 2. **Dato** il file dell'ambiente di sviluppo, **Quando** lo si legge, **Allora** non contiene
-   profili né politiche di riavvio.
+   profili, politiche di riavvio né password.
+3. **Dato** un `.env` mancante o senza una variabile, **Quando** lo sviluppatore avvia l'ambiente,
+   **Allora** non parte nessun servizio e il messaggio nomina la variabile mancante.
 
 ---
 
@@ -121,7 +136,8 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 **Scenari di accettazione**:
 
 1. **Dato** un push verso l'origine, **Quando** gira il pre-push, **Allora** esegue anche l'audit
-   delle dipendenze Rust e fallisce se una dipendenza ha un avviso pubblicato.
+   delle dipendenze Rust e fallisce se una dipendenza ha un avviso pubblicato di qualsiasi tipo
+   (vulnerabilità, crate non più mantenuto, «unsound», versione ritirata), nominandolo.
 2. **Dato** il repository dopo questa storia, **Quando** lo si ispeziona, **Allora** le cartelle
    create sono solo quelle decise per questa storia (vedi FR-010).
 
@@ -141,6 +157,19 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 - **Hook non attivi**: senza `git config core.hooksPath .githooks` gli hook non girano; la guida per
   chi sviluppa lo dice come primo passo dopo il clone.
 - **Spike**: le cartelle `spikes/` restano fuori dal workspace e dal gate anche dopo questa storia.
+- **Porte occupate**: sulla macchina di sviluppo altri progetti usano già 3000, 3001, 8080 e 9000;
+  l'ambiente di sviluppo pubblica i servizi solo su `127.0.0.1`, su porte non predefinite che si
+  cambiano dal `.env`.
+- **Avviso senza correzione**: un avviso dell'audit per cui non esiste una versione corretta si
+  ignora solo con una voce nel file di configurazione dell'audit committato, con l'identificativo
+  dell'avviso e il motivo, approvata da Marco; senza la voce il push resta bloccato.
+- **Audit senza rete o non installato**: il pre-push fallisce dicendo la causa (database degli
+  avvisi non aggiornabile, strumento mancante con il comando per installarlo); si salta solo con
+  `SKIP_AUDIT=1`, come gli altri controlli dell'hook.
+- **Immagini mancanti**: gli scenari BDD usano esattamente le immagini dell'ambiente di sviluppo
+  (stessi tag); se un'immagine manca, il primo `cargo test` la scaricherebbe da solo, quindi Docker
+  attivo con le immagini presenti è un prerequisito del gate, e un download chiede prima il
+  permesso a Marco.
 
 ## Requisiti *(obbligatorio)*
 
@@ -148,24 +177,31 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 
 - **FR-001**: Il repository DEVE avere un workspace Cargo in `crates/` con almeno i crate puri
   `ows`, `domain`, `protocol` e il crate del motore `engine`; `spikes/` resta escluso dal workspace.
-- **FR-002**: Il crate del motore DEVE produrre un solo binario che stampa la versione del workspace
-  quando glielo si chiede.
+- **FR-002**: Il crate del motore DEVE produrre un solo binario, `topictoast`, che stampa la
+  versione del workspace quando glielo si chiede.
 - **FR-003**: Un test di purezza DEVE fallire, nominando crate e dipendenza, quando `ows`,
   `domain` o `protocol` dipendono, anche in modo transitivo, da un runtime async, un client HTTP,
   un driver di database o un crate del workspace vietato da AD-16; quando `crates/stream-sql`
-  esiste, lo copre allo stesso modo.
+  esiste, lo copre allo stesso modo. I crate vietati sono una lista per categoria scritta nel test
+  (la costituzione parla di «dipendenze vietate»); contano le dipendenze di ogni tipo (normali, di
+  build e di sviluppo).
 - **FR-004**: La documentazione mancante su un item pubblico DEVE far fallire il gate
   (`missing_docs` attivo, documentazione generata senza avvisi); crate e moduli hanno la
   documentazione di modulo in italiano.
 - **FR-005**: Il gate di CLAUDE.md DEVE passare da un clone pulito con gli hook attivi.
 - **FR-006**: Il repository DEVE avere un solo file dell'ambiente di sviluppo che avvia insieme bus
-  (Apache Iggy server-0.10.0, ADR del bus), Postgres e RustFS nelle versioni dello Stack della
-  spine, senza profili né politiche di riavvio.
+  (Apache Iggy server-0.10.0, ADR del bus), Postgres 18.7 e RustFS 1.0.4 (versioni dello Stack
+  della spine), senza profili né politiche di riavvio. Utenti, password e porte vengono da un file
+  `.env` non committato (in `.gitignore`); il repository ha solo un esempio con i nomi delle
+  variabili e nessun valore usabile; una variabile mancante ferma l'avvio nominandola. I servizi
+  ascoltano solo su `127.0.0.1` (Marco, 2026-11-30).
 - **FR-007**: Il pre-push DEVE eseguire anche l'audit delle dipendenze Rust (AR-110) e fallire con
-  una dipendenza che ha un avviso pubblicato.
+  una dipendenza che ha un avviso pubblicato di qualsiasi tipo: vulnerabilità, crate non più
+  mantenuto, «unsound», versione ritirata (Marco, 2026-11-30).
 - **FR-008**: Il repository DEVE avere l'impalcatura degli scenari BDD con cucumber-rs e uno scenario
   d'esempio in italiano (`# language: it`) che avvia bus e database reali con contenitori di prova e
-  il binario del motore già costruito come processo, mai il motore dentro il test (AD-14).
+  il binario del motore già costruito come processo, mai il motore dentro il test (AD-14). Le
+  password dei contenitori di prova si generano a ogni esecuzione, mai scritte nel codice.
 - **FR-009**: Lo scenario d'esempio DEVE essere visto rosso prima del codice che lo fa passare, con
   la prova nella storia dei commit.
 - **FR-010**: Questa storia DEVE creare solo i crate puri `ows`, `domain`, `protocol` e il crate
@@ -191,12 +227,13 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 
 ### Risultati misurabili
 
-- **SC-001**: Da un clone pulito, chi sviluppa arriva al gate verde con al massimo due comandi
-  oltre al clone (attivare gli hook, lanciare il gate).
+- **SC-001**: Da un clone pulito, con Docker attivo e le immagini già presenti, chi sviluppa arriva
+  al gate verde con al massimo due comandi oltre al clone (attivare gli hook, lanciare il gate).
 - **SC-002**: Il 100 % delle violazioni di purezza provate (runtime async, client HTTP, driver di
   database, crate vietato, diretta o transitiva) fa fallire il test nominando crate e dipendenza.
-- **SC-003**: L'ambiente di sviluppo avvia i tre servizi con un solo comando, e tutti rispondono
-  entro 2 minuti su una macchina di sviluppo con le immagini già presenti.
+- **SC-003**: Dopo aver creato una volta il `.env`, l'ambiente di sviluppo avvia i tre servizi con
+  un solo comando, e tutti rispondono entro 2 minuti su una macchina di sviluppo con le immagini
+  già presenti.
 - **SC-004**: Lo scenario d'esempio passa in modo ripetibile: 5 esecuzioni di fila danno lo stesso
   esito.
 - **SC-005**: Un item pubblico senza documentazione fa fallire il gate nel 100 % dei casi provati.
@@ -204,7 +241,14 @@ passa; con una dipendenza che ha un avviso pubblicato, fallisce nominandolo.
 ## Assunzioni
 
 - Il binario del motore si chiama `topictoast` (un solo binario costruito da `crates/engine`,
-  AD-15, AD-16); il nome si conferma nel piano.
+  AD-15, AD-16; deciso da Marco il 2026-11-30). Il nome della CLI (proposta di Marco: `tcli`) si
+  decide nella storia della CLI.
+- Postgres dell'ambiente di sviluppo è 18.7, la versione minima supportata e già presente sulla
+  macchina; 19.0 entra quando una storia la prova. L'utente Postgres del `.env` è l'amministratore
+  del contenitore: l'utente dell'applicazione, senza superutente né `BYPASSRLS` (costituzione V),
+  arriva con la storia dell'adattatore Postgres.
+- RustFS 1.0.4 non è presente sulla macchina (c'è solo una beta, che non lo sostituisce): il
+  download chiede il permesso a Marco prima della prova dell'ambiente di sviluppo.
 - L'audit delle dipendenze usa uno strumento installato da crates.io a una versione fissata; il
   suo database degli avvisi si aggiorna dalla rete al momento del pre-push.
 - Lo scenario d'esempio prova solo l'impalcatura: avvia i servizi e il binario, e controlla la
