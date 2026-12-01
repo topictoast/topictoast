@@ -127,7 +127,7 @@ non lascia contenitori.
 **Prova indipendente**: prova 6 di `quickstart.md`.
 
 - [x] T026 [US5] [sonnet] In `.githooks/pre-push`, dentro il blocco Cargo e dopo `cargo doc`: se `SKIP_AUDIT` non è `1`, controllare che `cargo-deny` esista (altrimenti fallire con il comando `cargo install cargo-deny --version 0.21.0 --locked` o `SKIP_AUDIT=1`), poi `cargo deny --locked check advisories licenses`, che fallendo ferma il push; messaggi in inglese come il resto dell'hook; aggiornare il commento d'intestazione con `SKIP_AUDIT=1`
-- [ ] T027 [US5] [principale] Prova di `.githooks/pre-push`, lanciato come `SKIP_REVIEW=1 .githooks/pre-push origin <url> </dev/null`: con `MIT` tolta per prova dalla lista `allow` di `deny.toml` fallisce nominando le licenze, ripristinata passa; il fallimento per un avviso è già provato dall'audit di T005 se ha trovato qualcosa. Il repository contiene solo le cartelle decise (`git ls-files | cut -d/ -f1 | sort -u`: niente `packages/` né `dashboard/`); commit `build(hooks): pre-push checks advisories and licenses with cargo-deny`
+- [x] T027 [US5] [principale] Prova di `.githooks/pre-push`, lanciato come `SKIP_REVIEW=1 .githooks/pre-push origin <url> </dev/null`: con `MIT` tolta per prova dalla lista `allow` di `deny.toml` fallisce nominando le licenze, ripristinata passa; il fallimento per un avviso è già provato dall'audit di T005 se ha trovato qualcosa. Il repository contiene solo le cartelle decise (`git ls-files | cut -d/ -f1 | sort -u`: niente `packages/` né `dashboard/`); commit `build(hooks): pre-push checks advisories and licenses with cargo-deny`
 
 ---
 
@@ -137,7 +137,7 @@ non lascia contenitori.
 - [x] T029 [P] [principale] Nella spine: memlog con `uv run _bmad/scripts/memlog.py append --workspace docs/architecture/architecture-topictoast-2026-11-20 --type version --text "…"` (cargo-deny 0.21.0, strumento di avvisi e licenze fissato dalla storia 1.1) e `--type question --text "…"` (seccomp disattivato per Iggy: misurato, deciso per sviluppo e test, installazione vera da decidere entro la spec della storia del primo avvio); riga Stack di cargo-deny e riga in Open Questions in `docs/architecture/architecture-topictoast-2026-11-20/ARCHITECTURE-SPINE.md`; poi `uv run .claude/skills/bmad-architecture/scripts/lint_spine.py` con 0 rilievi
 - [x] T030 [principale] `ponytail:ponytail-review` sul diff del ramo `001-repo-scaffold-gate` (`git diff main...`); applicare i tagli accettati
 - [x] T031 [principale] Gate completo e `cargo deny --locked check advisories licenses`, verdi
-- [ ] T032 [principale] Prove 1–6 di `quickstart.md` dalla cartella di lavoro della storia; la prova 1 anche da un clone vero su `/home` con un suo `CARGO_TARGET_DIR`, poi clone e cartella cancellati; esito scritto nella PR
+- [x] T032 [principale] Prove 1–6 di `quickstart.md` dalla cartella di lavoro della storia; la prova 1 anche da un clone vero su `/home` con un suo `CARGO_TARGET_DIR`, poi clone e cartella cancellati; esito scritto nella PR
 - [ ] T033 [principale] PR con il modello dello skill `mattpocock-skills:pr`; controllo che commit e testo della PR non abbiano righe di attribuzione (`git log --format=%B main.. | grep -ciE 'co-authored|claude-session|generated with|claude\.ai/code'` = 0)
 - [ ] T034 [principale] Dopo il merge: storia 1.1 a `done` in `_bmad-output/implementation-artifacts/sprint-status.yaml`; `git switch main && git pull && git branch -d 001-repo-scaffold-gate`
 
