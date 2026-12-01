@@ -111,8 +111,11 @@ fissata), «ipotesi» (da provare nel compito indicato).
   scontrano); etichetta `topictoast.test=bdd`; contenitori rimossi in un hook `after` dello scenario.
   Feature predefinite di testcontainers: sono l'insieme di pacchetti già controllato per le licenze;
   toglierle dopo l'audit cambierebbe il grafo approvato (il TLS verso Docker resta inutilizzato).
-- **Ipotesi:** il server temporaneo dell'inizializzazione di Postgres ascolta solo sul socket, quindi
-  il controllo via TCP non dà un falso pronto. Si prova nel compito degli scenari.
+- **Misurata (2026-12-01, tre esecuzioni, output in `container-probe.txt`):** con le feature
+  predefinite Iggy è pronto in 0,3-1,9 s e la sua porta TCP risponde; Postgres è pronto in 1,1-6,4 s
+  con l'healthcheck `pg_isready -h 127.0.0.1` (intervallo 250 ms), e a quel punto il server
+  temporaneo dell'inizializzazione è già fermo (la sua riga «ready» è su stdout, quella del server
+  vero su stderr): il controllo via TCP non dà un falso pronto. Nessun contenitore rimasto.
 
 ## R8. Documentazione mancante
 
