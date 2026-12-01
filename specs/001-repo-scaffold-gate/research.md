@@ -112,10 +112,15 @@ fissata), «ipotesi» (da provare nel compito indicato).
   Feature predefinite di testcontainers: sono l'insieme di pacchetti già controllato per le licenze;
   toglierle dopo l'audit cambierebbe il grafo approvato (il TLS verso Docker resta inutilizzato).
 - **Misurata (2026-12-01, tre esecuzioni, output in `container-probe.txt`):** con le feature
-  predefinite Iggy è pronto in 0,3-1,9 s e la sua porta TCP risponde; Postgres è pronto in 1,1-6,4 s
+  predefinite Iggy è pronto in 1,7-1,9 s e la sua porta TCP risponde; Postgres è pronto in 3,3-6,4 s
   con l'healthcheck `pg_isready -h 127.0.0.1` (intervallo 250 ms), e a quel punto il server
   temporaneo dell'inizializzazione è già fermo (la sua riga «ready» è su stdout, quella del server
   vero su stderr): il controllo via TCP non dà un falso pronto. Nessun contenitore rimasto.
+  Osservata senza file grezzo: in esecuzioni singole precedenti Iggy era pronto in 0,3 s e Postgres in
+  1,1-1,9 s.
+- **Letta e misurata:** testcontainers 0.28.0 rimuove i contenitori con `force` e `v` (sorgente,
+  `core/client.rs`), quindi anche il volume anonimo dell'immagine di Postgres: volumi orfani sulla
+  macchina 13 prima e 13 dopo un'esecuzione dello scenario.
 
 ## R8. Documentazione mancante
 

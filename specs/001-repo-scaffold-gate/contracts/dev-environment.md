@@ -14,7 +14,8 @@ Lettore: chi sviluppa topictoast.
   progetto, non due sulle stesse porte.
 - Nessun profilo, nessuna politica di riavvio, nessuna password nel file.
 - Si ferma con `docker compose down -v`: le immagini di Postgres e RustFS dichiarano un volume, e con
-  `down` e basta i volumi anonimi restano sul disco (osservato il 2026-12-01). I dati di sviluppo non
+  `down` e basta i volumi anonimi restano sul disco (osservata senza file grezzo, 2026-12-01: i due
+  volumi di Postgres e RustFS dopo `down`, spariti con `down -v`). I dati di sviluppo non
   sopravvivono a `down` (nessun volume con nome).
 - Utenti e password vengono dal `.env` (variabili in `data-model.md`); se ne manca una, `docker
   compose` si ferma prima di avviare qualsiasi servizio e il messaggio nomina la variabile.
