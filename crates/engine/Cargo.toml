@@ -9,6 +9,10 @@ publish.workspace = true
 name = "topictoast"
 path = "src/main.rs"
 
+[[test]]
+name = "bdd"
+harness = false
+
 [dev-dependencies]
 cucumber = "=0.23.0"
 testcontainers = "=0.28.0"
