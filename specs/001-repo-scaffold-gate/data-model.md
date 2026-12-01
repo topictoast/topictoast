@@ -18,7 +18,8 @@ del repository; qui c'è la loro forma.
 | `protocol` | nessuno | runtime async, client HTTP, driver di database |
 | `stream-sql` (quando esiste) | nessuno | runtime async, client HTTP, driver di database |
 
-- Contano le dipendenze di ogni tipo (normali, di build, di sviluppo), dirette e transitive, per la
+- Contano le dipendenze di ogni tipo (normali, di build, di sviluppo), dirette e transitive, anche
+  quelle facoltative dietro una feature non predefinita (`--all-features`), per la
   piattaforma dell'host (limite e via d'uscita nella ricerca, R5).
 - Una violazione nomina il crate puro, la dipendenza, la categoria e se è diretta o transitiva.
 

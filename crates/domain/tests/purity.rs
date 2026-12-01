@@ -99,7 +99,8 @@ fn violations(pure_crate: &str, tree: &str) -> Vec<String> {
         .collect()
 }
 
-/// Controllo reale: il grafo di ogni crate puro (per la piattaforma dell'host) non ha violazioni.
+/// Controllo reale: il grafo di ogni crate puro, con tutte le sue feature (anche una dipendenza
+/// facoltativa attivata da un altro crate conta), per la piattaforma dell'host, non ha violazioni.
 // ponytail: solo la piattaforma dell'host (con `--offline`, `--target all` fallisce se la cache di
 // Cargo è stata riempita solo per l'host, misurato); una dipendenza vietata presente solo su
 // un'altra piattaforma non si vede. I crate puri non hanno dipendenze per piattaforma.
@@ -120,6 +121,7 @@ fn pure_crates_have_no_forbidden_dependencies() {
                 "--offline",
                 "-p",
                 pure,
+                "--all-features",
                 "-e",
                 "normal,build,dev",
                 "--prefix",

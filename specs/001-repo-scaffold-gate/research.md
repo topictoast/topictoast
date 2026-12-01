@@ -84,6 +84,10 @@ fissata), «ipotesi» (da provare nel compito indicato).
   per la piattaforma dell'host. Limite (ponytail): una dipendenza vietata presente solo su un'altra
   piattaforma non si vede; i crate puri non hanno dipendenze per piattaforma, e la via d'uscita è
   `--target all` senza `--offline` se un giorno ne avranno.
+- **Misurata (2026-12-01, dalla revisione del diff al push):** senza `--all-features` una dipendenza
+  vietata facoltativa, dietro una feature non predefinita del crate puro e attivata da un altro crate,
+  non compare in `cargo tree -p`; con `--all-features` il test la trova (`tokio` facoltativo in
+  `domain`: prima verde, poi rosso).
 - **Alternative scartate:** il crate `cargo_metadata` (una dipendenza e il JSON per lo stesso
   risultato); leggere `Cargo.lock` a mano (unione su tutte le feature: falsi positivi).
 
@@ -121,6 +125,10 @@ fissata), «ipotesi» (da provare nel compito indicato).
 - **Letta e misurata:** testcontainers 0.28.0 rimuove i contenitori con `force` e `v` (sorgente,
   `core/client.rs`), quindi anche il volume anonimo dell'immagine di Postgres: volumi orfani sulla
   macchina 13 prima e 13 dopo un'esecuzione dello scenario.
+- **Letta (sorgente 0.28.0, `runners/async_runner.rs`):** testcontainers pubblica le porte esposte con
+  `publish_all_ports`, cioè su tutte le interfacce dell'host, e non ha un'opzione per limitarle a
+  127.0.0.1. Limite noto: per i pochi secondi di uno scenario bus e Postgres ascoltano anche fuori
+  dalla macchina, con password casuali di 128 bit. Da decidere con Marco (segnalato nella PR).
 
 ## R8. Documentazione mancante
 
