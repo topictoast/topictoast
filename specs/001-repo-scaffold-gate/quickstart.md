@@ -70,12 +70,14 @@ until docker compose logs iggy | grep -q "server client listeners started" \
   sleep 2
 done
 echo "pronti in $(( $(date +%s) - start )) s"
-docker compose down
+docker compose down -v
 ```
 
 Atteso: senza `.env` il comando si ferma nominando la prima variabile mancante; con il `.env` il
 ciclo stampa «pronti in N s» con N al massimo 120 (Iggy scrive la riga di pronto, Postgres accetta
-connessioni via TCP, RustFS risponde in HTTP); `down` li ferma tutti. Contratto:
+connessioni via TCP, RustFS risponde in HTTP, anche con 403 senza credenziali); `down -v` li ferma
+tutti e cancella i volumi anonimi che le immagini di Postgres e RustFS dichiarano (con `down` e
+basta restano sul disco). Contratto:
 `contracts/dev-environment.md`.
 
 ## 6. Pre-push con avvisi e licenze (storia utente 5)

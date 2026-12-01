@@ -1,6 +1,7 @@
 # Ambiente di sviluppo: bus (Iggy), Postgres e RustFS, raggiungibili solo da 127.0.0.1.
 # Le credenziali vengono dal file .env (non versionato): copia .env.example in .env e compilalo.
 # Nome fisso: cartella principale e worktree avviano lo stesso progetto, non due sulle stesse porte.
+# Si ferma con `docker compose down -v`: con `down` e basta restano i volumi anonimi delle immagini.
 name: topictoast-dev
 services:
   iggy:

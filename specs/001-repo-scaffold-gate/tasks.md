@@ -79,13 +79,13 @@ transitiva (regole in `data-model.md`, metodo in `research.md`, R5).
 
 ### Test prima del codice (rossi)
 
-- [ ] T016 [US2] [sonnet] In `crates/domain/tests/purity.rs`, test di unità rossi per una funzione pura che riceve il nome del crate puro e l'output di `cargo tree --prefix depth --format {p}` e restituisce le violazioni; casi su testo d'esempio: runtime async diretto, client HTTP transitivo, driver di database transitivo, crate del workspace vietato (`domain` → `protocol`, `ows` → `domain`), `domain` → `ows` ammesso, grafo pulito senza violazioni, dipendenza vietata che compare due volte (un solo messaggio)
+- [x] T016 [US2] [sonnet] In `crates/domain/tests/purity.rs`, test di unità rossi per una funzione pura che riceve il nome del crate puro e l'output di `cargo tree --prefix depth --format {p}` e restituisce le violazioni; casi su testo d'esempio: runtime async diretto, client HTTP transitivo, driver di database transitivo, crate del workspace vietato (`domain` → `protocol`, `ows` → `domain`), `domain` → `ows` ammesso, grafo pulito senza violazioni, dipendenza vietata che compare due volte (un solo messaggio)
 
 ### Implementazione
 
-- [ ] T017 [US2] [sonnet] Scrivere la funzione e la tabella delle regole nello stesso file: lista dei crate vietati per categoria (runtime async, client HTTP, driver di database), con un commento `ponytail:` sul limite della lista per nome e la via d'uscita; crate del workspace ammessi per crate puro; ogni violazione nomina crate puro, dipendenza, categoria, diretta o transitiva. Test di unità verdi
-- [ ] T018 [US2] [sonnet] Nello stesso file, il controllo reale: per `ows`, `domain`, `protocol` (e `stream-sql` se esiste `crates/stream-sql`) lanciare `cargo tree --locked --offline -p <crate> -e normal,build,dev --prefix depth --format {p}` con `env!("CARGO")` dalla radice del workspace; se `cargo tree` fallisce, il test fallisce mostrando il suo stderr; commento `ponytail:` sul controllo limitato alla piattaforma dell'host (ricerca, R5); commit `test(domain): purity test on the pure crates' dependency graph`
-- [ ] T019 [US2] [principale] Prova di rottura su `crates/domain/Cargo.toml`: `cargo add -p domain tokio@=1.54.1`, test rosso con il messaggio atteso, poi ripristino di `crates/domain/Cargo.toml` e `Cargo.lock` con `git checkout`
+- [x] T017 [US2] [sonnet] Scrivere la funzione e la tabella delle regole nello stesso file: lista dei crate vietati per categoria (runtime async, client HTTP, driver di database), con un commento `ponytail:` sul limite della lista per nome e la via d'uscita; crate del workspace ammessi per crate puro; ogni violazione nomina crate puro, dipendenza, categoria, diretta o transitiva. Test di unità verdi
+- [x] T018 [US2] [sonnet] Nello stesso file, il controllo reale: per `ows`, `domain`, `protocol` (e `stream-sql` se esiste `crates/stream-sql`) lanciare `cargo tree --locked --offline -p <crate> -e normal,build,dev --prefix depth --format {p}` con `env!("CARGO")` dalla radice del workspace; se `cargo tree` fallisce, il test fallisce mostrando il suo stderr; commento `ponytail:` sul controllo limitato alla piattaforma dell'host (ricerca, R5); commit `test(domain): purity test on the pure crates' dependency graph`
+- [x] T019 [US2] [principale] Prova di rottura su `crates/domain/Cargo.toml`: `cargo add -p domain tokio@=1.54.1`, test rosso con il messaggio atteso, poi ripristino di `crates/domain/Cargo.toml` e `Cargo.lock` con `git checkout`
 
 **Punto di controllo**: storie 1 e 2 funzionano ciascuna da sola.
 
@@ -99,9 +99,9 @@ credenziali dal `.env` (contratto in `contracts/dev-environment.md`, variabili i
 **Prova indipendente**: prova 5 di `quickstart.md`.
 
 - [x] T020 [P] [US3] [principale] `docker pull rustfs/rustfs:1.0.4` (permesso dato da Marco il 2026-11-30)
-- [ ] T021 [P] [US3] [sonnet] Scrivere `compose.yaml` alla radice secondo il contratto: `name: topictoast-dev` fisso (cartella principale e worktree avviano lo stesso progetto, non due sulle stesse porte); servizi `iggy` (seccomp disattivato e `memlock` senza limite solo qui), `postgres`, `rustfs`; porte `127.0.0.1:${IGGY_PORT:-18090}:8090`, `127.0.0.1:${POSTGRES_PORT:-15432}:5432`, `127.0.0.1:${RUSTFS_PORT:-19000}:9000`; credenziali con `${VARIABILE:?messaggio in italiano}`; nessun profilo, politica di riavvio, volume o healthcheck; commenti in italiano
-- [ ] T022 [P] [US3] [sonnet] Scrivere `.env.example` con i nomi delle sei variabili delle credenziali vuoti e le tre porte commentate con il loro predefinito; verificare che `.env` resti ignorato da git
-- [ ] T023 [US3] [principale] Prova 5 del quickstart con `compose.yaml`: senza `.env` il compose si ferma nominando la variabile; con un `.env` di prova i tre servizi sono pronti entro 120 s; `docker compose down`; poi cancellare il `.env` di prova; commit `build: dev environment with Iggy, Postgres and RustFS on loopback, credentials from an uncommitted .env`
+- [x] T021 [P] [US3] [sonnet] Scrivere `compose.yaml` alla radice secondo il contratto: `name: topictoast-dev` fisso (cartella principale e worktree avviano lo stesso progetto, non due sulle stesse porte); servizi `iggy` (seccomp disattivato e `memlock` senza limite solo qui), `postgres`, `rustfs`; porte `127.0.0.1:${IGGY_PORT:-18090}:8090`, `127.0.0.1:${POSTGRES_PORT:-15432}:5432`, `127.0.0.1:${RUSTFS_PORT:-19000}:9000`; credenziali con `${VARIABILE:?messaggio in italiano}`; nessun profilo, politica di riavvio, volume o healthcheck; commenti in italiano
+- [x] T022 [P] [US3] [sonnet] Scrivere `.env.example` con i nomi delle sei variabili delle credenziali vuoti e le tre porte commentate con il loro predefinito; verificare che `.env` resti ignorato da git
+- [x] T023 [US3] [principale] Prova 5 del quickstart con `compose.yaml`: senza `.env` il compose si ferma nominando la variabile; con un `.env` di prova i tre servizi sono pronti entro 120 s; `docker compose down`; poi cancellare il `.env` di prova; commit `build: dev environment with Iggy, Postgres and RustFS on loopback, credentials from an uncommitted .env`
 
 **Punto di controllo**: l'ambiente di sviluppo parte e si ferma con un comando.
 
