@@ -68,6 +68,8 @@ row here before it is used.
 | dashboard | dashboard |
 | codice d'errore | error code (`code`) |
 | motivo (di attesa o di salto) | reason |
+| purezza (di un crate: niente I/O né dipendenze vietate) | purity (`tests/purity.rs`) |
+| mondo dello scenario (stato condiviso dai passi BDD) | `World` (cucumber) |
 
 ## States (closed lists, PRD §3)
 

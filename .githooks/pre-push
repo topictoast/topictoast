@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # pre-push: no push to main (changes go through a PR); clippy -D warnings + cargo test + cargo doc blocking
-# when there is Cargo; dashboard gate when there is dashboard/; packages gate when there is packages/; then a Claude
+# + advisories and licenses with cargo-deny when there is Cargo; dashboard gate when there is dashboard/; packages gate when there is packages/; then a Claude
 # review of the diff (advisory, never blocks).
-# Only towards origin: the other remotes are deploy targets. Bypass: SKIP_CARGO=1 / SKIP_DASHBOARD=1 / SKIP_PACKAGES=1 / SKIP_REVIEW=1 / ALLOW_MAIN=1 (bootstrap only), or --no-verify.
+# Only towards origin: the other remotes are deploy targets. Bypass: SKIP_CARGO=1 / SKIP_DASHBOARD=1 / SKIP_PACKAGES=1 / SKIP_AUDIT=1 / SKIP_REVIEW=1 / ALLOW_MAIN=1 (bootstrap only), or --no-verify.
 # Build folder cap: TARGET_CAP_GB (40, then cargo clean).
 set -uo pipefail
 
@@ -65,6 +65,16 @@ if [ -f "$repo_root/Cargo.toml" ] && command -v cargo >/dev/null 2>&1 && [ "${SK
   if ! (cd "$repo_root" && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps); then
     echo "[pre-push] ✗ cargo doc -D warnings failed" >&2
     exit 1
+  fi
+  if [ "${SKIP_AUDIT:-}" != "1" ]; then
+    if ! command -v cargo-deny >/dev/null 2>&1; then
+      echo "[pre-push] ✗ cargo-deny not installed: cargo install cargo-deny --version 0.21.0 --locked (SKIP_AUDIT=1 skips the check)" >&2
+      exit 1
+    fi
+    if ! (cd "$repo_root" && cargo deny --locked check advisories licenses); then
+      echo "[pre-push] ✗ cargo deny failed (advisories or licenses); without network the advisory database cannot be updated (SKIP_AUDIT=1 skips the check)" >&2
+      exit 1
+    fi
   fi
 fi
 

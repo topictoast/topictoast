@@ -1,0 +1,11 @@
+# Prova usa e getta T011 (2026-12-01): testcontainers 0.28.0 con le feature predefinite, apache/iggy:0.10.0 e postgres:18.7; tre esecuzioni
+test iggy_starts ... iggy pronto in 1.710058097s, porta 34253, tcp true
+test postgres_ready_over_tcp ... postgres pronto in 6.447143978s; ready su stderr 1, su stdout 1; server temporaneo fermato: true; init finita: true
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.07s
+test iggy_starts ... iggy pronto in 1.67072552s, porta 34255, tcp true
+test postgres_ready_over_tcp ... postgres pronto in 3.285975337s; ready su stderr 1, su stdout 1; server temporaneo fermato: true; init finita: true
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.44s
+test iggy_starts ... iggy pronto in 1.861615975s, porta 34258, tcp true
+test postgres_ready_over_tcp ... postgres pronto in 3.329041763s; ready su stderr 1, su stdout 1; server temporaneo fermato: true; init finita: true
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.62s
+contenitori rimasti con l'etichetta della prova: 0

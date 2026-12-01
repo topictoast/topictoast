@@ -7,7 +7,7 @@ paradigm: 'hexagonal (porte e adattatori, costituzione III); log del bus come fo
 scope: 'topictoast v1 intero: motore, bus, persistenza, worker e SDK, sandbox dei nodi, pipeline stream, kit frontend, dashboard'
 status: final
 created: '2026-11-20'
-updated: '2026-11-29'
+updated: '2026-12-01'
 binds:
   - 'FR-1…FR-5, FR-56 (definizione dei workflow)'
   - 'FR-6…FR-11, FR-59 (esecuzione, log dei task)'
@@ -856,6 +856,7 @@ blocco di `review-decisions.md` (E-6); C-19 è del 2026-11-23. Testo completo in
 | SQLite (incluso tramite libsqlite3-sys 0.39.1, fissato nel lockfile) | 3.54 |
 | testcontainers | 0.28.0 |
 | wiremock | 0.6.5 |
+| cargo-deny (avvisi e licenze nel pre-push, fissato dalla storia 1.1; eccezioni approvate da Marco il 2026-12-01: RUSTSEC-2026-0542 humantime via cucumber, RUSTSEC-2026-0440 astral-tokio-tar via testcontainers) | 0.21.0 |
 | Apache Iggy server (bus, ADR del bus) | server-0.10.0 |
 | iggy, crate client (ADR del bus) | 0.12.0 |
 | wasmtime, wasmtime-wasi (sandbox leggera e motore di wasm nel guest; correzione di sicurezza RUSTSEC-2026-0566…0573 e 0587) | 50.0.3 |
@@ -1140,5 +1141,6 @@ docs/
 | Pagina d'installazione prima dell'uso e credenziali perse (C-14): cosa risponde l'API prima che la pagina sia usata; la pagina resta accesa ai riavvii finché nessuno la usa; come si recuperano credenziali perse o una risposta persa (un comando locale che richiede l'accesso ai file dell'installazione, rigenera e invalida le vecchie); primo avvio senza browser per i test di contratto (una `POST` sul loopback) | architettura | spec della storia del primo avvio |
 | Sostituire la chiave generata con quella dell'integratore (C-15) senza fermare i client: periodo in cui valgono tutte e due, poi la voce generata si cancella | architettura | spec della storia del primo avvio |
 | Primo avvio in un container (C-14, AD-1): loopback e rete condivisa tra container, controllo dei permessi 0600 con utenti diversi tra host e container | architettura | spec della storia del formato di distribuzione (AR-103) |
+| Iggy in un container con seccomp disattivato: con il profilo predefinito di Docker il server esce (io_uring negato, misurato nella storia 1.1); in sviluppo e nei test seccomp è disattivato e `memlock` è senza limite solo per Iggy (Marco, 2026-11-30). Installazione vera: seccomp disattivato, profilo su misura con le chiamate di io_uring, o Iggy fuori dal container? | architettura; Marco | spec della storia del primo avvio (1.2) |
 | Autorità locale alla scadenza dei 10 anni e cambio dell'autorità (C-14): come si distribuisce la nuova radice ai client senza fermarli | architettura | prima del primo rilascio pubblico |
 | Cookie della sessione dell'operatore su localhost (FR-45): i cookie non sono separati per porta, un'altra app locale può leggerli o sovrascriverli | architettura | spec della storia dell'accesso alla dashboard |
