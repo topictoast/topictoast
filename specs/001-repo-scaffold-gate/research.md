@@ -61,6 +61,9 @@ fissata), «ipotesi» (da provare nel compito indicato).
     2026-11-03), via testcontainers 0.28.0: dipendenza obbligatoria, nessuna versione corretta.
   - cucumber 0.23.0 e testcontainers 0.28.0 sono le ultime versioni pubblicate: aggiornare non toglie
     gli avvisi.
+- **Decisione (Marco, 2026-12-01):** eccezione in `deny.toml` per `humantime` e per
+  `astral-tokio-tar`, ognuna con il motivo, dove arriva e quando si toglie. Con le due eccezioni
+  l'audit passa (terza esecuzione in `audit-dry-run.txt`).
 - **Misurata:** `chrono 0.4.45` non è segnalato (è solo una dipendenza facoltativa non attiva di
   `serde_with`).
 
