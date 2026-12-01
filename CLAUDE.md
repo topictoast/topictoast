@@ -204,7 +204,9 @@ Long commands only in the foreground with a timeout up to 10 minutes, never in t
 completion notice does not reach you and you stay stuck); never commands that read from stdin
 (`python3 -`, `cat` without a file), no Python. Do not kill processes or containers you did not
 start: if a port is busy use another one, or stop and report; stop your own processes only by the
-PID saved at start, never `pkill -f`. Migrations already handed over for proving are not touched:
+PID saved at start, never `pkill -f`. Do not change dependencies or features in `Cargo.toml` or
+`Cargo.lock`: if one is needed, stop and report it. Migrations
+already handed over for proving are not touched:
 add a new one. Conventional Commits, WITHOUT any attribution line (no Co-Authored-By,
 Claude-Session:, "Generated with Claude Code", claude.ai/code/session_… links). Finish with:
 cargo fmt, cargo clippy --all-targets -- -D warnings, the tests of the crates and features you
@@ -258,6 +260,11 @@ The hooks run them on their own (see Git). No CI workflow until production.
   the platform and the libraries already present are not enough. Exception: a version that fixes a
   published vulnerability (RustSec, GHSA or CVE advisory), including in a transitive dependency of
   the lockfiles, is pinned at once, citing the advisory in the commit.
+- Transitive dependencies follow the two-week rule too: after every dependency change (`cargo add`
+  included, which resolves without a cutoff) regenerate the whole Cargo lockfile with
+  `cargo +nightly -Z unstable-options generate-lockfile --publish-time "$(date -u -d '14 days ago' +%Y-%m-%dT%H:%M:%SZ)"`
+  (`cargo update` has no cutoff), then pin each younger security fix with
+  `cargo update -p <crate> --precise <version>`, citing the advisory in the commit.
 - `claude` launched from a script: with `--print`, always `--no-session-persistence`.
 
 ## graphify

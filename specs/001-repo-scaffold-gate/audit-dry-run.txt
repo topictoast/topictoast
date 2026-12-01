@@ -1,0 +1,243 @@
+warning[no-license-field]: license expression was not specified in manifest for crate 'domain = 0.1.0'
+ ├ domain v0.1.0
+
+warning[unlicensed]: a valid license expression could not be retrieved for the crate
+  ┌─ path+file:///home/white_sheep/Progetti/topictoast/topictoast/crates/domain#0.1.0-synthesized.toml:2:9
+  │
+2 │ name = "domain"
+  │         ━━━━━━
+  │
+  ├ domain v0.1.0 (*)
+
+error[unlicensed]: domain = 0.1.0 is unlicensed
+ ├ domain v0.1.0 (*)
+
+warning[no-license-field]: license expression was not specified in manifest for crate 'engine = 0.1.0'
+ ├ engine v0.1.0
+
+warning[unlicensed]: a valid license expression could not be retrieved for the crate
+  ┌─ path+file:///home/white_sheep/Progetti/topictoast/topictoast/crates/engine#0.1.0-synthesized.toml:2:9
+  │
+2 │ name = "engine"
+  │         ━━━━━━
+  │
+  ├ engine v0.1.0 (*)
+
+error[unlicensed]: engine = 0.1.0 is unlicensed
+ ├ engine v0.1.0 (*)
+
+warning[no-license-field]: license expression was not specified in manifest for crate 'ows = 0.1.0'
+ ├ ows v0.1.0
+
+warning[unlicensed]: a valid license expression could not be retrieved for the crate
+  ┌─ path+file:///home/white_sheep/Progetti/topictoast/topictoast/crates/ows#0.1.0-synthesized.toml:2:9
+  │
+2 │ name = "ows"
+  │         ━━━
+  │
+  ├ ows v0.1.0 (*)
+
+error[unlicensed]: ows = 0.1.0 is unlicensed
+ ├ ows v0.1.0 (*)
+
+warning[no-license-field]: license expression was not specified in manifest for crate 'protocol = 0.1.0'
+ ├ protocol v0.1.0
+
+warning[unlicensed]: a valid license expression could not be retrieved for the crate
+  ┌─ path+file:///home/white_sheep/Progetti/topictoast/topictoast/crates/protocol#0.1.0-synthesized.toml:2:9
+  │
+2 │ name = "protocol"
+  │         ━━━━━━━━
+  │
+  ├ protocol v0.1.0 (*)
+
+error[unlicensed]: protocol = 0.1.0 is unlicensed
+ ├ protocol v0.1.0 (*)
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:23:6
+   │
+23 │     "0BSD",
+   │      ━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:19:6
+   │
+19 │     "BSD-2-Clause",
+   │      ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:27:6
+   │
+27 │     "CC0-1.0",
+   │      ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:25:6
+   │
+25 │     "CDLA-Permissive-2.0",
+   │      ━━━━━━━━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:30:6
+   │
+30 │     "MPL-2.0",
+   │      ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:22:6
+   │
+22 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:28:6
+   │
+28 │     "bzip2-1.0.6",
+   │      ━━━━━━━━━━━ unmatched license allowance
+
+error[unmaintained]: `astral-tokio-tar` is unmaintained
+  ┌─ /home/white_sheep/Progetti/topictoast/topictoast/Cargo.lock:8:1
+  │
+8 │ astral-tokio-tar 0.6.4 registry+https://github.com/rust-lang/crates.io-index
+  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+  │
+  ├ ID: RUSTSEC-2026-0440
+  ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0440
+  ├ Astral ended maintenance of `astral-tokio-tar` on November 3, 2026.
+    All versions of the crate are deprecated and unmaintained.
+    
+    For strict tar encoding and decoding, Astral recommends [`tar-codec`]
+    as a possible replacement.
+    
+    [0.7.1 release]: https://github.com/astral-sh/tokio-tar/releases/tag/v0.7.1
+    [`tar-codec`]: https://crates.io/crates/tar-codec
+  ├ Announcement: https://github.com/astral-sh/tokio-tar/pull/130
+  ├ Solution: No safe upgrade is available!
+  ├ astral-tokio-tar v0.6.4
+    └── testcontainers v0.28.0
+        └── (dev) engine v0.1.0
+
+error[unmaintained]: humantime is unmaintained
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/Cargo.lock:87:1
+   │
+87 │ humantime 2.4.0 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+   │
+   ├ ID: RUSTSEC-2026-0542
+   ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0542
+   ├ Because chrono is now unmaintained and humantime wraps chrono, it is also unmaintained; all
+     versions are affected.
+   ├ Announcement: https://github.com/chronotope/chrono/issues/1768
+   ├ Solution: No safe upgrade is available!
+   ├ humantime v2.4.0
+     └── cucumber v0.23.0
+         └── (dev) engine v0.1.0
+
+error[vulnerability]: Stack overflow in `Url::origin()` on nested `blob:` URLs
+    ┌─ /home/white_sheep/Progetti/topictoast/topictoast/Cargo.lock:238:1
+    │
+238 │ url 2.5.8 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0592
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0592
+    ├ In `url` 2.5.8 and earlier, `Url::origin()` handled a `blob:` URL by parsing its path as another URL and calling itself on the result. It did so regardless of the inner URL's scheme, `blob` included. Each `blob:` prefix cost one stack frame, with no limit on nesting depth. `Url::parse()` accepts a URL with 10,000 `blob:` prefixes followed by `https://example.com/` (50,020 bytes in total); calling `Url::origin()` on it overflowed the default 2 MiB stack of a spawned thread.
+      
+      A stack overflow aborts the whole process, and `catch_unwind()` does not catch it. One such URL crashes any program that calls `Url::origin()` on untrusted input. `url::quirks::origin()` also calls `Url::origin()`. For example, Servo's `URL.origin` DOM getter calls `url::quirks::origin()`, so a script on a page can trigger the overflow.
+      
+      `url` 2.5.9 follows the URL Standard: `Url::origin()` takes the origin of the inner URL only when its scheme is `http`, `https`, or `file`, returns an opaque origin otherwise, and never calls itself. A `blob:` URL with another inner scheme that previously produced a tuple origin, such as `blob:ws://...` or `blob:blob:https://...`, now returns an opaque origin.
+    ├ Announcement: https://github.com/servo/rust-url/pull/1186
+    ├ Solution: Upgrade to >=2.5.9 (try `cargo update -p url`)
+    ├ url v2.5.8
+      ├── bollard v0.21.1
+      │   └── testcontainers v0.28.0
+      │       └── (dev) engine v0.1.0
+      └── testcontainers v0.28.0 (*)
+
+advisories FAILED, licenses FAILED
+codice: 5
+
+=== seconda esecuzione (2026-12-01): url 2.5.9 fissato per RUSTSEC-2026-0592, [licenses.private] ignore = true per i crate del workspace ===
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:23:6
+   │
+23 │     "0BSD",
+   │      ━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:19:6
+   │
+19 │     "BSD-2-Clause",
+   │      ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:27:6
+   │
+27 │     "CC0-1.0",
+   │      ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:25:6
+   │
+25 │     "CDLA-Permissive-2.0",
+   │      ━━━━━━━━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:30:6
+   │
+30 │     "MPL-2.0",
+   │      ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:22:6
+   │
+22 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/deny.toml:28:6
+   │
+28 │     "bzip2-1.0.6",
+   │      ━━━━━━━━━━━ unmatched license allowance
+
+error[unmaintained]: `astral-tokio-tar` is unmaintained
+  ┌─ /home/white_sheep/Progetti/topictoast/topictoast/Cargo.lock:8:1
+  │
+8 │ astral-tokio-tar 0.6.4 registry+https://github.com/rust-lang/crates.io-index
+  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+  │
+  ├ ID: RUSTSEC-2026-0440
+  ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0440
+  ├ Astral ended maintenance of `astral-tokio-tar` on November 3, 2026.
+    All versions of the crate are deprecated and unmaintained.
+    
+    For strict tar encoding and decoding, Astral recommends [`tar-codec`]
+    as a possible replacement.
+    
+    [0.7.1 release]: https://github.com/astral-sh/tokio-tar/releases/tag/v0.7.1
+    [`tar-codec`]: https://crates.io/crates/tar-codec
+  ├ Announcement: https://github.com/astral-sh/tokio-tar/pull/130
+  ├ Solution: No safe upgrade is available!
+  ├ astral-tokio-tar v0.6.4
+    └── testcontainers v0.28.0
+        └── (dev) engine v0.1.0
+
+error[unmaintained]: humantime is unmaintained
+   ┌─ /home/white_sheep/Progetti/topictoast/topictoast/Cargo.lock:87:1
+   │
+87 │ humantime 2.4.0 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+   │
+   ├ ID: RUSTSEC-2026-0542
+   ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0542
+   ├ Because chrono is now unmaintained and humantime wraps chrono, it is also unmaintained; all
+     versions are affected.
+   ├ Announcement: https://github.com/chronotope/chrono/issues/1768
+   ├ Solution: No safe upgrade is available!
+   ├ humantime v2.4.0
+     └── cucumber v0.23.0
+         └── (dev) engine v0.1.0
+
+advisories FAILED, licenses ok
+codice: 1

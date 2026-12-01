@@ -20,9 +20,10 @@ fissata), «ipotesi» (da provare nel compito indicato).
 - **Alternative scartate:** `cargo-audit` 0.23.0 (solo avvisi: per le licenze servirebbe un secondo
   strumento); `cargo-deny` 0.20.2 (più vecchia; la 0.21.0 passa la regola delle due settimane dal
   2026-11-30 alle 14:28 UTC).
-- **Fonte:** letta (documentazione di cargo-deny al tag 0.21.0). Il comportamento si misura nel
-  compito 1, insieme al flag `--locked` (non nella parte di documentazione letta: si conferma con
-  `cargo deny --help`).
+- **Fonte:** letta (documentazione di cargo-deny al tag 0.21.0). **Misurata il 2026-12-01:** il flag
+  `--locked` esiste (`cargo deny --help`); i quattro crate del workspace non hanno il campo `license`
+  e risultano «unlicensed» finché `[licenses.private] ignore = true` non li esclude (hanno
+  `publish = false`).
 - **Download:** il database degli avvisi viene da GitHub (`RustSec/advisory-db`, scaricato con git):
   circa 48 MB la prima volta (dimensione del repository), poi solo le novità a ogni push. Permesso
   dato da Marco il 2026-11-30, anche per i push successivi.
@@ -46,14 +47,22 @@ fissata), «ipotesi» (da provare nel compito indicato).
   ne hanno sempre almeno una (per esempio `MIT OR Apache-2.0 OR LGPL-2.1-or-later`), quelle con `AND`
   le hanno tutte (`Apache-2.0 AND ISC`, `MIT AND BSD-3-Clause`).
 
-## R4. Avvisi attesi al primo audit
+## R4. Avvisi al primo audit
 
-- **Ipotesi (dalla riga Stack di DataFusion):** `humantime 2.4.0` «non più mantenuto»
-  (RUSTSEC-2026-0542), portato da `cucumber 0.23.0`, dipendenza di sviluppo; con «tutti gli avvisi»
-  blocca il push finché Marco non approva l'eccezione.
-- **Misurata:** `chrono 0.4.45` è nel lockfile solo come dipendenza facoltativa di `serde_with`,
-  non attiva (`cargo tree -i chrono --target all -e all` non stampa nulla). Ipotesi: cargo-deny non lo
-  segnala. Si verifica nel compito 1.
+- **Misurata (2026-12-01, output grezzo in `audit-dry-run.txt`):** licenze tutte ammesse; tre avvisi,
+  tutti in dipendenze di sviluppo:
+  - `url 2.5.8`, vulnerabilità RUSTSEC-2026-0592 (stack overflow in `Url::origin()` con `blob:`
+    annidati), via testcontainers e bollard. Corretta in `url 2.5.9` (2026-11-20, più giovane di due
+    settimane): fissata con `cargo update -p url --precise 2.5.9`, che porta anche
+    `form_urlencoded 1.2.3` (2026-11-20, richiesta da `url 2.5.9`).
+  - `humantime 2.4.0` «non più mantenuto» (RUSTSEC-2026-0542), via cucumber 0.23.0: dipendenza
+    obbligatoria di cucumber, nessuna versione corretta. Ipotesi della riga Stack confermata.
+  - `astral-tokio-tar 0.6.4` «non più mantenuto» (RUSTSEC-2026-0440, fine della manutenzione il
+    2026-11-03), via testcontainers 0.28.0: dipendenza obbligatoria, nessuna versione corretta.
+  - cucumber 0.23.0 e testcontainers 0.28.0 sono le ultime versioni pubblicate: aggiornare non toglie
+    gli avvisi.
+- **Misurata:** `chrono 0.4.45` non è segnalato (è solo una dipendenza facoltativa non attiva di
+  `serde_with`).
 
 ## R5. Test di purezza con `cargo tree`
 
