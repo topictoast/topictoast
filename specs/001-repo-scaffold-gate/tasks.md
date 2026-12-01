@@ -139,7 +139,7 @@ non lascia contenitori.
 - [x] T031 [principale] Gate completo e `cargo deny --locked check advisories licenses`, verdi
 - [x] T032 [principale] Prove 1–6 di `quickstart.md` dalla cartella di lavoro della storia; la prova 1 anche da un clone vero su `/home` con un suo `CARGO_TARGET_DIR`, poi clone e cartella cancellati; esito scritto nella PR
 - [x] T033 [principale] PR con il modello dello skill `mattpocock-skills:pr`; controllo che commit e testo della PR non abbiano righe di attribuzione (`git log --format=%B main.. | grep -ciE 'co-authored|claude-session|generated with|claude\.ai/code'` = 0)
-- [ ] T034 [principale] Dopo il merge: storia 1.1 a `done` in `_bmad-output/implementation-artifacts/sprint-status.yaml`; `git switch main && git pull && git branch -d 001-repo-scaffold-gate`
+- [x] T034 [principale] Dopo il merge: storia 1.1 a `done` in `_bmad-output/implementation-artifacts/sprint-status.yaml`; `git switch main && git pull && git branch -d 001-repo-scaffold-gate`
 
 ---
 
