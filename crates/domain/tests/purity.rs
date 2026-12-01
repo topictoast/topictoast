@@ -139,7 +139,6 @@ fn pure_crates_have_no_forbidden_dependencies() {
     assert!(all.is_empty(), "violazioni di purezza:\n{}", all.join("\n"));
 }
 
-#[cfg(test)]
 mod tests {
     use super::*;
 

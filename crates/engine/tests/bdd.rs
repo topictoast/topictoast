@@ -4,7 +4,12 @@
 //! porte dell'host casuali e password generate a ogni esecuzione. Il binario `topictoast` è
 //! quello già costruito da cargo: non gira mai dentro il processo di test.
 
-use std::{fs::File, io::Read, process::Command, time::Duration};
+use std::{
+    fs::File,
+    io::Read,
+    process::{Command, Output},
+    time::Duration,
+};
 
 use cucumber::{World, given, then, when};
 use testcontainers::{
@@ -15,14 +20,6 @@ use testcontainers::{
 
 /// Etichetta messa su ogni contenitore di prova, per riconoscere quelli rimasti.
 const LABEL: (&str, &str) = ("topictoast.test", "bdd");
-
-/// Esito del binario `topictoast`: stdout, stderr e codice d'uscita.
-#[derive(Debug)]
-struct Output {
-    stdout: String,
-    stderr: String,
-    code: Option<i32>,
-}
 
 /// `World` dello scenario: i contenitori avviati e l'esito del binario.
 #[derive(Debug, Default, World)]
@@ -87,11 +84,7 @@ fn ask_engine_version(world: &mut EngineWorld) {
         .arg("--version")
         .output()
         .expect("il binario deve partire");
-    world.output = Some(Output {
-        stdout: String::from_utf8_lossy(&out.stdout).into_owned(),
-        stderr: String::from_utf8_lossy(&out.stderr).into_owned(),
-        code: out.status.code(),
-    });
+    world.output = Some(out);
 }
 
 /// Controlla stdout esatto e codice d'uscita 0.
@@ -100,11 +93,11 @@ fn engine_prints_workspace_version(world: &mut EngineWorld) {
     let out = world.output.as_ref().expect("il binario deve aver girato");
     let expected = format!("topictoast {}\n", env!("CARGO_PKG_VERSION"));
     assert!(
-        out.stdout == expected && out.code == Some(0),
+        out.stdout == expected.as_bytes() && out.status.code() == Some(0),
         "atteso stdout {expected:?} e codice 0; ricevuto stdout {:?}, stderr {:?}, codice {:?}",
-        out.stdout,
-        out.stderr,
-        out.code
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr),
+        out.status.code()
     );
 }
 

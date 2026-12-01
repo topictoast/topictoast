@@ -35,7 +35,6 @@ allow = [
 include-dev = true
 # The list is the Stack policy, wider than today's graph: an unused entry is not a finding.
 unused-allowed-license = "allow"
-exceptions = []
 
 [licenses.private]
 # The workspace crates have publish = false and no license field: not part of the check.
