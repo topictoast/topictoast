@@ -242,7 +242,8 @@ The hooks run them on their own (see Git). No CI workflow until production.
 - End of a piece of work: PR → merge → `git switch main && git pull && git branch -d <branch>`.
   The remote branch **stays**: never `git push --delete`, never `gh pr merge --delete-branch`.
 - Hooks: `pre-commit` (main + fmt), `commit-msg`, `pre-push` (main + clippy + tests with a time
-  cap + doc + dashboard gate + packages gate +
+  cap + doc + advisories and licenses with `cargo deny`, skipped with `SKIP_AUDIT=1` + dashboard
+  gate + packages gate +
   advisory review `scripts/review-diff.sh`), `post-commit` (graphify). `ALLOW_MAIN=1` only for
   the first commit of the repo.
 

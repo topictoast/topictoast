@@ -98,7 +98,7 @@ credenziali dal `.env` (contratto in `contracts/dev-environment.md`, variabili i
 
 **Prova indipendente**: prova 5 di `quickstart.md`.
 
-- [ ] T020 [P] [US3] [principale] `docker pull rustfs/rustfs:1.0.4` (permesso dato da Marco il 2026-11-30)
+- [x] T020 [P] [US3] [principale] `docker pull rustfs/rustfs:1.0.4` (permesso dato da Marco il 2026-11-30)
 - [ ] T021 [P] [US3] [sonnet] Scrivere `compose.yaml` alla radice secondo il contratto: `name: topictoast-dev` fisso (cartella principale e worktree avviano lo stesso progetto, non due sulle stesse porte); servizi `iggy` (seccomp disattivato e `memlock` senza limite solo qui), `postgres`, `rustfs`; porte `127.0.0.1:${IGGY_PORT:-18090}:8090`, `127.0.0.1:${POSTGRES_PORT:-15432}:5432`, `127.0.0.1:${RUSTFS_PORT:-19000}:9000`; credenziali con `${VARIABILE:?messaggio in italiano}`; nessun profilo, politica di riavvio, volume o healthcheck; commenti in italiano
 - [ ] T022 [P] [US3] [sonnet] Scrivere `.env.example` con i nomi delle sei variabili delle credenziali vuoti e le tre porte commentate con il loro predefinito; verificare che `.env` resti ignorato da git
 - [ ] T023 [US3] [principale] Prova 5 del quickstart con `compose.yaml`: senza `.env` il compose si ferma nominando la variabile; con un `.env` di prova i tre servizi sono pronti entro 120 s; `docker compose down`; poi cancellare il `.env` di prova; commit `build: dev environment with Iggy, Postgres and RustFS on loopback, credentials from an uncommitted .env`
@@ -114,8 +114,8 @@ non lascia contenitori.
 
 **Prova indipendente**: prova 4 di `quickstart.md`.
 
-- [ ] T024 [US4] [principale] Cinque esecuzioni di fila di `cargo test -p engine --test bdd` (`crates/engine/tests/bdd.rs`), tutte verdi; poi due esecuzioni in parallelo con due `CARGO_TARGET_DIR` già costruiti, entrambe verdi
-- [ ] T025 [US4] [principale] Dopo le esecuzioni, `docker ps -a --filter label=topictoast.test=bdd` non mostra contenitori; `git log -- features/engine/version.feature crates/engine` mostra il commit rosso di T013 prima di quello verde di T015
+- [x] T024 [US4] [principale] Cinque esecuzioni di fila di `cargo test -p engine --test bdd` (`crates/engine/tests/bdd.rs`), tutte verdi; poi due esecuzioni in parallelo con due `CARGO_TARGET_DIR` già costruiti, entrambe verdi
+- [x] T025 [US4] [principale] Dopo le esecuzioni, `docker ps -a --filter label=topictoast.test=bdd` non mostra contenitori; `git log -- features/engine/version.feature crates/engine` mostra il commit rosso di T013 prima di quello verde di T015
 
 ---
 
@@ -133,8 +133,8 @@ non lascia contenitori.
 
 ## Fase 8: Documenti di processo, spine e chiusura
 
-- [ ] T028 [P] [principale] In `CLAUDE.md`, nell'elenco degli hook: il pre-push aggiunge avvisi e licenze con `cargo deny`, saltabili con `SKIP_AUDIT=1`
-- [ ] T029 [P] [principale] Nella spine: memlog con `uv run _bmad/scripts/memlog.py append --workspace docs/architecture/architecture-topictoast-2026-11-20 --type version --text "…"` (cargo-deny 0.21.0, strumento di avvisi e licenze fissato dalla storia 1.1) e `--type question --text "…"` (seccomp disattivato per Iggy: misurato, deciso per sviluppo e test, installazione vera da decidere entro la spec della storia del primo avvio); riga Stack di cargo-deny e riga in Open Questions in `docs/architecture/architecture-topictoast-2026-11-20/ARCHITECTURE-SPINE.md`; poi `uv run .claude/skills/bmad-architecture/scripts/lint_spine.py` con 0 rilievi
+- [x] T028 [P] [principale] In `CLAUDE.md`, nell'elenco degli hook: il pre-push aggiunge avvisi e licenze con `cargo deny`, saltabili con `SKIP_AUDIT=1`
+- [x] T029 [P] [principale] Nella spine: memlog con `uv run _bmad/scripts/memlog.py append --workspace docs/architecture/architecture-topictoast-2026-11-20 --type version --text "…"` (cargo-deny 0.21.0, strumento di avvisi e licenze fissato dalla storia 1.1) e `--type question --text "…"` (seccomp disattivato per Iggy: misurato, deciso per sviluppo e test, installazione vera da decidere entro la spec della storia del primo avvio); riga Stack di cargo-deny e riga in Open Questions in `docs/architecture/architecture-topictoast-2026-11-20/ARCHITECTURE-SPINE.md`; poi `uv run .claude/skills/bmad-architecture/scripts/lint_spine.py` con 0 rilievi
 - [ ] T030 [principale] `ponytail:ponytail-review` sul diff del ramo `001-repo-scaffold-gate` (`git diff main...`); applicare i tagli accettati
 - [ ] T031 [principale] Gate completo e `cargo deny --locked check advisories licenses`, verdi
 - [ ] T032 [principale] Prove 1–6 di `quickstart.md` dalla cartella di lavoro della storia; la prova 1 anche da un clone vero su `/home` con un suo `CARGO_TARGET_DIR`, poi clone e cartella cancellati; esito scritto nella PR
