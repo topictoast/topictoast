@@ -1,0 +1,33 @@
+# Ambiente di sviluppo: bus (Iggy), Postgres e RustFS, raggiungibili solo da 127.0.0.1.
+# Le credenziali vengono dal file .env (non versionato): copia .env.example in .env e compilalo.
+# Nome fisso: cartella principale e worktree avviano lo stesso progetto, non due sulle stesse porte.
+name: topictoast-dev
+services:
+  iggy:
+    image: apache/iggy:0.10.0
+    # Con il seccomp predefinito di Docker il server esce subito (io_uring negato): serve solo qui.
+    security_opt: ["seccomp:unconfined"]
+    ulimits: { memlock: { soft: -1, hard: -1 } }
+    environment:
+      IGGY_ROOT_USERNAME: ${IGGY_ROOT_USERNAME:?manca nel .env, copia .env.example in .env e compilalo}
+      IGGY_ROOT_PASSWORD: ${IGGY_ROOT_PASSWORD:?manca nel .env, copia .env.example in .env e compilalo}
+      IGGY_TCP_ADDRESS: 0.0.0.0:8090
+      IGGY_NODE_ADVERTISED_ADDRESS: localhost
+      IGGY_HTTP_ENABLED: "false"
+      IGGY_QUIC_ENABLED: "false"
+      IGGY_WEBSOCKET_ENABLED: "false"
+    ports: ["127.0.0.1:${IGGY_PORT:-18090}:8090"]
+  postgres:
+    image: postgres:18.7
+    # L'utente del .env è l'amministratore del contenitore, non l'utente dell'applicazione.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?manca nel .env, copia .env.example in .env e compilalo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?manca nel .env, copia .env.example in .env e compilalo}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-15432}:5432"]
+  rustfs:
+    image: rustfs/rustfs:1.0.4
+    # Solo l'API S3 (9000) è pubblicata: la console resta dentro il contenitore.
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?manca nel .env, copia .env.example in .env e compilalo}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?manca nel .env, copia .env.example in .env e compilalo}
+    ports: ["127.0.0.1:${RUSTFS_PORT:-19000}:9000"]
